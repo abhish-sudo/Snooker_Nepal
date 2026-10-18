@@ -16,22 +16,50 @@
 
     <style>
         :root {
-            --black:       #0a0a0a;
-            --off-black:   #111111;
-            --deep:        #161616;
-            --surface:     #1e1e1e;
-            --surface-2:   #252525;
-            --border:      rgba(255,255,255,0.08);
-            --border-hover:rgba(255,255,255,0.18);
-            --white:       #f5f3ee;
-            --white-dim:   rgba(245,243,238,0.6);
-            --white-faint: rgba(245,243,238,0.12);
-            --gold:        #c9a84c;
-            --gold-light:  #e2c97e;
-            --gold-dim:    rgba(201,168,76,0.15);
-            --green:       #1a6b3c;
-            --green-felt:  #1d7a44;
-            --red:         #c0392b;
+            /* ── Core palette ── */
+            --color-navy:            #101827;
+            --color-slate:           #23334A;
+            --color-primary:         #3478F6;
+            --color-primary-hover:   #2563D9;
+            --color-primary-active:  #1D4FB8;
+            --color-page-background: #F4F7FB;
+            --color-surface:         #FFFFFF;
+            --color-muted:           #A9B5C7;
+            --color-text:            #1F2937;
+            /* ── Added neutrals/states ── */
+            --color-text-muted:      #55637A;   /* small text on light */
+            --color-text-on-dark:    #F4F7FB;
+            --color-primary-on-dark: #7AA5FA;   /* blue text/accents on navy, ~7:1 */
+            --color-link:            #2563D9;   /* small blue text on light, ~5:1 */
+            --color-border:          #D5DDE8;
+            --color-border-strong:   #8A97AB;
+            --color-focus-ring:      #3478F6;
+            --color-success:         #157347;
+            --color-warning:         #8A5A00;
+            --color-error:           #B42318;
+
+            /* ── Legacy names → light-theme values (content areas) ── */
+            --black:       var(--color-page-background);
+            --off-black:   var(--color-navy);
+            --deep:        var(--color-slate);
+            --surface:     var(--color-surface);
+            --surface-2:   #EAF0F8;
+            --border:      rgba(16,24,39,0.12);
+            --border-hover:rgba(16,24,39,0.25);
+            --white:       var(--color-text);
+            --white-dim:   var(--color-text-muted);
+            --white-faint: rgba(16,24,39,0.06);
+            --gold:        var(--color-primary);
+            --gold-light:  var(--color-primary-hover);
+            --gold-dim:    rgba(52,120,246,0.12);
+            --green:       var(--color-success);
+            --green-felt:  var(--color-success);
+            --red:         var(--color-error);
+
+            --shadow-sm:   0 1px 3px rgba(16,24,39,0.12);
+            --shadow:      0 4px 24px rgba(16,24,39,0.12);
+            --shadow-lg:   0 12px 48px rgba(16,24,39,0.18);
+            --shadow-gold: 0 0 32px rgba(52,120,246,0.25);
 
             --font-display: 'Playfair Display', Georgia, serif;
             --font-body:    'DM Sans', sans-serif;
@@ -42,10 +70,7 @@
             --radius-lg:   16px;
             --radius-pill: 999px;
 
-            --shadow-sm:   0 1px 3px rgba(0,0,0,0.4);
-            --shadow:      0 4px 24px rgba(0,0,0,0.5);
-            --shadow-lg:   0 12px 48px rgba(0,0,0,0.6);
-            --shadow-gold: 0 0 32px rgba(201,168,76,0.15);
+            
 
             --nav-h:       68px;
             --transition:  0.25s cubic-bezier(0.4, 0, 0.2, 1);
