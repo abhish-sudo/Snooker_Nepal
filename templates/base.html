@@ -6,902 +6,158 @@
     <title>{% block title %}Snooker Nepal — Premium Snooker Equipment{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Nepal's premier destination for professional snooker equipment — cues, tips, chalk, cases and accessories.{% endblock %}">
 
+    <!-- Theme: apply saved choice (or OS preference) before first paint to avoid a flash -->
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('sn-theme'); } catch (e) {}
+            if (t !== 'light' && t !== 'dark') {
+                t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     {% load static %}
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}">
-
-    <style>
-        :root {
-            /* ── Core palette ── */
-            --color-navy:            #101827;
-            --color-slate:           #23334A;
-            --color-primary:         #3478F6;
-            --color-primary-hover:   #2563D9;
-            --color-primary-active:  #1D4FB8;
-            --color-page-background: #F4F7FB;
-            --color-surface:         #FFFFFF;
-            --color-muted:           #A9B5C7;
-            --color-text:            #1F2937;
-            /* ── Added neutrals/states ── */
-            --color-text-muted:      #55637A;   /* small text on light */
-            --color-text-on-dark:    #F4F7FB;
-            --color-primary-on-dark: #7AA5FA;   /* blue text/accents on navy, ~7:1 */
-            --color-link:            #2563D9;   /* small blue text on light, ~5:1 */
-            --color-border:          #D5DDE8;
-            --color-border-strong:   #8A97AB;
-            --color-focus-ring:      #3478F6;
-            --color-success:         #157347;
-            --color-warning:         #8A5A00;
-            --color-error:           #B42318;
-
-            /* ── Legacy names → light-theme values (content areas) ── */
-            --black:       var(--color-page-background);
-            --off-black:   var(--color-navy);
-            --deep:        var(--color-slate);
-            --surface:     var(--color-surface);
-            --surface-2:   #EAF0F8;
-            --border:      rgba(16,24,39,0.12);
-            --border-hover:rgba(16,24,39,0.25);
-            --white:       var(--color-text);
-            --white-dim:   var(--color-text-muted);
-            --white-faint: rgba(16,24,39,0.06);
-            --gold:        var(--color-primary);
-            --gold-light:  var(--color-primary-hover);
-            --gold-dim:    rgba(52,120,246,0.12);
-            --green:       var(--color-success);
-            --green-felt:  var(--color-success);
-            --red:         var(--color-error);
-
-            --shadow-sm:   0 1px 3px rgba(16,24,39,0.12);
-            --shadow:      0 4px 24px rgba(16,24,39,0.12);
-            --shadow-lg:   0 12px 48px rgba(16,24,39,0.18);
-            --shadow-gold: 0 0 32px rgba(52,120,246,0.25);
-
-            --font-display: 'Playfair Display', Georgia, serif;
-            --font-body:    'DM Sans', sans-serif;
-            --font-mono:    'DM Mono', monospace;
-
-            --radius-sm:   4px;
-            --radius:      8px;
-            --radius-lg:   16px;
-            --radius-pill: 999px;
-
-            
-
-            --nav-h:       68px;
-            --transition:  0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-        html {
-            scroll-behavior: smooth;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        body {
-            font-family: var(--font-body);
-            background-color: var(--black);
-            color: var(--white);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            font-size: 15px;
-            line-height: 1.6;
-        }
-
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image:
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(29,122,68,0.08) 0%, transparent 70%),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        a { color: inherit; text-decoration: none; }
-        img { display: block; max-width: 100%; }
-        button { cursor: pointer; font-family: var(--font-body); }
-        ul { list-style: none; }
-
-        .container {
-            width: 100%;
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        main { flex: 1; position: relative; z-index: 1; }
-
-        /* ── ANNOUNCEMENT BAR ── */
-        .announcement-bar {
-            background: linear-gradient(90deg, var(--green) 0%, var(--green-felt) 50%, var(--green) 100%);
-            padding: 9px 24px;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 500;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: rgba(255,255,255,0.92);
-            position: relative;
-            overflow: hidden;
-        }
-        .announcement-bar::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 50%, transparent 100%);
-            animation: shimmer 3s infinite;
-        }
-        @keyframes shimmer {
-            0%   { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
-        }
-        .announcement-bar a { text-decoration: underline; opacity: 0.85; }
-        .announcement-bar a:hover { opacity: 1; }
-
-        /* ── NAVIGATION ── */
-        .nav {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            height: var(--nav-h);
-            background: rgba(10,10,10,0.85);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border-bottom: 1px solid var(--border);
-            transition: border-color var(--transition), background var(--transition);
-        }
-        .nav.scrolled {
-            background: rgba(10,10,10,0.95);
-            border-bottom-color: var(--border-hover);
-        }
-
-        .nav-container {
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 32px;
-        }
-
-        /* ── LOGO — now uses real image ── */
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0;
-            flex-shrink: 0;
-            text-decoration: none;
-        }
-        .logo-img {
-            height: 48px;
-            width: auto;
-            object-fit: contain;
-            display: block;
-            /* white background stripped — logo has white bg so we use a pill container */
-        }
-
-        /* Nav centre links */
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .nav-link {
-            padding: 7px 14px;
-            border-radius: var(--radius-pill);
-            font-size: 13.5px;
-            font-weight: 500;
-            color: var(--white-dim);
-            letter-spacing: 0.02em;
-            transition: color var(--transition), background var(--transition);
-            white-space: nowrap;
-        }
-        .nav-link:hover, .nav-link.active {
-            color: var(--white);
-            background: var(--white-faint);
-        }
-
-        /* ── DROPDOWN FIX ──
-           The gap between the trigger and the panel was causing mouseleave.
-           We use a pseudo-element bridge to fill that gap so the mouse
-           never leaves the hover zone while travelling from link → panel.
-        ── */
-        .nav-dropdown-wrap {
-            position: relative;
-        }
-        /* invisible bridge fills the 12px gap between link and panel */
-        .nav-dropdown-wrap::after {
-            content: '';
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            height: 16px; /* covers the gap */
-            background: transparent;
-        }
-        .nav-dropdown-wrap:hover .nav-dropdown,
-        .nav-dropdown-wrap:focus-within .nav-dropdown {
-            opacity: 1;
-            pointer-events: all;
-            transform: translateX(-50%) translateY(0);
-        }
-        .nav-dropdown {
-            position: absolute;
-            top: calc(100% + 16px); /* sits below the bridge */
-            left: 50%;
-            transform: translateX(-50%) translateY(-8px);
-            min-width: 200px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            padding: 8px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity var(--transition), transform var(--transition);
-            box-shadow: var(--shadow-lg);
-        }
-        .nav-dropdown a {
-            display: block;
-            padding: 9px 14px;
-            font-size: 13px;
-            color: var(--white-dim);
-            border-radius: var(--radius);
-            transition: color var(--transition), background var(--transition);
-        }
-        .nav-dropdown a:hover { color: var(--white); background: var(--white-faint); }
-
-        /* Nav right actions */
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        .nav-icon-btn {
-            position: relative;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: transparent;
-            border: none;
-            color: var(--white-dim);
-            transition: color var(--transition), background var(--transition);
-            text-decoration: none;
-        }
-        .nav-icon-btn:hover { color: var(--white); background: var(--white-faint); }
-        .nav-icon-btn svg { width: 20px; height: 20px; }
-
-        .cart-badge {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            min-width: 17px;
-            height: 17px;
-            background: var(--gold);
-            color: var(--black);
-            border-radius: var(--radius-pill);
-            font-size: 9px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 4px;
-            border: 2px solid var(--black);
-            font-family: var(--font-mono);
-        }
-
-        .btn-nav-primary {
-            padding: 8px 18px;
-            background: var(--gold);
-            color: var(--black);
-            border: none;
-            border-radius: var(--radius-pill);
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.03em;
-            transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-        }
-        .btn-nav-primary:hover {
-            background: var(--gold-light);
-            transform: translateY(-1px);
-            box-shadow: var(--shadow-gold);
-        }
-
-        /* Mobile hamburger */
-        .hamburger {
-            display: none;
-            flex-direction: column;
-            gap: 5px;
-            background: none;
-            border: none;
-            padding: 8px;
-            cursor: pointer;
-        }
-        .hamburger span {
-            display: block;
-            width: 22px;
-            height: 2px;
-            background: var(--white);
-            border-radius: 2px;
-            transition: transform var(--transition), opacity var(--transition);
-        }
-        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-        .hamburger.open span:nth-child(2) { opacity: 0; }
-        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-        /* Mobile menu */
-        .mobile-menu {
-            display: none;
-            position: fixed;
-            top: var(--nav-h);
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(10,10,10,0.98);
-            backdrop-filter: blur(20px);
-            z-index: 99;
-            padding: 32px 24px;
-            flex-direction: column;
-            gap: 8px;
-            overflow-y: auto;
-            animation: slideDown 0.25s ease;
-        }
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-10px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        .mobile-menu.open { display: flex; }
-        .mobile-menu .nav-link {
-            font-size: 20px;
-            font-family: var(--font-display);
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border);
-            border-radius: 0;
-            color: var(--white);
-        }
-        .mobile-menu .nav-link:hover { background: none; color: var(--gold); }
-
-        /* ── MESSAGES ── */
-        .messages-container {
-            position: fixed;
-            top: calc(var(--nav-h) + 16px);
-            right: 24px;
-            z-index: 200;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-width: 360px;
-            width: calc(100% - 48px);
-        }
-        .message {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 14px 18px;
-            border-radius: var(--radius-lg);
-            font-size: 13.5px;
-            font-weight: 500;
-            border: 1px solid transparent;
-            box-shadow: var(--shadow-lg);
-            backdrop-filter: blur(20px);
-            animation: toastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            cursor: pointer;
-        }
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateX(20px) scale(0.96); }
-            to   { opacity: 1; transform: translateX(0) scale(1); }
-        }
-        .message::before { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
-        .message-success { background: rgba(26,107,60,0.9); border-color: rgba(29,122,68,0.6); color: #a8f0c6; }
-        .message-success::before { content: '✓'; }
-        .message-error { background: rgba(120,20,20,0.9); border-color: rgba(192,57,43,0.5); color: #ffb3b3; }
-        .message-error::before { content: '✕'; }
-        .message-warning { background: rgba(120,80,10,0.9); border-color: rgba(201,168,76,0.4); color: #f0d48a; }
-        .message-warning::before { content: '⚠'; }
-        .message-info { background: rgba(20,60,120,0.9); border-color: rgba(60,130,220,0.4); color: #a8c8ff; }
-        .message-info::before { content: 'i'; font-style: italic; font-weight: 700; }
-
-        /* ── BREADCRUMB ── */
-        .breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-            color: var(--white-dim);
-            letter-spacing: 0.04em;
-            padding: 16px 0;
-        }
-        .breadcrumb a:hover { color: var(--gold); }
-        .breadcrumb-sep { color: rgba(255,255,255,0.2); font-size: 10px; }
-        .breadcrumb-current { color: var(--white); font-weight: 500; }
-
-        /* ── FOOTER ── */
-        .footer {
-            background: var(--off-black);
-            border-top: 1px solid var(--border);
-            position: relative;
-            z-index: 1;
-            margin-top: auto;
-        }
-        .footer-top { padding: 64px 0 48px; }
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1.2fr;
-            gap: 48px;
-        }
-
-        .footer-brand .logo { margin-bottom: 16px; }
-        .footer-brand .logo-img { height: 56px; }   /* slightly bigger in footer */
-        .footer-brand p {
-            font-size: 13.5px;
-            color: var(--white-dim);
-            line-height: 1.7;
-            max-width: 280px;
-        }
-        .footer-social {
-            display: flex;
-            gap: 10px;
-            margin-top: 20px;
-        }
-        .footer-social a {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            color: var(--white-dim);
-            transition: border-color var(--transition), color var(--transition), background var(--transition);
-        }
-        .footer-social a:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
-
-        .footer-col-title {
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 20px;
-        }
-        .footer-col-links { display: flex; flex-direction: column; gap: 10px; }
-        .footer-col-links a {
-            font-size: 13.5px;
-            color: var(--white-dim);
-            transition: color var(--transition), padding-left var(--transition);
-        }
-        .footer-col-links a:hover { color: var(--white); padding-left: 6px; }
-
-        .footer-contact-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
-        .footer-contact-icon {
-            width: 32px;
-            height: 32px;
-            background: var(--white-faint);
-            border-radius: var(--radius);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            flex-shrink: 0;
-        }
-        .footer-contact-text { font-size: 13px; color: var(--white-dim); line-height: 1.5; }
-        .footer-contact-text strong { color: var(--white); font-weight: 500; display: block; }
-
-        .footer-divider { border: none; border-top: 1px solid var(--border); }
-        .footer-bottom {
-            padding: 20px 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-        .footer-bottom-text { font-size: 12px; color: rgba(255,255,255,0.3); letter-spacing: 0.04em; }
-        .footer-bottom-links { display: flex; gap: 20px; }
-        .footer-bottom-links a { font-size: 12px; color: rgba(255,255,255,0.3); transition: color var(--transition); }
-        .footer-bottom-links a:hover { color: var(--white-dim); }
-
-        .footer-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: var(--gold-dim);
-            border: 1px solid rgba(201,168,76,0.2);
-            border-radius: var(--radius-pill);
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--gold-light);
-            letter-spacing: 0.06em;
-            text-transform: uppercase;
-        }
-
-        /* ── GLOBAL UTILITIES ── */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 11px 24px;
-            border-radius: var(--radius-pill);
-            font-size: 13.5px;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            border: none;
-            transition: all var(--transition);
-            cursor: pointer;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-        .btn-primary { background: var(--gold); color: var(--black); }
-        .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: var(--shadow-gold); }
-        .btn-secondary { background: transparent; color: var(--white); border: 1px solid var(--border-hover); }
-        .btn-secondary:hover { background: var(--white-faint); border-color: rgba(255,255,255,0.3); }
-        .btn-green { background: var(--green-felt); color: #fff; }
-        .btn-green:hover { background: #22925a; transform: translateY(-2px); }
-        .btn-danger { background: transparent; color: #ff8080; border: 1px solid rgba(255,80,80,0.25); }
-        .btn-danger:hover { background: rgba(255,80,80,0.1); }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 3px 9px;
-            border-radius: var(--radius-pill);
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-        .badge-gold { 
-            background: linear-gradient(135deg, #fef08a 0%, #c9a84c 50%, #a16207 100%); 
-            color: #000 !important; 
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            padding: 4px 12px;
-            border-radius: 999px;
-            box-shadow: 0 4px 15px rgba(201,168,76,0.5);
-            border: 1px solid rgba(255,255,255,0.4);
-        }
-        .badge-green  { background: rgba(26, 107, 60, 0.85); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(4px); }
-        .badge-red    { background: rgba(192, 57, 43, 0.85); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(4px); }
-
-        .section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
-        .section-title { font-family: var(--font-display); font-size: clamp(26px, 4vw, 42px); font-weight: 600; color: var(--white); line-height: 1.15; letter-spacing: -0.01em; }
-        .section-title em { font-style: italic; color: var(--gold-light); }
-
-        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition); }
-        .card:hover { border-color: var(--border-hover); box-shadow: var(--shadow); transform: translateY(-3px); }
-
-        .divider { height: 1px; background: var(--border); border: none; margin: 40px 0; }
-
-        /* ── SCROLL TO TOP ── */
-        .scroll-top {
-            position: fixed;
-            bottom: 32px;
-            right: 32px;
-            width: 44px;
-            height: 44px;
-            background: var(--surface-2);
-            border: 1px solid var(--border-hover);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--white-dim);
-            cursor: pointer;
-            z-index: 50;
-            transition: all var(--transition);
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(10px);
-        }
-        .scroll-top.visible { opacity: 1; pointer-events: all; transform: translateY(0); }
-        .scroll-top:hover { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
-        .scroll-top svg { width: 18px; height: 18px; }
-
-        /* ── RESPONSIVE ── */
-        @media (max-width: 1024px) {
-            .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
-            .footer-brand { grid-column: 1 / -1; }
-        }
-        @media (max-width: 768px) {
-            :root { --nav-h: 60px; }
-            .nav-links, .nav-actions .btn-nav-primary { display: none; }
-            .hamburger { display: flex; }
-            .messages-container { right: 16px; left: 16px; max-width: 100%; }
-            .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
-            .footer-brand { grid-column: 1 / -1; }
-            .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; }
-            .scroll-top { bottom: 20px; right: 20px; }
-        }
-        @media (max-width: 480px) {
-            .container { padding: 0 16px; }
-            .footer-grid { grid-template-columns: 1fr; }
-        }
-        /* Search backdrop */
-        .search-backdrop {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(4px);
-            z-index: 98;
-            animation: fadeIn 0.2s ease;
-        }
-        .search-backdrop.active { display: block; }
-        
-        /* Search bar wrap */
-        .search-bar-wrap {
-            position: fixed;
-            top: 0; left: 0; right: 0;
-            z-index: 200;
-            transform: translateY(-100%);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            pointer-events: none;
-        }
-        .search-bar-wrap.active {
-            transform: translateY(0);
-            pointer-events: all;
-        }
-        
-        /* Search form */
-        .search-form {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--off-black);
-            border-bottom: 2px solid var(--gold);
-            padding: 14px 24px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
-        }
-        .search-form-icon {
-            width: 20px; height: 20px;
-            color: var(--gold);
-            flex-shrink: 0;
-        }
-        .search-form-input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: var(--white);
-            font-family: var(--font-body);
-            font-size: 18px;
-            font-weight: 400;
-            caret-color: var(--gold);
-        }
-        .search-form-input::placeholder { color: rgba(245,243,238,0.3); }
-        
-        .search-close-btn {
-            background: none; border: none;
-            color: var(--white-dim); cursor: pointer;
-            padding: 6px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            transition: color var(--transition), background var(--transition);
-            flex-shrink: 0;
-        }
-        .search-close-btn:hover { color: var(--white); background: var(--white-faint); }
-        
-        /* Live suggestions */
-        .search-suggestions {
-            background: var(--off-black);
-            border-bottom: 1px solid var(--border);
-            max-height: 60vh;
-            overflow-y: auto;
-            display: none;
-        }
-        .search-suggestions.has-results { display: block; }
-        
-        .search-suggestion-item {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px 24px;
-            text-decoration: none;
-            color: var(--white);
-            transition: background var(--transition);
-            border-bottom: 1px solid var(--border);
-        }
-        .search-suggestion-item:last-child { border-bottom: none; }
-        .search-suggestion-item:hover { background: var(--white-faint); }
-        
-        .search-sug-img {
-            width: 44px; height: 44px;
-            object-fit: cover;
-            border-radius: var(--radius);
-            background: var(--surface);
-            flex-shrink: 0;
-            border: 1px solid var(--border);
-        }
-        .search-sug-img-placeholder {
-            width: 44px; height: 44px;
-            background: var(--surface);
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 18px; flex-shrink: 0;
-        }
-        .search-sug-info { flex: 1; min-width: 0; }
-        .search-sug-name {
-            font-size: 14px; font-weight: 500;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .search-sug-meta { font-size: 12px; color: var(--white-dim); margin-top: 2px; }
-        .search-sug-price {
-            font-family: var(--font-mono);
-            font-size: 13px; color: var(--gold-light);
-            flex-shrink: 0;
-        }
-        
-        .search-sug-footer {
-            padding: 12px 24px;
-            font-size: 13px; color: var(--gold);
-            font-weight: 600; text-align: center;
-            cursor: pointer; text-decoration: none;
-            display: block;
-            transition: background var(--transition);
-        }
-        .search-sug-footer:hover { background: var(--white-faint); color: var(--gold-light); }
-        
-        .search-sug-empty {
-            padding: 24px;
-            text-align: center;
-            font-size: 13px; color: var(--white-dim);
-        }
-        
-        .search-sug-loading {
-            padding: 20px 24px;
-            text-align: center;
-            font-size: 13px; color: var(--white-dim);
-        }
-        
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        
-        @media (max-width: 768px) {
-            .search-form { padding: 12px 16px; }
-            .search-form-input { font-size: 16px; }
-            .search-suggestion-item { padding: 10px 16px; }
-            .search-sug-footer { padding: 12px 16px; }
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 
     {% block extra_css %}{% endblock %}
 </head>
 
 <body>
-    <!-- Announcement Bar -->
-    <div class="announcement-bar">
-        🏆 &nbsp;Free delivery on orders above NPR 5,000 &nbsp;·&nbsp; Nepal's #1 snooker equipment store
-    </div>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- Navigation -->
-    <nav class="nav" id="mainNav">
-        <div class="container nav-container">
+    <!-- Icon sprite (inline SVG, no icon library needed) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm-2 8v9h14v-9H5Zm2 2h3v3H7v-3Z"/></symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5.25-7 13-7 13S5 14.25 5 9a7 7 0 0 1 7-7Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M5.3 8.3 12 15l6.7-6.7 1.4 1.4L12 17.8 3.9 9.7z"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z"/></symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24"><path d="M7 7V6a5 5 0 0 1 10 0v1h3a1 1 0 0 1 1 1l-1 13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1L3 8a1 1 0 0 1 1-1h3Zm2 0h6V6a3 3 0 0 0-6 0v1Z"/></symbol>
+        <symbol id="i-contrast" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2v16a8 8 0 0 0 0-16Z"/></symbol>
+        <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m12 7.2 7.7 7.7-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4z"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></symbol>
+        <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.4V17h16V7.4l-8 5.3-8-5.3ZM5.8 7 12 11.1 18.2 7H5.8Z"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8Z"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"/></symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 2h10v2h4v3a5 5 0 0 1-4.6 4.98A5 5 0 0 1 13 14.9V18h3v2H8v-2h3v-3.1a5 5 0 0 1-3.4-2.92A5 5 0 0 1 3 7V4h4V2Zm10 4v3.83A3 3 0 0 0 19 7V6h-2ZM5 6v1a3 3 0 0 0 2 2.83V6H5Z"/></symbol>
+        <symbol id="i-cash" viewBox="0 0 24 24"><path d="M2 6h20v12H2V6Zm2 2v8h16V8H4Zm8 1.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+        <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3A22 22 0 0 0 14.6 2C12.2 2 10.6 3.5 10.6 6.2v2.3H8V12h2.6v10H14V12h2.7l.4-3.5H14Z"/></symbol>
+        <symbol id="i-instagram" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.3-3.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM8 2h8a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6Zm0 2a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4H8Z"/></symbol>
+        <symbol id="i-tiktok" viewBox="0 0 24 24"><path d="M16.6 2c.3 2.4 1.7 3.9 4 4.1v2.8c-1.4.1-2.7-.3-4-1.1v6.1c0 7.7-8.4 10.1-11.8 4.6-2.2-3.6-.8-9.8 6.3-10.1v3c-.5.1-1.1.2-1.6.4-1.6.5-2.5 1.6-2.3 3.4.5 3.5 6.9 4.5 6.4-2.3V2h3Z"/></symbol>
+        <symbol id="i-flag-np" viewBox="0 0 18 22"><path fill="#1E3A8A" d="M0 0 17 10.5H6.5L17 22H0z"/><path fill="#C1272D" d="M1.5 2.6 13.4 9.4H3.4l10 11.1H1.5z"/><circle fill="#fff" cx="5" cy="7.2" r="1.3"/><circle fill="#fff" cx="5" cy="15.5" r="1.8"/></symbol>
+    </svg>
 
-            <!-- Logo — real image -->
-            <a href="{% url 'products:home' %}" class="logo">
-                <img
-                    src="{% static 'images/snookernepal_logo.jpeg' %}"
-                    alt="Snooker Nepal"
-                    class="logo-img"
-                    width="120"
-                    height="48"
-                >
-            </a>
-
-            <!-- Centre nav links -->
-            <div class="nav-links">
-                <a href="{% url 'products:home' %}" class="nav-link">Home</a>
-
-
-                <!-- Shop dropdown — hover gap fixed -->
-                <div class="nav-dropdown-wrap">
-                    
-                    <a href="{% url 'products:list' %}" class="nav-link">Shop ▾</a>
-                    <div class="nav-dropdown">
-                        <a href="{% url 'products:list' %}">All Products</a>
-                        <a href="{% url 'products:list' %}?filter=new_arrival">New Arrivals</a>
-                        <a href="{% url 'products:list' %}?filter=bestseller">Best Sellers</a>
-                        <a href="{% url 'products:list' %}?filter=featured">Featured</a>
-                    </div>
-
-
-                </div>
-                <a href="{% url 'tournaments:list' %}" class="nav-link">Tournaments</a>
-
-                {% if user.is_authenticated %}
-                    <a href="{% url 'orders:list' %}" class="nav-link">My Orders</a>
-                {% endif %}
-            </div>
-
-            <!-- Right actions -->
-            <div class="nav-actions">
-                <!-- Search -->
-                <button class="nav-icon-btn" id="searchTrigger" aria-label="Search" type="button">
-                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-                    </svg>
-                </button>
-
-                <!-- Account or Sign In -->
-                {% if user.is_authenticated %}
-                    <a href="{% url 'accounts:profile' %}" class="nav-icon-btn" aria-label="My Account">
-                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                            <circle cx="12" cy="7" r="4"/>
-                        </svg>
-                    </a>
-                {% else %}
-                    <a href="{% url 'accounts:login' %}" class="btn-nav-primary">Sign In</a>
-                {% endif %}
-
-                <!-- Cart -->
-                <a href="{% url 'cart:detail' %}" class="nav-icon-btn" aria-label="Cart">
-                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-                        <line x1="3" y1="6" x2="21" y2="6"/>
-                        <path d="M16 10a4 4 0 0 1-8 0"/>
-                    </svg>
-                    {% with cart_count=cart.get_item_count %}
-                        {% if cart_count and cart_count > 0 %}
-                            <span class="cart-badge">{{ cart_count }}</span>
-                        {% endif %}
-                    {% endwith %}
-                </a>
-
-                <!-- Hamburger (mobile) -->
-                <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
-                    <span></span><span></span><span></span>
-                </button>
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <p class="topbar-msg">🏆 Free delivery on orders above NPR 5,000 · Nepal's #1 snooker equipment store</p>
+            <div class="social-icons">
+                <a href="#" aria-label="Facebook"><svg class="icon"><use href="#i-facebook"/></svg></a>
+                <a href="#" aria-label="Instagram"><svg class="icon"><use href="#i-instagram"/></svg></a>
+                <a href="#" aria-label="TikTok"><svg class="icon"><use href="#i-tiktok"/></svg></a>
             </div>
         </div>
-    </nav>
-
-    <!-- Mobile Menu -->
-    <div class="mobile-menu" id="mobileMenu" role="navigation">
-        <a href="{% url 'products:home' %}" class="nav-link">Home</a>
-        <a href="{% url 'products:list' %}" class="nav-link">All Products</a>
-        <a href="{% url 'products:list' %}?filter=new_arrival" class="nav-link">New Arrivals</a>
-        <a href="{% url 'products:list' %}?filter=bestseller" class="nav-link">Best Sellers</a>
-        {% if user.is_authenticated %}
-            <a href="{% url 'orders:list' %}" class="nav-link">My Orders</a>
-            <a href="{% url 'accounts:profile' %}" class="nav-link">My Account</a>
-            <a href="{% url 'accounts:logout' %}" class="nav-link">Logout</a>
-        {% else %}
-            <a href="{% url 'accounts:login' %}" class="nav-link">Sign In</a>
-            <a href="{% url 'accounts:register' %}" class="nav-link">Create Account</a>
-        {% endif %}
-        <a href="{% url 'cart:detail' %}" class="nav-link">
-            Cart
-            {% with cart_count=cart.get_item_count %}
-                {% if cart_count and cart_count > 0 %}({{ cart_count }}){% endif %}
-            {% endwith %}
-        </a>
     </div>
+
+    <!-- Header -->
+    <header class="site-header" id="mainNav">
+        <div class="header-row">
+            <a href="{% url 'products:home' %}" class="brand-block" aria-label="Snooker Nepal — home">
+                <img src="{% static 'images/snookernepal_logo.jpeg' %}" alt="Snooker Nepal" width="130" height="52">
+            </a>
+
+            <nav class="nav-bar" aria-label="Main">
+                <div class="nav-links">
+                    <a href="{% url 'products:home' %}" class="nav-link">Home</a>
+                    <div class="nav-dropdown-wrap">
+                        <a href="{% url 'products:list' %}" class="nav-link" aria-haspopup="true">Shop <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+                        <div class="nav-dropdown">
+                            <a href="{% url 'products:list' %}">All Products</a>
+                            <a href="{% url 'products:list' %}?filter=new_arrival">New Arrivals</a>
+                            <a href="{% url 'products:list' %}?filter=bestseller">Best Sellers</a>
+                            <a href="{% url 'products:list' %}?filter=featured">Featured</a>
+                        </div>
+                    </div>
+                    <a href="{% url 'tournaments:list' %}" class="nav-link">Tournaments</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'orders:list' %}" class="nav-link">My Orders</a>
+                    {% endif %}
+                </div>
+
+                <div class="nav-actions">
+                    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode">
+                        <svg class="icon" aria-hidden="true"><use href="#i-contrast"/></svg>
+                        <span class="label" id="themeToggleLabel">Dark</span>
+                    </button>
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:profile' %}" class="nav-icon-btn" aria-label="My Account">
+                            <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="nav-signin">
+                            <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg> Sign In
+                        </a>
+                    {% endif %}
+
+                    <a href="{% url 'cart:detail' %}" class="nav-icon-btn" aria-label="Cart">
+                        <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg>
+                        {% with cart_count=cart.get_item_count %}
+                            {% if cart_count and cart_count > 0 %}
+                                <span class="cart-badge">{{ cart_count }}</span>
+                            {% endif %}
+                        {% endwith %}
+                    </a>
+
+                    <button class="search-btn" id="searchTrigger" aria-label="Search" type="button">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    </button>
+
+                    <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu" type="button">
+                        <span></span><span></span><span></span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Mobile menu (slides down) -->
+        <div class="mobile-menu" id="mobileMenu">
+            <nav class="mobile-menu-inner" aria-label="Mobile">
+                <a href="{% url 'products:home' %}" class="nav-link">Home</a>
+                <a href="{% url 'products:list' %}" class="nav-link">Shop</a>
+                <a href="{% url 'products:list' %}" class="nav-link sub">All Products</a>
+                <a href="{% url 'products:list' %}?filter=new_arrival" class="nav-link sub">New Arrivals</a>
+                <a href="{% url 'products:list' %}?filter=bestseller" class="nav-link sub">Best Sellers</a>
+                <a href="{% url 'tournaments:list' %}" class="nav-link">Tournaments</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'orders:list' %}" class="nav-link">My Orders</a>
+                    <a href="{% url 'accounts:profile' %}" class="nav-link">My Account</a>
+                    <a href="{% url 'accounts:logout' %}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="nav-link">Sign In</a>
+                    <a href="{% url 'accounts:register' %}" class="nav-link">Create Account</a>
+                {% endif %}
+                <a href="{% url 'cart:detail' %}" class="nav-link">
+                    Cart
+                    {% with cart_count=cart.get_item_count %}
+                        {% if cart_count and cart_count > 0 %}({{ cart_count }}){% endif %}
+                    {% endwith %}
+                </a>
+            </nav>
+        </div>
+    </header>
 
     <!-- Flash Messages -->
     {% if messages %}
-    <div class="messages-container" id="messagesContainer">
+    <div class="messages-container" id="messagesContainer" role="status" aria-live="polite">
         {% for message in messages %}
         <div class="message message-{{ message.tags }}" onclick="this.remove()">
             {{ message }}
@@ -911,8 +167,8 @@
     {% endif %}
 
     <!-- Main Content -->
-    <main class="main-content">
-        {% block content %}{% endblock %}
+    <main class="main-content" id="main" tabindex="-1">
+        {% block main %}{% block content %}{% endblock %}{% endblock %}
     </main>
 
     <!-- Footer -->
@@ -920,26 +176,18 @@
         <div class="footer-top">
             <div class="container">
                 <div class="footer-grid">
-
-                    <!-- Brand column — real logo -->
                     <div class="footer-brand">
-                        <a href="{% url 'products:home' %}" class="logo" style="margin-bottom:16px; display:inline-flex;">
-                            <img
-                                src="{% static 'images/snookernepal_logo.jpeg' %}"
-                                alt="Snooker Nepal"
-                                class="logo-img"
-                                style="height:56px;"
-                            >
+                        <a href="{% url 'products:home' %}" class="footer-logo">
+                            <img src="{% static 'images/snookernepal_logo.jpeg' %}" alt="Snooker Nepal" width="130" height="52">
                         </a>
                         <p>Nepal's premier destination for professional snooker equipment. From beginner kits to tournament-grade cues — we have everything the game demands.</p>
-                        <div class="footer-social">
-                            <a href="#" aria-label="Facebook">f</a>
-                            <a href="#" aria-label="Instagram">ig</a>
-                            <a href="#" aria-label="TikTok">tt</a>
+                        <div class="social-icons">
+                            <a href="#" aria-label="Facebook"><svg class="icon"><use href="#i-facebook"/></svg></a>
+                            <a href="#" aria-label="Instagram"><svg class="icon"><use href="#i-instagram"/></svg></a>
+                            <a href="#" aria-label="TikTok"><svg class="icon"><use href="#i-tiktok"/></svg></a>
                         </div>
                     </div>
 
-                    <!-- Shop column -->
                     <div>
                         <p class="footer-col-title">Shop</p>
                         <ul class="footer-col-links">
@@ -952,7 +200,6 @@
                         </ul>
                     </div>
 
-                    <!-- Account column -->
                     <div>
                         <p class="footer-col-title">Account</p>
                         <ul class="footer-col-links">
@@ -966,38 +213,26 @@
                                 <li><a href="{% url 'accounts:register' %}">Create Account</a></li>
                                 <li><a href="{% url 'cart:detail' %}">View Cart</a></li>
                             {% endif %}
+                            <li><a href="{% url 'tournaments:list' %}">Tournaments</a></li>
                         </ul>
                     </div>
 
-                    <!-- Contact column -->
                     <div>
                         <p class="footer-col-title">Contact</p>
                         <div class="footer-contact-item">
-                            <div class="footer-contact-icon">📍</div>
-                            <div class="footer-contact-text">
-                                <strong>Location</strong>
-                                Kathmandu, Nepal
-                            </div>
+                            <div class="footer-contact-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></div>
+                            <div class="footer-contact-text"><strong>Location</strong>Kathmandu, Nepal</div>
                         </div>
                         <div class="footer-contact-item">
-                            <div class="footer-contact-icon">✉</div>
-                            <div class="footer-contact-text">
-                                <strong>Email</strong>
-                                info@snookernepal.com
-                            </div>
+                            <div class="footer-contact-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></div>
+                            <div class="footer-contact-text"><strong>Email</strong>info@snookernepal.com</div>
                         </div>
                         <div class="footer-contact-item">
-                            <div class="footer-contact-icon">📞</div>
-                            <div class="footer-contact-text">
-                                <strong>Phone</strong>
-                                +977 98XXXXXXXX
-                            </div>
+                            <div class="footer-contact-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></div>
+                            <div class="footer-contact-text"><strong>Phone</strong>+977 98XXXXXXXX</div>
                         </div>
-                        <div style="margin-top: 16px;">
-                            <span class="footer-badge">🔒 Secure Payments</span>
-                        </div>
+                        <span class="footer-badge"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Secure Payments</span>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -1018,20 +253,17 @@
     </footer>
 
     <!-- Scroll to top -->
-    <button class="scroll-top" id="scrollTop" aria-label="Back to top">
-        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <polyline points="18 15 12 9 6 15"/>
-        </svg>
+    <button class="scroll-top" id="scrollTop" aria-label="Back to top" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
     </button>
 
     <div class="search-backdrop" id="searchBackdrop"></div>
- 
+
     <!-- Search bar (expands on icon click) -->
     <div class="search-bar-wrap" id="searchBarWrap">
         <form action="{% url 'products:list' %}" method="get" class="search-form" role="search">
-            <svg class="search-form-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
+            <svg class="icon search-form-icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <label for="searchInput" class="sr-only">Search products</label>
             <input
                 type="text"
                 name="q"
@@ -1042,12 +274,10 @@
                 spellcheck="false"
             >
             <button type="button" class="search-close-btn" id="searchCloseBtn" aria-label="Close search">
-                <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" width="16" height="16">
-                    <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-                </svg>
+                <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
             </button>
         </form>
-    
+
         <!-- Live suggestions dropdown -->
         <div class="search-suggestions" id="searchSuggestions"></div>
     </div>
@@ -1055,33 +285,51 @@
     {% block extra_js %}{% endblock %}
 
     <script>
-        // Sticky nav
+        // Sticky header shadow + scroll-to-top
         const nav = document.getElementById('mainNav');
         const scrollTopBtn = document.getElementById('scrollTop');
         window.addEventListener('scroll', () => {
             nav.classList.toggle('scrolled', window.scrollY > 20);
             scrollTopBtn.classList.toggle('visible', window.scrollY > 400);
         }, { passive: true });
-
-        // Scroll to top
         scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // Light / dark toggle (choice remembered in localStorage)
+        (function () {
+            const root   = document.documentElement;
+            const btn    = document.getElementById('themeToggle');
+            const label  = document.getElementById('themeToggleLabel');
+            function sync() {
+                const dark = root.getAttribute('data-theme') === 'dark';
+                label.textContent = dark ? 'Light' : 'Dark';
+                btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+                btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+            }
+            btn.addEventListener('click', () => {
+                const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('sn-theme', next); } catch (e) {}
+                sync();
+            });
+            sync();
+        })();
 
         // Mobile menu
         const hamburger = document.getElementById('hamburger');
         const mobileMenu = document.getElementById('mobileMenu');
+        function closeMobileMenu() {
+            mobileMenu.classList.remove('open');
+            hamburger.classList.remove('open');
+            hamburger.setAttribute('aria-expanded', 'false');
+        }
         hamburger.addEventListener('click', () => {
             const open = mobileMenu.classList.toggle('open');
             hamburger.classList.toggle('open', open);
             hamburger.setAttribute('aria-expanded', open);
-            document.body.style.overflow = open ? 'hidden' : '';
         });
-        mobileMenu.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.remove('open');
-                hamburger.classList.remove('open');
-                hamburger.setAttribute('aria-expanded', 'false');
-                document.body.style.overflow = '';
-            });
+        mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMobileMenu));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && mobileMenu.classList.contains('open')) { closeMobileMenu(); hamburger.focus(); }
         });
 
         // Auto-dismiss messages
@@ -1096,8 +344,11 @@
 
         // Active nav link
         const currentPath = window.location.pathname;
-        document.querySelectorAll('.nav-link').forEach(link => {
-            if (link.getAttribute('href') === currentPath) link.classList.add('active');
+        document.querySelectorAll('.nav-bar .nav-link, .mobile-menu .nav-link').forEach(link => {
+            if (link.getAttribute('href') === currentPath) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+            }
         });
 
         (function () {
