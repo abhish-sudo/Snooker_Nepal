@@ -5,23 +5,8 @@
 
 {% block extra_css %}
 <style>
-  :root {
-    --sn-green: #2d7a4f;
-    --sn-green-light: #3a9962;
-    --sn-esewa: #60bb46;
-    --sn-esewa-dark: #4a9636;
-    --sn-dark: #0e1a12;
-    --sn-card: #ffffff;
-    --sn-border: #e2e8e4;
-    --sn-text: #1a2e22;
-    --sn-muted: #6b7f72;
-    --sn-bg: #f4f7f5;
-    --radius: 4px;
-    --shadow: 0 2px 16px rgba(0,0,0,0.08);
-  }
-
   .esewa-page {
-    background: var(--sn-bg);
+    background: var(--color-bg-alt);
     min-height: 100vh;
     padding: 40px 0 60px;
   }
@@ -38,18 +23,18 @@
     align-items: center;
     gap: 8px;
     font-size: 0.72rem;
-    color: var(--sn-muted);
+    color: var(--color-text-muted);
     letter-spacing: 0.1em;
     text-transform: uppercase;
     margin-bottom: 28px;
   }
-  .page-breadcrumb a { color: var(--sn-muted); text-decoration: none; }
-  .page-breadcrumb a:hover { color: var(--sn-text); }
-  .page-breadcrumb span { color: var(--sn-esewa); font-weight: 600; }
+  .page-breadcrumb a { color: var(--color-text-muted); text-decoration: none; }
+  .page-breadcrumb a:hover { color: var(--color-text); }
+  .page-breadcrumb span { color: var(--color-esewa); font-weight: 600; }
 
   /* Header card */
   .esewa-header-card {
-    background: linear-gradient(135deg, #1a3d22 0%, var(--sn-dark) 100%);
+    background: var(--color-panel-dark);
     border-radius: var(--radius) var(--radius) 0 0;
     padding: 28px 28px 24px;
     position: relative;
@@ -71,13 +56,13 @@
     align-items: center;
     gap: 6px;
     padding: 4px 12px;
-    background: rgba(96,187,70,0.15);
-    border: 1px solid rgba(96,187,70,0.3);
+    background: color-mix(in srgb, var(--color-esewa) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-esewa) 30%, transparent);
     border-radius: 20px;
     font-size: 0.68rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--sn-esewa);
+    color: var(--color-esewa);
     font-weight: 600;
     margin-bottom: 12px;
   }
@@ -85,11 +70,11 @@
   .esewa-badge-dot {
     width: 6px; height: 6px;
     border-radius: 50%;
-    background: var(--sn-esewa);
+    background: var(--color-esewa);
   }
 
   .esewa-heading {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: 1.8rem;
     color: #fff;
     font-weight: 500;
@@ -98,20 +83,20 @@
 
   .esewa-order-ref {
     font-size: 0.72rem;
-    color: rgba(255,255,255,0.45);
+    color: var(--color-text-muted);
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
   .esewa-order-ref span {
-    color: rgba(255,255,255,0.75);
+    color: color-mix(in srgb, var(--color-text) 75%, transparent);
     font-weight: 600;
   }
 
   /* Body */
   .esewa-body {
-    background: var(--sn-card);
-    border: 1px solid var(--sn-border);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-top: none;
     border-radius: 0 0 var(--radius) var(--radius);
     box-shadow: var(--shadow);
@@ -120,14 +105,14 @@
   /* Summary */
   .esewa-summary {
     padding: 20px 28px;
-    border-bottom: 1px solid var(--sn-border);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .esewa-summary-label {
     font-size: 0.68rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--sn-muted);
+    color: var(--color-text-muted);
     font-weight: 600;
     margin-bottom: 12px;
   }
@@ -136,13 +121,13 @@
     display: flex;
     justify-content: space-between;
     font-size: 0.85rem;
-    color: var(--sn-text);
+    color: var(--color-text);
     padding: 8px 0;
-    border-bottom: 1px solid #f0f5f2;
+    border-bottom: 1px solid var(--color-bg-alt);
   }
 
   .esewa-item-row:last-child { border-bottom: none; }
-  .esewa-item-qty { color: var(--sn-muted); margin-left: 4px; font-size: 0.78rem; }
+  .esewa-item-qty { color: var(--color-text-muted); margin-left: 4px; font-size: 0.78rem; }
   .esewa-item-price { font-weight: 600; }
 
   .esewa-total-row {
@@ -150,7 +135,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 16px 0 0;
-    border-top: 2px solid var(--sn-dark);
+    border-top: 2px solid var(--color-text);
     margin-top: 12px;
   }
 
@@ -158,15 +143,15 @@
     font-size: 0.75rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--sn-muted);
+    color: var(--color-text-muted);
     font-weight: 600;
   }
 
   .esewa-total-amount {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--sn-text);
+    color: var(--color-text);
   }
 
   /* Payment section */
@@ -179,9 +164,9 @@
     align-items: flex-start;
     gap: 12px;
     padding: 14px 16px;
-    background: rgba(96,187,70,0.06);
-    border: 1px solid rgba(96,187,70,0.2);
-    border-left: 3px solid var(--sn-esewa);
+    background: color-mix(in srgb, var(--color-esewa) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-esewa) 20%, transparent);
+    border-left: 3px solid var(--color-esewa);
     border-radius: var(--radius);
     margin-bottom: 20px;
   }
@@ -190,7 +175,7 @@
 
   .esewa-info-text {
     font-size: 0.8rem;
-    color: var(--sn-muted);
+    color: var(--color-text-muted);
     line-height: 1.6;
   }
 
@@ -198,11 +183,11 @@
   .btn-esewa {
     width: 100%;
     padding: 16px 20px;
-    background: var(--sn-esewa);
+    background: var(--color-esewa);
     color: #fff;
     border: none;
     border-radius: var(--radius);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.15em;
@@ -213,13 +198,13 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    box-shadow: 0 4px 14px rgba(96,187,70,0.35);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-esewa) 35%, transparent);
   }
 
   .btn-esewa:hover {
-    background: var(--sn-esewa-dark);
+    background: var(--color-esewa-dark);
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(96,187,70,0.45);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-esewa) 45%, transparent);
   }
 
   /* Cancel link */
@@ -232,10 +217,10 @@
     padding: 13px 20px;
     margin-top: 10px;
     background: transparent;
-    color: var(--sn-muted);
-    border: 1.5px solid var(--sn-border);
+    color: var(--color-text-muted);
+    border: 1.5px solid var(--color-border);
     border-radius: var(--radius);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -245,26 +230,26 @@
   }
 
   .btn-cancel-esewa:hover {
-    border-color: #c0392b;
-    color: #c0392b;
-    background: #fdf2f2;
+    border-color: var(--color-danger-text);
+    color: var(--color-danger-text);
+    background: color-mix(in srgb, var(--color-danger) 8%, transparent);
   }
 
   /* Security */
   .esewa-security {
     padding: 14px 28px 20px;
-    border-top: 1px solid var(--sn-border);
+    border-top: 1px solid var(--color-border);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
     font-size: 0.65rem;
-    color: var(--sn-muted);
+    color: var(--color-text-muted);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
-  .esewa-security svg { width: 11px; height: 11px; color: var(--sn-esewa); }
+  .esewa-security svg { width: 11px; height: 11px; color: var(--color-esewa); }
 
   @media (max-width: 600px) {
     .esewa-header-card, .esewa-summary,
@@ -288,7 +273,7 @@
     </nav>
 
     <!-- Header -->
-    <div class="esewa-header-card">
+    <div class="on-dark esewa-header-card">
       <div class="esewa-badge">
         <span class="esewa-badge-dot"></span>
         Secure eSewa Gateway

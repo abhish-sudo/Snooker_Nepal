@@ -22,15 +22,15 @@
         text-transform: uppercase; padding: 4px 10px;
         border-radius: var(--radius-pill); border: 1px solid transparent;
     }
-    .td-badge-gold  { background: var(--gold-dim); color: var(--gold-light); border-color: rgba(201,168,76,0.2); }
-    .td-badge-green { background: rgba(29,122,68,0.25); color: #6ee8a2; border-color: rgba(29,122,68,0.3); }
-    .td-badge-blue  { background: rgba(41,128,185,0.2); color: #85c1e9; border-color: rgba(41,128,185,0.3); }
-    .td-badge-gray  { background: rgba(255,255,255,0.06); color: var(--white-dim); border-color: var(--border); }
+    .td-badge-gold  { background: color-mix(in srgb, var(--color-primary) 10%, transparent); color: var(--color-accent-hover); border-color: color-mix(in srgb, var(--color-primary) 20%, transparent); }
+    .td-badge-green { background: color-mix(in srgb, var(--color-success) 25%, transparent); color: var(--color-success-text); border-color: color-mix(in srgb, var(--color-success) 30%, transparent); }
+    .td-badge-blue  { background: color-mix(in srgb, var(--color-info) 20%, transparent); color: var(--color-info-text); border-color: color-mix(in srgb, var(--color-info) 30%, transparent); }
+    .td-badge-gray  { background: color-mix(in srgb, var(--color-text) 6%, transparent); color: var(--color-text-muted); border-color: var(--color-border); }
 
     .td-title {
         font-family: var(--font-display);
         font-size: clamp(24px, 4vw, 38px);
-        font-weight: 600; color: var(--white);
+        font-weight: 600; color: var(--color-text);
         line-height: 1.15; letter-spacing: -0.02em;
         margin-bottom: 24px;
     }
@@ -38,14 +38,14 @@
     .td-poster {
         width: 100%; border-radius: var(--radius-lg);
         overflow: hidden; margin-bottom: 28px;
-        border: 1px solid var(--border);
+        border: 1px solid var(--color-border);
     }
     .td-poster img { width: 100%; display: block; }
     .td-poster-placeholder {
-        background: linear-gradient(135deg, var(--deep) 0%, rgba(29,122,68,0.2) 100%);
+        background: linear-gradient(135deg, var(--color-bg-alt) 0%, color-mix(in srgb, var(--color-success) 20%, transparent) 100%);
         aspect-ratio: 16/7;
         display: flex; align-items: center; justify-content: center;
-        font-size: 56px; color: rgba(255,255,255,0.06);
+        font-size: 56px; color: color-mix(in srgb, var(--color-text) 6%, transparent);
     }
 
     /* Info grid */
@@ -56,62 +56,62 @@
         margin-bottom: 28px;
     }
     .td-info-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius);
         padding: 14px 16px;
     }
     .td-info-label {
         font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
-        text-transform: uppercase; color: var(--gold);
+        text-transform: uppercase; color: var(--color-accent);
         margin-bottom: 5px;
     }
     .td-info-value {
-        font-size: 14px; color: var(--white);
+        font-size: 14px; color: var(--color-text);
         font-weight: 500; line-height: 1.4;
     }
-    .td-info-value a { color: var(--gold); }
-    .td-info-value a:hover { color: var(--gold-light); }
+    .td-info-value a { color: var(--color-accent); }
+    .td-info-value a:hover { color: var(--color-accent-hover); }
 
     /* Description */
     .td-desc {
-        font-size: 14px; color: var(--white-dim);
+        font-size: 14px; color: var(--color-text-muted);
         line-height: 1.8; margin-bottom: 28px;
     }
 
     /* Spots bar */
     .td-spots {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         padding: 18px 20px;
         margin-bottom: 28px;
     }
     .td-spots-row {
         display: flex; justify-content: space-between;
-        font-size: 13px; color: var(--white-dim);
+        font-size: 13px; color: var(--color-text-muted);
         margin-bottom: 10px;
     }
-    .td-spots-nums { color: var(--white); font-weight: 600; font-family: var(--font-mono); }
-    .td-progress-track { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
-    .td-progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--green-felt), var(--gold)); }
+    .td-spots-nums { color: var(--color-text); font-weight: 600; font-family: var(--font-mono); }
+    .td-progress-track { height: 6px; background: color-mix(in srgb, var(--color-text) 8%, transparent); border-radius: 3px; overflow: hidden; }
+    .td-progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--color-success), var(--color-accent)); }
 
     /* Contact */
     .td-contact {
         display: flex; align-items: center; gap: 12px;
-        background: rgba(37,187,119,0.08);
-        border: 1px solid rgba(37,187,119,0.2);
+        background: color-mix(in srgb, var(--color-success) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
         border-radius: var(--radius);
         padding: 14px 16px;
     }
     .td-contact-icon { font-size: 20px; }
-    .td-contact-text { font-size: 13px; color: var(--white-dim); }
-    .td-contact-text a { color: #6ee8a2; font-weight: 600; }
+    .td-contact-text { font-size: 13px; color: var(--color-text-muted); }
+    .td-contact-text a { color: var(--color-success-text); font-weight: 600; }
 
     /* ── RIGHT: Registration card ── */
     .td-reg-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         overflow: hidden;
         position: sticky;
@@ -119,86 +119,86 @@
     }
     .td-reg-accent {
         height: 3px;
-        background: linear-gradient(90deg, var(--green), var(--gold), var(--green));
+        background: linear-gradient(90deg, var(--color-success), var(--color-accent), var(--color-success));
     }
     .td-reg-body { padding: 28px 28px 24px; }
     .td-reg-title {
         font-family: var(--font-display);
-        font-size: 20px; font-weight: 600; color: var(--white);
+        font-size: 20px; font-weight: 600; color: var(--color-text);
         margin-bottom: 6px;
     }
-    .td-reg-sub { font-size: 13px; color: var(--white-dim); margin-bottom: 24px; }
+    .td-reg-sub { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
 
     /* Fee info box */
     .td-fee-box {
-        background: var(--gold-dim);
-        border: 1px solid rgba(201,168,76,0.2);
+        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
         border-radius: var(--radius);
         padding: 12px 14px;
         margin-bottom: 20px;
         font-size: 13px;
-        color: var(--gold-light);
+        color: var(--color-accent-hover);
         line-height: 1.6;
     }
-    .td-fee-box strong { color: var(--white); }
+    .td-fee-box strong { color: var(--color-text); }
 
     /* Form */
     .td-form-field { margin-bottom: 16px; }
     .td-form-label {
         display: block; font-size: 11px; font-weight: 600;
         letter-spacing: 0.1em; text-transform: uppercase;
-        color: var(--white-dim); margin-bottom: 7px;
+        color: var(--color-text-muted); margin-bottom: 7px;
     }
     .td-form-label .optional {
         font-size: 10px; font-weight: 400; letter-spacing: 0;
-        text-transform: none; color: rgba(255,255,255,0.25);
+        text-transform: none; color: var(--color-text-muted);
         margin-left: 4px;
     }
     .td-form-field input[type="text"],
     .td-form-field input[type="tel"],
     .td-form-field input[type="number"] {
         width: 100%; padding: 11px 14px;
-        background: var(--deep);
-        border: 1px solid var(--border);
+        background: var(--color-bg-alt);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius);
-        color: var(--white);
+        color: var(--color-text);
         font-family: var(--font-body);
         font-size: 14px; outline: none;
         transition: border-color var(--transition), box-shadow var(--transition);
         box-sizing: border-box;
     }
     .td-form-field input:focus {
-        border-color: var(--gold);
-        box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
     }
     .td-form-field input:-webkit-autofill,
     .td-form-field input:-webkit-autofill:focus {
-        -webkit-box-shadow: 0 0 0 1000px #161616 inset !important;
-        -webkit-text-fill-color: #f5f3ee !important;
+        -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
+        -webkit-text-fill-color: var(--color-text) !important;
     }
 
     /* File upload */
     .td-file-upload {
         display: block; width: 100%;
         padding: 18px 14px;
-        background: var(--deep);
-        border: 1px dashed rgba(255,255,255,0.2);
+        background: var(--color-bg-alt);
+        border: 1px dashed color-mix(in srgb, var(--color-text) 20%, transparent);
         border-radius: var(--radius);
         text-align: center; cursor: pointer;
-        color: var(--white-dim); font-size: 13px;
+        color: var(--color-text-muted); font-size: 13px;
         transition: border-color var(--transition), background var(--transition);
     }
     .td-file-upload:hover {
-        border-color: var(--gold);
-        background: rgba(201,168,76,0.04);
+        border-color: var(--color-accent);
+        background: color-mix(in srgb, var(--color-primary) 4%, transparent);
     }
     .td-file-upload input[type="file"] { display: none; }
-    .td-file-name { font-size: 11px; color: var(--gold); margin-top: 6px; }
+    .td-file-name { font-size: 11px; color: var(--color-accent); margin-top: 6px; }
 
     /* Errors */
     .errorlist { list-style: none; margin-top: 5px; }
     .errorlist li {
-        font-size: 12px; color: #ff8080;
+        font-size: 12px; color: var(--color-danger-text);
         display: flex; align-items: center; gap: 4px;
     }
     .errorlist li::before { content: '✕'; font-size: 10px; }
@@ -206,7 +206,7 @@
     /* Submit button */
     .td-submit {
         width: 100%; padding: 13px 24px;
-        background: var(--gold); color: var(--black);
+        background: var(--color-primary); color: var(--color-on-primary);
         border: none; border-radius: var(--radius-pill);
         font-family: var(--font-body);
         font-size: 14px; font-weight: 700;
@@ -215,29 +215,29 @@
         display: flex; align-items: center; justify-content: center; gap: 8px;
         transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
     }
-    .td-submit:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: var(--shadow-gold); }
+    .td-submit:hover { background: var(--color-primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
     .td-submit:active { transform: translateY(0); }
     .td-submit:disabled {
-        background: rgba(255,255,255,0.1); color: var(--white-dim);
+        background: color-mix(in srgb, var(--color-text) 10%, transparent); color: var(--color-text-muted);
         cursor: not-allowed; transform: none; box-shadow: none;
     }
 
     /* Closed notice */
     .td-closed-notice {
         text-align: center; padding: 28px 20px;
-        border-top: 1px solid var(--border);
-        font-size: 13px; color: var(--white-dim); line-height: 1.7;
+        border-top: 1px solid var(--color-border);
+        font-size: 13px; color: var(--color-text-muted); line-height: 1.7;
     }
-    .td-closed-notice strong { color: var(--white); }
+    .td-closed-notice strong { color: var(--color-text); }
 
     /* Back link */
     .td-back {
         display: inline-flex; align-items: center; gap: 6px;
-        font-size: 13px; color: var(--white-dim);
+        font-size: 13px; color: var(--color-text-muted);
         margin-bottom: 24px;
         transition: color var(--transition);
     }
-    .td-back:hover { color: var(--gold); }
+    .td-back:hover { color: var(--color-accent); }
 
     @media (max-width: 900px) {
         .td-layout { grid-template-columns: 1fr; }
@@ -297,7 +297,7 @@
                         <p class="td-info-label">📅 Dates</p>
                         <p class="td-info-value">
                             {% if tournament.is_coming_soon or not tournament.start_date %}
-                                <span style="color: var(--gold-light);">Coming Soon</span>
+                                <span style="color: var(--color-accent-hover);">Coming Soon</span>
                             {% else %}
                                 {{ tournament.start_date|date:"M j, Y" }}<br>
                                 to {{ tournament.end_date|date:"M j, Y" }}
@@ -321,7 +321,7 @@
                     {% if tournament.prize_money > 0 %}
                     <div class="td-info-card" style="grid-column: 1 / -1;">
                         <p class="td-info-label">🏆 Prize Money</p>
-                        <p class="td-info-value" style="color: var(--gold-light); font-family: var(--font-mono); font-size: 18px;">
+                        <p class="td-info-value" style="color: var(--color-accent-hover); font-family: var(--font-mono); font-size: 18px;">
                             NPR {{ tournament.prize_money|floatformat:0 }}
                         </p>
                     </div>
@@ -480,8 +480,8 @@
         const fileLabel = document.getElementById('fileLabel');
         if (input.files && input.files[0]) {
             label.textContent = '✓ ' + input.files[0].name;
-            fileLabel.style.borderColor = 'var(--gold)';
-            fileLabel.style.color = 'var(--gold-light)';
+            fileLabel.style.borderColor = 'var(--color-accent)';
+            fileLabel.style.color = 'var(--color-accent-hover)';
         }
     }
 
@@ -498,11 +498,11 @@
     // Style inputs (autofill-safe)
     document.querySelectorAll('.td-form-field input[type="text"], .td-form-field input[type="tel"], .td-form-field input[type="number"]').forEach(input => {
         input.addEventListener('focus', () => {
-            input.style.borderColor = 'var(--gold)';
-            input.style.boxShadow   = '0 0 0 3px rgba(201,168,76,0.1)';
+            input.style.borderColor = 'var(--color-accent)';
+            input.style.boxShadow   = '0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent)';
         });
         input.addEventListener('blur', () => {
-            input.style.borderColor = 'var(--border)';
+            input.style.borderColor = 'var(--color-border)';
             input.style.boxShadow   = 'none';
         });
     });

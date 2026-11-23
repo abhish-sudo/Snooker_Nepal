@@ -5,24 +5,8 @@
 
 {% block extra_css %}
 <style>
-  :root {
-    --sn-green: #2d7a4f;
-    --sn-green-light: #3a9962;
-    --sn-gold: #c9a84c;
-    --sn-dark: #0e1a12;
-    --sn-card: #ffffff;
-    --sn-border: #e2e8e4;
-    --sn-text: #1a2e22;
-    --sn-muted: #6b7f72;
-    --sn-bg: #f4f7f5;
-    --sn-stripe: #635bff;
-    --sn-esewa: #60bb46;
-    --radius: 4px;
-    --shadow: 0 2px 16px rgba(0,0,0,0.07);
-  }
-
   .account-page {
-    background: var(--sn-bg);
+    background: var(--color-bg-alt);
     min-height: 100vh;
     padding: 40px 0 60px;
   }
@@ -40,16 +24,16 @@
     justify-content: space-between;
     margin-bottom: 36px;
     padding-bottom: 20px;
-    border-bottom: 2px solid var(--sn-dark);
+    border-bottom: 2px solid var(--color-text);
     flex-wrap: wrap;
     gap: 12px;
   }
 
   .account-title {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: clamp(2rem, 5vw, 3rem);
     font-weight: 500;
-    color: var(--sn-dark);
+    color: var(--color-text);
     letter-spacing: 0.02em;
     line-height: 1;
   }
@@ -58,7 +42,7 @@
     font-size: 0.72rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--sn-muted);
+    color: var(--color-text-muted);
   }
 
   /* Grid */
@@ -73,8 +57,8 @@
   .sidebar { display: flex; flex-direction: column; gap: 16px; }
 
   .sidebar-card {
-    background: var(--sn-card);
-    border: 1px solid var(--sn-border);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     overflow: hidden;
@@ -84,7 +68,7 @@
   .avatar-card { text-align: center; position: relative; }
 
   .avatar-card-top {
-    background: var(--sn-dark);
+    background: var(--color-panel-dark);
     padding: 28px 20px 20px;
     position: relative;
     overflow: hidden;
@@ -110,8 +94,8 @@
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background: rgba(45,122,79,0.15);
-    border: 2px solid rgba(255,255,255,0.15);
+    background: color-mix(in srgb, var(--color-success) 15%, transparent);
+    border: 2px solid color-mix(in srgb, var(--color-text) 15%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -121,9 +105,9 @@
   .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
 
   .avatar-placeholder {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: 1.8rem;
-    color: rgba(255,255,255,0.6);
+    color: color-mix(in srgb, var(--color-text) 60%, transparent);
   }
 
   .avatar-overlay {
@@ -160,15 +144,15 @@
 
   .avatar-filename {
     font-size: 0.65rem;
-    color: rgba(255,255,255,0.5);
+    color: var(--color-text-muted);
     margin-bottom: 8px;
     word-break: break-all;
   }
 
   .btn-save-photo {
     padding: 8px 16px;
-    background: var(--sn-green);
-    color: #fff;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     border: none;
     border-radius: var(--radius);
     font-size: 0.68rem;
@@ -176,14 +160,14 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     transition: background 0.2s;
   }
 
-  .btn-save-photo:hover { background: var(--sn-green-light); }
+  .btn-save-photo:hover { background: var(--color-primary-hover); }
 
   .avatar-name {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: 1.2rem;
     color: #fff;
     font-weight: 500;
@@ -194,7 +178,7 @@
     font-size: 0.68rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.4);
+    color: var(--color-text-muted);
   }
 
   .avatar-card-bottom {
@@ -203,7 +187,7 @@
 
   .member-since {
     font-size: 0.72rem;
-    color: var(--sn-muted);
+    color: var(--color-text-muted);
     text-align: center;
   }
 
@@ -212,7 +196,7 @@
     font-size: 0.62rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: #c0d0c8;
+    color: var(--color-text-muted);
     margin-bottom: 3px;
   }
 
@@ -222,8 +206,8 @@
     justify-content: space-between;
     align-items: center;
     padding: 14px 20px;
-    border-bottom: 1px solid var(--sn-border);
-    background: #fafcfa;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-alt);
   }
 
   .info-card-title {
@@ -231,18 +215,18 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
     font-weight: 700;
-    color: var(--sn-text);
+    color: var(--color-text);
   }
 
   .btn-edit-toggle {
     font-size: 0.65rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--sn-green);
+    color: var(--color-primary);
     background: none;
     border: none;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-weight: 600;
     padding: 0;
     text-decoration: underline;
@@ -250,7 +234,7 @@
     transition: color 0.2s;
   }
 
-  .btn-edit-toggle:hover { color: var(--sn-green-light); }
+  .btn-edit-toggle:hover { color: var(--color-primary-hover); }
 
   .info-card-body { padding: 16px 20px; }
 
@@ -258,7 +242,7 @@
     display: flex;
     flex-direction: column;
     padding: 8px 0;
-    border-bottom: 1px solid #f0f5f2;
+    border-bottom: 1px solid var(--color-bg-alt);
   }
 
   .info-row:last-child { border-bottom: none; padding-bottom: 0; }
@@ -267,13 +251,13 @@
     font-size: 0.58rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #b0c0b8;
+    color: var(--color-text-muted);
     margin-bottom: 3px;
     font-weight: 600;
   }
 
-  .info-value { font-size: 0.82rem; color: var(--sn-text); font-weight: 500; }
-  .info-value.empty { color: #c0d0c8; font-style: italic; font-weight: 400; }
+  .info-value { font-size: 0.82rem; color: var(--color-text); font-weight: 500; }
+  .info-value.empty { color: var(--color-text-muted); font-style: normal; font-weight: 400; }
 
   /* Edit form */
   .profile-edit-form { display: none; padding: 16px 20px; }
@@ -286,7 +270,7 @@
     font-size: 0.6rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--sn-muted);
+    color: var(--color-text-muted);
     margin-bottom: 5px;
     font-weight: 600;
   }
@@ -294,27 +278,27 @@
   .edit-input {
     width: 100%;
     padding: 10px 12px;
-    border: 1.5px solid var(--sn-border);
+    border: 1.5px solid var(--color-border);
     border-radius: var(--radius);
-    background: #fafcfa;
-    font-family: 'Inter', sans-serif;
+    background: var(--color-bg-alt);
+    font-family: var(--font-body);
     font-size: 0.82rem;
-    color: var(--sn-text);
+    color: var(--color-text);
     outline: none;
     transition: border-color 0.2s;
     box-sizing: border-box;
   }
 
-  .edit-input:focus { border-color: var(--sn-green); }
+  .edit-input:focus { border-color: var(--color-primary); }
 
   .btn-save-profile {
     width: 100%;
     padding: 11px;
-    background: var(--sn-green);
-    color: #fff;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     border: none;
     border-radius: var(--radius);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.15em;
@@ -324,7 +308,7 @@
     margin-top: 6px;
   }
 
-  .btn-save-profile:hover { background: var(--sn-green-light); }
+  .btn-save-profile:hover { background: var(--color-primary-hover); }
 
   /* ── Orders Column ── */
   .orders-header {
@@ -335,18 +319,18 @@
   }
 
   .orders-title {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: 1.6rem;
     font-weight: 500;
-    color: var(--sn-dark);
+    color: var(--color-text);
   }
 
   .orders-count-badge {
     font-size: 0.68rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--sn-muted);
-    background: #e8f0ea;
+    color: var(--color-text-muted);
+    background: var(--color-surface-2);
     padding: 4px 10px;
     border-radius: 20px;
     font-weight: 600;
@@ -354,8 +338,8 @@
 
   /* Order Card */
   .order-card {
-    background: var(--sn-card);
-    border: 1px solid var(--sn-border);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     margin-bottom: 14px;
@@ -364,8 +348,8 @@
   }
 
   .order-card:hover {
-    border-color: var(--sn-green);
-    box-shadow: 0 4px 20px rgba(45,122,79,0.1);
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 20px color-mix(in srgb, var(--color-success) 10%, transparent);
   }
 
   .order-card-header {
@@ -374,27 +358,27 @@
     gap: 12px;
     align-items: center;
     padding: 16px 20px;
-    border-bottom: 1px solid var(--sn-border);
-    background: #fafcfa;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-alt);
   }
 
   .order-meta-label {
     font-size: 0.58rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: #b0c0b8;
+    color: var(--color-text-muted);
     font-weight: 600;
     margin-bottom: 5px;
   }
 
   .order-meta-value {
     font-size: 0.82rem;
-    color: var(--sn-text);
+    color: var(--color-text);
     font-weight: 600;
   }
 
   .order-meta-value.order-number {
-    font-family: 'Courier New', monospace;
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     word-break: break-all;
   }
@@ -414,12 +398,12 @@
 
   .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 
-  .status-paid       { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
-  .status-pending    { background: #fff3e0; color: #bf360c; border: 1px solid #ffb74d; }
-  .status-processing { background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
-  .status-shipped    { background: #f3e5f5; color: #4a148c; border: 1px solid #ce93d8; }
-  .status-delivered  { background: #e8f5e9; color: #1b5e20; border: 1px solid #66bb6a; }
-  .status-cancelled  { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+  .status-paid       { background: color-mix(in srgb, var(--color-success) 14%, transparent); color: var(--color-success-text); border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent); }
+  .status-pending    { background: color-mix(in srgb, var(--color-warning) 14%, transparent); color: var(--color-warning-text); border: 1px solid color-mix(in srgb, var(--color-warning) 45%, transparent); }
+  .status-processing { background: color-mix(in srgb, var(--color-info) 14%, transparent); color: var(--color-info-text); border: 1px solid color-mix(in srgb, var(--color-info) 40%, transparent); }
+  .status-shipped    { background: color-mix(in srgb, var(--color-stripe) 14%, transparent); color: var(--color-text); border: 1px solid color-mix(in srgb, var(--color-stripe) 45%, transparent); }
+  .status-delivered  { background: color-mix(in srgb, var(--color-success) 20%, transparent); color: var(--color-success-text); border: 1px solid color-mix(in srgb, var(--color-success) 60%, transparent); }
+  .status-cancelled  { background: color-mix(in srgb, var(--color-danger) 12%, transparent); color: var(--color-danger-text); border: 1px solid color-mix(in srgb, var(--color-danger) 40%, transparent); }
 
   .order-card-items { padding: 12px 20px; }
 
@@ -428,29 +412,29 @@
     justify-content: space-between;
     align-items: center;
     padding: 6px 0;
-    border-bottom: 1px solid #f4f8f5;
+    border-bottom: 1px solid var(--color-bg-alt);
     font-size: 0.82rem;
   }
 
   .order-item-preview:last-child { border-bottom: none; }
-  .order-item-name  { color: var(--sn-text); font-weight: 500; }
-  .order-item-qty   { font-size: 0.72rem; color: var(--sn-muted); margin-left: 4px; }
-  .order-item-price { font-weight: 600; color: var(--sn-text); }
+  .order-item-name  { color: var(--color-text); font-weight: 500; }
+  .order-item-qty   { font-size: 0.72rem; color: var(--color-text-muted); margin-left: 4px; }
+  .order-item-price { font-weight: 600; color: var(--color-text); }
 
   .order-card-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px 20px;
-    background: #fafcfa;
-    border-top: 1px solid var(--sn-border);
+    background: var(--color-bg-alt);
+    border-top: 1px solid var(--color-border);
     gap: 12px;
     flex-wrap: wrap;
   }
 
   .order-total-block { display: flex; flex-direction: column; }
-  .order-total-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: #b0c0b8; font-weight: 600; margin-bottom: 2px; }
-  .order-total-value { font-size: 1rem; font-weight: 700; color: var(--sn-text); }
+  .order-total-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600; margin-bottom: 2px; }
+  .order-total-value { font-size: 1rem; font-weight: 700; color: var(--color-text); }
 
   .footer-actions { display: flex; align-items: center; gap: 8px; }
 
@@ -463,8 +447,8 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     font-weight: 700;
-    font-family: 'Inter', sans-serif;
-    background: var(--sn-stripe);
+    font-family: var(--font-body);
+    background: var(--color-stripe);
     color: #fff;
     border: none;
     border-radius: var(--radius);
@@ -481,43 +465,43 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     font-weight: 700;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     background: transparent;
-    color: #c0392b;
-    border: 1.5px solid #f5c6c6;
+    color: var(--color-danger-text);
+    border: 1.5px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
     border-radius: var(--radius);
     cursor: pointer;
     transition: all 0.2s;
   }
 
-  .btn-cancel-order:hover { background: #fdf2f2; border-color: #c0392b; }
+  .btn-cancel-order:hover { background: color-mix(in srgb, var(--color-danger) 8%, transparent); border-color: var(--color-danger-text); }
 
   /* Empty state */
   .empty-orders {
     text-align: center;
     padding: 60px 20px;
-    background: var(--sn-card);
-    border: 1px dashed var(--sn-border);
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border);
     border-radius: var(--radius);
   }
 
   .empty-icon { font-size: 2.5rem; margin-bottom: 16px; opacity: 0.25; }
 
   .empty-title {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: var(--font-display);
     font-size: 1.5rem;
     font-weight: 400;
-    color: var(--sn-text);
+    color: var(--color-text);
     margin-bottom: 8px;
   }
 
-  .empty-text { font-size: 0.82rem; color: var(--sn-muted); margin-bottom: 24px; }
+  .empty-text { font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 24px; }
 
   .btn-shop {
     display: inline-block;
     padding: 13px 28px;
-    background: var(--sn-dark);
-    color: #fff;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
     border-radius: var(--radius);
     font-size: 0.75rem;
     font-weight: 600;
@@ -527,7 +511,7 @@
     transition: background 0.2s;
   }
 
-  .btn-shop:hover { background: var(--sn-green); }
+  .btn-shop:hover { background: var(--color-primary); }
 
   /* Modal */
   .modal-overlay {
@@ -561,12 +545,12 @@
     position: absolute;
     top: 0; left: 0; right: 0;
     height: 3px;
-    background: #c0392b;
+    background: var(--color-danger-text);
   }
 
   .modal-icon { font-size: 2rem; margin-bottom: 14px; }
-  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; color: var(--sn-dark); margin-bottom: 8px; }
-  .modal-text { font-size: 0.82rem; color: var(--sn-muted); line-height: 1.7; margin-bottom: 24px; }
+  .modal-title { font-family: var(--font-display); font-size: 1.6rem; color: var(--color-text); margin-bottom: 8px; }
+  .modal-text { font-size: 0.82rem; color: var(--color-text-muted); line-height: 1.7; margin-bottom: 24px; }
 
   .modal-actions { display: flex; gap: 10px; }
 
@@ -574,10 +558,10 @@
     flex: 1;
     padding: 12px;
     background: transparent;
-    color: var(--sn-text);
-    border: 1.5px solid var(--sn-border);
+    color: var(--color-text);
+    border: 1.5px solid var(--color-border);
     border-radius: var(--radius);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -586,16 +570,16 @@
     transition: border-color 0.2s;
   }
 
-  .modal-btn-keep:hover { border-color: var(--sn-text); }
+  .modal-btn-keep:hover { border-color: var(--color-text); }
 
   .modal-btn-confirm {
     flex: 1;
     padding: 12px;
-    background: #c0392b;
+    background: var(--color-danger-text);
     color: #fff;
-    border: 1.5px solid #c0392b;
+    border: 1.5px solid var(--color-danger-text);
     border-radius: var(--radius);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.12em;
@@ -655,7 +639,7 @@
 
         <!-- Avatar Card -->
         <div class="sidebar-card avatar-card">
-          <div class="avatar-card-top">
+          <div class="on-dark avatar-card-top">
             <form method="POST" enctype="multipart/form-data"
                   action="{% url 'accounts:profile' %}" id="avatarForm">
               {% csrf_token %}
@@ -771,7 +755,7 @@
               <div>
                 <p class="order-meta-label">Date</p>
                 <p class="order-meta-value">{{ order.created_at|date:"M d, Y" }}</p>
-                <p style="font-size:0.65rem;color:var(--sn-muted);margin-top:1px;">{{ order.created_at|time:"h:i A" }}</p>
+                <p style="font-size:0.65rem;color:var(--color-text-muted);margin-top:1px;">{{ order.created_at|time:"h:i A" }}</p>
               </div>
               <div>
                 <p class="order-meta-label">Status</p>

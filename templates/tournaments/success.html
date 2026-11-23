@@ -12,8 +12,8 @@
     }
     .ts-card {
         width: 100%; max-width: 540px;
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         overflow: hidden;
         box-shadow: var(--shadow-lg);
@@ -21,43 +21,43 @@
     }
     .ts-accent {
         height: 3px;
-        background: linear-gradient(90deg, var(--green), var(--gold), var(--green));
+        background: linear-gradient(90deg, var(--color-success), var(--color-accent), var(--color-success));
     }
     .ts-body { padding: 40px 36px 36px; }
 
     /* Status icon */
     .ts-icon {
         width: 68px; height: 68px;
-        background: rgba(201,168,76,0.1);
-        border: 1px solid rgba(201,168,76,0.25);
+        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
         border-radius: 50%;
         display: flex; align-items: center; justify-content: center;
         font-size: 30px; margin: 0 auto 20px;
-        box-shadow: 0 0 24px rgba(201,168,76,0.12);
+        box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 12%, transparent);
     }
 
     .ts-title {
         font-family: var(--font-display);
-        font-size: 24px; font-weight: 600; color: var(--white);
+        font-size: 24px; font-weight: 600; color: var(--color-text);
         margin-bottom: 8px; line-height: 1.2;
     }
-    .ts-title em { font-style: italic; color: var(--gold-light); }
+    .ts-title em { font-style: normal; color: var(--color-accent-hover); }
 
     /* Status pill */
     .ts-status-pill {
         display: inline-flex; align-items: center; gap: 6px;
-        background: rgba(201,168,76,0.1);
-        border: 1px solid rgba(201,168,76,0.25);
+        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
         border-radius: var(--radius-pill);
         padding: 5px 14px;
         font-size: 12px; font-weight: 600;
         letter-spacing: 0.08em; text-transform: uppercase;
-        color: var(--gold-light);
+        color: var(--color-accent-hover);
         margin-bottom: 20px;
     }
     .ts-status-dot {
         width: 7px; height: 7px; border-radius: 50%;
-        background: var(--gold);
+        background: var(--color-primary);
         animation: pulse 1.5s infinite;
     }
     @keyframes pulse {
@@ -66,14 +66,14 @@
     }
 
     .ts-sub {
-        font-size: 14px; color: var(--white-dim);
+        font-size: 14px; color: var(--color-text-muted);
         line-height: 1.7; margin-bottom: 24px;
     }
 
     /* Steps */
     .ts-steps {
-        background: var(--deep);
-        border: 1px solid var(--border);
+        background: var(--color-bg-alt);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         padding: 20px;
         text-align: left;
@@ -81,7 +81,7 @@
     }
     .ts-steps-title {
         font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-        text-transform: uppercase; color: var(--gold);
+        text-transform: uppercase; color: var(--color-accent);
         margin-bottom: 16px;
     }
     .ts-step {
@@ -96,27 +96,27 @@
         flex-shrink: 0; margin-top: 1px;
     }
     .ts-step-num.done {
-        background: rgba(29,122,68,0.3);
-        border: 1px solid rgba(29,122,68,0.4);
-        color: #6ee8a2;
+        background: color-mix(in srgb, var(--color-success) 30%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent);
+        color: var(--color-success-text);
     }
     .ts-step-num.pending {
-        background: rgba(201,168,76,0.12);
-        border: 1px solid rgba(201,168,76,0.25);
-        color: var(--gold-light);
+        background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+        color: var(--color-accent-hover);
     }
     .ts-step-num.waiting {
-        background: rgba(255,255,255,0.05);
-        border: 1px solid var(--border);
-        color: var(--white-dim);
+        background: color-mix(in srgb, var(--color-text) 5%, transparent);
+        border: 1px solid var(--color-border);
+        color: var(--color-text-muted);
     }
-    .ts-step-text { font-size: 13px; color: var(--white-dim); line-height: 1.5; }
-    .ts-step-text strong { color: var(--white); display: block; margin-bottom: 2px; }
+    .ts-step-text { font-size: 13px; color: var(--color-text-muted); line-height: 1.5; }
+    .ts-step-text strong { color: var(--color-text); display: block; margin-bottom: 2px; }
 
     /* Summary box */
     .ts-summary {
-        background: var(--deep);
-        border: 1px solid var(--border);
+        background: var(--color-bg-alt);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius);
         padding: 16px 18px;
         text-align: left;
@@ -124,12 +124,12 @@
     }
     .ts-summary-row {
         display: flex; justify-content: space-between; align-items: baseline;
-        padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+        padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 4%, transparent);
     }
     .ts-summary-row:last-child { border-bottom: none; }
-    .ts-summary-key { font-size: 12px; color: var(--white-dim); }
+    .ts-summary-key { font-size: 12px; color: var(--color-text-muted); }
     .ts-summary-val {
-        font-size: 13px; color: var(--white); font-weight: 500;
+        font-size: 13px; color: var(--color-text); font-weight: 500;
         text-align: right; max-width: 60%;
     }
 
@@ -146,16 +146,16 @@
     .ts-wa-btn:hover { background: #1fba57; transform: translateY(-2px); color: #fff; }
 
     .ts-back {
-        display: inline-block; font-size: 13px; color: var(--white-dim);
+        display: inline-block; font-size: 13px; color: var(--color-text-muted);
         text-decoration: underline; margin-top: 8px;
         transition: color var(--transition);
     }
-    .ts-back:hover { color: var(--gold); }
+    .ts-back:hover { color: var(--color-accent); }
 
     .ts-note {
-        font-size: 11px; color: rgba(255,255,255,0.22);
+        font-size: 11px; color: var(--color-text-muted);
         margin-top: 20px; line-height: 1.7;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--color-border);
         padding-top: 16px;
     }
 </style>
@@ -177,8 +177,8 @@
             </div>
 
             <p class="ts-sub">
-                Your registration for <strong style="color:var(--white);">{{ tournament.name }}</strong>
-                has been received. Your spot will be <strong style="color:var(--white);">confirmed once your payment is verified</strong> by the organiser.
+                Your registration for <strong style="color:var(--color-text);">{{ tournament.name }}</strong>
+                has been received. Your spot will be <strong style="color:var(--color-text);">confirmed once your payment is verified</strong> by the organiser.
             </p>
 
             <!-- Steps -->
@@ -199,7 +199,7 @@
                         <strong>Payment verification</strong>
                         The organiser will verify your payment screenshot.
                         {% if tournament.entry_fee > 0 %}
-                        Make sure you have paid NPR {{ tournament.entry_fee|floatformat:0 }} to <strong style="color:var(--white);">{{ tournament.contact_phone }}</strong> via eSewa or Khalti.
+                        Make sure you have paid NPR {{ tournament.entry_fee|floatformat:0 }} to <strong style="color:var(--color-text);">{{ tournament.contact_phone }}</strong> via eSewa or Khalti.
                         {% endif %}
                     </div>
                 </div>
@@ -208,7 +208,7 @@
                     <div class="ts-step-num waiting">3</div>
                     <div class="ts-step-text">
                         <strong>Confirmation on WhatsApp</strong>
-                        Once approved, you will receive a WhatsApp confirmation on <strong style="color:var(--white);">{{ registration.phone }}</strong>.
+                        Once approved, you will receive a WhatsApp confirmation on <strong style="color:var(--color-text);">{{ registration.phone }}</strong>.
                     </div>
                 </div>
 
@@ -235,12 +235,12 @@
                 {% if tournament.entry_fee > 0 %}
                 <div class="ts-summary-row">
                     <span class="ts-summary-key">Entry Fee</span>
-                    <span class="ts-summary-val" style="color:var(--gold-light);">NPR {{ tournament.entry_fee|floatformat:0 }}</span>
+                    <span class="ts-summary-val" style="color:var(--color-accent-hover);">NPR {{ tournament.entry_fee|floatformat:0 }}</span>
                 </div>
                 {% endif %}
                 <div class="ts-summary-row">
                     <span class="ts-summary-key">Status</span>
-                    <span class="ts-summary-val" style="color:var(--gold-light);">⏳ Pending Verification</span>
+                    <span class="ts-summary-val" style="color:var(--color-accent-hover);">⏳ Pending Verification</span>
                 </div>
             </div>
 
@@ -256,8 +256,8 @@
 
             <p class="ts-note">
                 📸 Screenshot this page as proof of registration.<br>
-                You will receive a WhatsApp message on <strong style="color:rgba(255,255,255,0.4);">{{ registration.phone }}</strong> once your payment is confirmed.<br>
-                For queries contact: <strong style="color:rgba(255,255,255,0.4);">+977 {{ tournament.contact_phone }}</strong>
+                You will receive a WhatsApp message on <strong style="color:color-mix(in srgb, var(--color-text) 40%, transparent);">{{ registration.phone }}</strong> once your payment is confirmed.<br>
+                For queries contact: <strong style="color:color-mix(in srgb, var(--color-text) 40%, transparent);">+977 {{ tournament.contact_phone }}</strong>
             </p>
 
         </div>

@@ -8,23 +8,23 @@
     .sub-wrap { padding: 48px 0 80px; }
 
     .sub-hero {
-        background: linear-gradient(135deg, var(--deep) 0%, rgba(29,122,68,0.12) 100%);
-        border-bottom: 1px solid var(--border);
+        background: linear-gradient(135deg, var(--color-bg-alt) 0%, color-mix(in srgb, var(--color-success) 12%, transparent) 100%);
+        border-bottom: 1px solid var(--color-border);
         padding: 48px 0 36px;
         margin-bottom: 40px;
     }
     .sub-hero-label {
         font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
-        text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+        text-transform: uppercase; color: var(--color-accent); margin-bottom: 10px;
     }
     .sub-hero-title {
         font-family: var(--font-display);
         font-size: clamp(26px, 4vw, 40px);
-        font-weight: 600; color: var(--white);
+        font-weight: 600; color: var(--color-text);
         line-height: 1.1; margin-bottom: 10px;
     }
-    .sub-hero-title em { font-style: italic; color: var(--gold-light); }
-    .sub-hero-sub { font-size: 13.5px; color: var(--white-dim); }
+    .sub-hero-title em { font-style: normal; color: var(--color-accent-hover); }
+    .sub-hero-sub { font-size: 13.5px; color: var(--color-text-muted); }
 
     /* Layout */
     .sub-layout {
@@ -36,14 +36,14 @@
 
     /* Form card */
     .sub-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         overflow: hidden;
     }
     .sub-card-accent {
         height: 3px;
-        background: linear-gradient(90deg, var(--green), var(--gold), var(--green));
+        background: linear-gradient(90deg, var(--color-success), var(--color-accent), var(--color-success));
     }
     .sub-card-body { padding: 32px; }
 
@@ -51,17 +51,17 @@
     .sub-section {
         margin-bottom: 28px;
         padding-bottom: 28px;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--color-border);
     }
     .sub-section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
     .sub-section-title {
         font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
-        text-transform: uppercase; color: var(--gold);
+        text-transform: uppercase; color: var(--color-accent);
         margin-bottom: 18px;
         display: flex; align-items: center; gap: 8px;
     }
     .sub-section-title::after {
-        content: ''; flex: 1; height: 1px; background: var(--border);
+        content: ''; flex: 1; height: 1px; background: var(--color-border);
     }
 
     /* Two column grid for some fields */
@@ -76,14 +76,14 @@
     .sub-label {
         display: block; font-size: 11px; font-weight: 600;
         letter-spacing: 0.1em; text-transform: uppercase;
-        color: var(--white-dim); margin-bottom: 7px;
+        color: var(--color-text-muted); margin-bottom: 7px;
     }
     .sub-label .optional {
         font-size: 10px; font-weight: 400; letter-spacing: 0;
-        text-transform: none; color: rgba(255,255,255,0.25); margin-left: 4px;
+        text-transform: none; color: var(--color-text-muted); margin-left: 4px;
     }
     .sub-label .required {
-        color: var(--gold); margin-left: 2px;
+        color: var(--color-accent); margin-left: 2px;
     }
 
     .sub-input,
@@ -91,10 +91,10 @@
     .sub-textarea {
         width: 100%;
         padding: 11px 14px;
-        background: var(--deep);
-        border: 1px solid var(--border);
+        background: var(--color-bg-alt);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius);
-        color: var(--white);
+        color: var(--color-text);
         font-family: var(--font-body);
         font-size: 14px;
         outline: none;
@@ -104,7 +104,7 @@
     }
     .sub-select {
         cursor: pointer;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='rgba(245,243,238,0.4)' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888888' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
         background-repeat: no-repeat;
         background-position: right 14px center;
         padding-right: 36px;
@@ -114,21 +114,21 @@
     .sub-input:focus,
     .sub-select:focus,
     .sub-textarea:focus {
-        border-color: var(--gold);
-        box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
-        background: var(--off-black);
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
+        background: var(--color-bg-alt);
     }
     .sub-input:hover,
     .sub-select:hover,
     .sub-textarea:hover {
-        border-color: var(--border-hover);
+        border-color: var(--color-border-strong);
     }
 
     /* Autofill fix */
     .sub-input:-webkit-autofill,
     .sub-input:-webkit-autofill:focus {
-        -webkit-box-shadow: 0 0 0 1000px #161616 inset !important;
-        -webkit-text-fill-color: #f5f3ee !important;
+        -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
+        -webkit-text-fill-color: var(--color-text) !important;
     }
 
     /* File upload */
@@ -136,27 +136,27 @@
         display: flex; align-items: center; justify-content: center;
         flex-direction: column; gap: 8px;
         width: 100%; padding: 24px 16px;
-        background: var(--deep);
-        border: 1px dashed rgba(255,255,255,0.18);
+        background: var(--color-bg-alt);
+        border: 1px dashed color-mix(in srgb, var(--color-text) 18%, transparent);
         border-radius: var(--radius);
         cursor: pointer; text-align: center;
-        color: var(--white-dim); font-size: 13px;
+        color: var(--color-text-muted); font-size: 13px;
         transition: border-color var(--transition), background var(--transition);
     }
     .sub-file-label:hover {
-        border-color: var(--gold);
-        background: rgba(201,168,76,0.04);
-        color: var(--white);
+        border-color: var(--color-accent);
+        background: color-mix(in srgb, var(--color-primary) 4%, transparent);
+        color: var(--color-text);
     }
     .sub-file-label input[type="file"] { display: none; }
     .sub-file-icon { font-size: 24px; }
-    .sub-file-hint { font-size: 11px; color: rgba(255,255,255,0.25); margin-top: 2px; }
-    .sub-file-chosen { font-size: 12px; color: var(--gold); margin-top: 6px; }
+    .sub-file-hint { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
+    .sub-file-chosen { font-size: 12px; color: var(--color-accent); margin-top: 6px; }
 
     /* Django errors */
     .errorlist { list-style: none; margin-top: 5px; }
     .errorlist li {
-        font-size: 12px; color: #ff8080;
+        font-size: 12px; color: var(--color-danger-text);
         display: flex; align-items: center; gap: 4px;
     }
     .errorlist li::before { content: '✕'; font-size: 10px; }
@@ -164,7 +164,7 @@
     /* Submit button */
     .sub-submit {
         width: 100%; padding: 14px 24px;
-        background: var(--gold); color: var(--black);
+        background: var(--color-primary); color: var(--color-on-primary);
         border: none; border-radius: var(--radius-pill);
         font-family: var(--font-body);
         font-size: 14px; font-weight: 700;
@@ -174,49 +174,49 @@
         transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
     }
     .sub-submit:hover {
-        background: var(--gold-light);
+        background: var(--color-primary-hover);
         transform: translateY(-2px);
-        box-shadow: var(--shadow-gold);
+        box-shadow: var(--shadow-hover);
     }
     .sub-submit:active { transform: translateY(0); }
 
     /* Sidebar info card */
     .sub-info-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         padding: 24px;
         position: sticky;
         top: calc(var(--nav-h) + 20px);
     }
     .sub-info-title {
-        font-size: 13px; font-weight: 600; color: var(--white);
+        font-size: 13px; font-weight: 600; color: var(--color-text);
         margin-bottom: 16px;
         display: flex; align-items: center; gap: 8px;
     }
     .sub-info-item {
         display: flex; gap: 10px;
         margin-bottom: 14px;
-        font-size: 13px; color: var(--white-dim);
+        font-size: 13px; color: var(--color-text-muted);
         line-height: 1.5;
     }
     .sub-info-item-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
 
-    .sub-info-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .sub-info-divider { border: none; border-top: 1px solid var(--color-border); margin: 16px 0; }
 
     .sub-info-note {
-        font-size: 12px; color: rgba(255,255,255,0.3);
-        line-height: 1.6; font-style: italic;
+        font-size: 12px; color: var(--color-text-muted);
+        line-height: 1.6; font-style: normal;
     }
 
     /* Back link */
     .sub-back {
         display: inline-flex; align-items: center; gap: 6px;
-        font-size: 13px; color: var(--white-dim);
+        font-size: 13px; color: var(--color-text-muted);
         margin-bottom: 24px;
         transition: color var(--transition);
     }
-    .sub-back:hover { color: var(--gold); }
+    .sub-back:hover { color: var(--color-accent); }
 
     @media (max-width: 900px) {
         .sub-layout { grid-template-columns: 1fr; }
@@ -240,25 +240,25 @@
 
     .cs-box {
         width: 20px; height: 20px;
-        border: 2px solid var(--border-hover);
+        border: 2px solid var(--color-border-strong);
         border-radius: var(--radius-sm);
-        background: var(--deep);
+        background: var(--color-bg-alt);
         flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
         transition: background var(--transition), border-color var(--transition);
         margin-top: 2px;
     }
-    .cs-box svg { opacity: 0; transition: opacity 0.15s; color: var(--black); }
+    .cs-box svg { opacity: 0; transition: opacity 0.15s; color: var(--color-bg); }
 
     .coming-soon-toggle input:checked ~ .cs-box {
-        background: var(--gold);
-        border-color: var(--gold);
+        background: var(--color-primary);
+        border-color: var(--color-accent);
     }
     .coming-soon-toggle input:checked ~ .cs-box svg { opacity: 1; }
 
     .cs-text { display: flex; flex-direction: column; gap: 2px; }
-    .cs-text strong { font-size: 14px; color: var(--white); }
-    .cs-text span { font-size: 12px; color: var(--white-dim); }
+    .cs-text strong { font-size: 14px; color: var(--color-text); }
+    .cs-text span { font-size: 12px; color: var(--color-text-muted); }
 </style>
 {% endblock %}
 
@@ -422,12 +422,12 @@
                                 <!-- Coming soon message shown when checked -->
                                 <div id="comingSoonMsg" style="display:none;">
                                     <div style="
-                                        background: rgba(201,168,76,0.08);
-                                        border: 1px solid rgba(201,168,76,0.2);
+                                        background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+                                        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
                                         border-radius: var(--radius);
                                         padding: 14px 16px;
                                         font-size: 13px;
-                                        color: var(--gold-light);
+                                        color: var(--color-accent-hover);
                                         line-height: 1.6;
                                     ">
                                         📅 This tournament will be listed as <strong>Coming Soon</strong>.
@@ -547,7 +547,7 @@
 
                     <div class="sub-info-item">
                         <span class="sub-info-item-icon">💬</span>
-                        <span>Questions? WhatsApp us at <strong style="color:var(--white);">+977 98XXXXXXXX</strong></span>
+                        <span>Questions? WhatsApp us at <strong style="color:var(--color-text);">+977 98XXXXXXXX</strong></span>
                     </div>
 
                     <hr class="sub-info-divider">
@@ -571,8 +571,8 @@
         const label = document.getElementById('posterLabel');
         if (input.files && input.files[0]) {
             name.textContent  = '✓ ' + input.files[0].name;
-            label.style.borderColor = 'var(--gold)';
-            label.style.color       = 'var(--gold-light)';
+            label.style.borderColor = 'var(--color-accent)';
+            label.style.color       = 'var(--color-accent-hover)';
         }
     }
 
@@ -589,14 +589,14 @@
     // Focus styling
     document.querySelectorAll('.sub-input, .sub-select, .sub-textarea').forEach(el => {
         el.addEventListener('focus', () => {
-            el.style.borderColor = 'var(--gold)';
-            el.style.boxShadow   = '0 0 0 3px rgba(201,168,76,0.1)';
-            el.style.background  = 'var(--off-black)';
+            el.style.borderColor = 'var(--color-accent)';
+            el.style.boxShadow   = '0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent)';
+            el.style.background  = 'var(--color-bg-alt)';
         });
         el.addEventListener('blur', () => {
-            el.style.borderColor = 'var(--border)';
+            el.style.borderColor = 'var(--color-border)';
             el.style.boxShadow   = 'none';
-            el.style.background  = 'var(--deep)';
+            el.style.background  = 'var(--color-bg-alt)';
         });
     });
 
