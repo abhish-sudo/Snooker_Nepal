@@ -42,7 +42,7 @@
     }
     .td-poster img { width: 100%; display: block; }
     .td-poster-placeholder {
-        background: linear-gradient(135deg, var(--color-bg-alt) 0%, color-mix(in srgb, var(--color-success) 20%, transparent) 100%);
+        background: var(--color-bg-alt);
         aspect-ratio: 16/7;
         display: flex; align-items: center; justify-content: center;
         font-size: 56px; color: color-mix(in srgb, var(--color-text) 6%, transparent);
@@ -94,7 +94,7 @@
     }
     .td-spots-nums { color: var(--color-text); font-weight: 600; font-family: var(--font-mono); }
     .td-progress-track { height: 6px; background: color-mix(in srgb, var(--color-text) 8%, transparent); border-radius: 3px; overflow: hidden; }
-    .td-progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--color-success), var(--color-accent)); }
+    .td-progress-fill { height: 100%; border-radius: 3px; background: var(--color-brand-red); }
 
     /* Contact */
     .td-contact {
@@ -119,7 +119,7 @@
     }
     .td-reg-accent {
         height: 3px;
-        background: linear-gradient(90deg, var(--color-success), var(--color-accent), var(--color-success));
+        background: var(--color-brand-red);
     }
     .td-reg-body { padding: 28px 28px 24px; }
     .td-reg-title {
@@ -207,7 +207,7 @@
     .td-submit {
         width: 100%; padding: 13px 24px;
         background: var(--color-primary); color: var(--color-on-primary);
-        border: none; border-radius: var(--radius-pill);
+        border: none; border-radius: var(--radius);
         font-family: var(--font-body);
         font-size: 14px; font-weight: 700;
         letter-spacing: 0.05em; text-transform: uppercase;

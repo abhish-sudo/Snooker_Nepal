@@ -16,7 +16,7 @@
         align-items: center;
         justify-content: center;
         padding: 48px 16px;
-        position: relative;
+        position: relative; overflow: hidden;
     }
 
     /* Subtle radial glow */
@@ -51,10 +51,7 @@
     /* Green → Gold accent strip */
     .auth-card-accent {
         height: 3px;
-        background: linear-gradient(90deg,
-            var(--color-success) 0%,
-            var(--color-accent) 50%,
-            var(--color-success) 100%);
+        background: var(--color-brand-red);
     }
 
     .auth-card-body {
@@ -309,32 +306,6 @@
     .password-toggle:hover { color: var(--color-text); }
     .password-toggle svg { width: 15px; height: 15px; }
 
-    /* Terms checkbox */
-    .terms-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        margin: 20px 0 4px;
-    }
-    .terms-row input[type="checkbox"] {
-        width: 16px;
-        height: 16px;
-        accent-color: var(--color-accent);
-        cursor: pointer;
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-    .terms-row label {
-        font-size: 12.5px;
-        color: var(--color-text-muted);
-        line-height: 1.5;
-        cursor: pointer;
-    }
-    .terms-row a {
-        color: var(--color-accent);
-        transition: color var(--transition);
-    }
-    .terms-row a:hover { color: var(--color-accent-hover); }
 
     /* Submit button */
     .btn-auth {
@@ -343,7 +314,7 @@
         background: var(--color-primary);
         color: var(--color-on-primary);
         border: none;
-        border-radius: var(--radius-pill);
+        border-radius: var(--radius);
         font-family: var(--font-body);
         font-size: 14px;
         font-weight: 700;
@@ -398,7 +369,7 @@
         background: var(--color-bg-alt);
         color: var(--color-text);
         border: 1px solid var(--color-border-strong);
-        border-radius: var(--radius-pill);
+        border-radius: var(--radius);
         font-family: var(--font-body);
         font-size: 13.5px;
         font-weight: 500;

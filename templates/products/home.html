@@ -16,7 +16,14 @@
         grid-template-rows: repeat(2, minmax(250px, 1fr));
         gap: var(--space-4);
     }
-    .hero-main { grid-row: 1 / span 2; min-height: 520px; }
+    .hero-main {
+        grid-row: 1 / span 2;
+        min-height: 520px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+    .hero-main .overlay-card-body { position: relative; }
     .hero-main .overlay-card-body { padding: var(--space-7) var(--space-6) var(--space-6); }
     .hero-main .overlay-card-text { max-width: 560px; }
     .hero-title {
@@ -242,15 +249,6 @@
         color: var(--color-text-muted);
         text-decoration: line-through;
     }
-    .product-sale-badge {
-        font-size: 10px;
-        font-weight: 700;
-        color: var(--color-danger-text);
-        background: color-mix(in srgb, var(--color-danger) 20%, transparent);
-        padding: 2px 7px;
-        border-radius: var(--radius-pill);
-        border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
-    }
     .product-card-btn {
         width: 34px;
         height: 34px;
@@ -443,10 +441,11 @@
 
     @media (max-width: 768px) {
         .hero-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
-        .hero-main { grid-row: auto; min-height: 480px; }
+        .hero-main { grid-row: auto; min-height: 0; }
         .hero-side { min-height: 220px; }
         .hero-main .overlay-card-body { padding: var(--space-7) var(--space-5) var(--space-5); }
-        .hero-ball { top: 14%; }
+        .hero-ball { top: 64px; width: 72px; }
+        .hero-ball-sm { width: 36px; right: 34%; top: 52px; }
         .product-grid { grid-template-columns: repeat(2, 1fr); }
         .why-grid { grid-template-columns: repeat(2, 1fr); }
         .section-head { flex-direction: column; align-items: flex-start; gap: 12px; }

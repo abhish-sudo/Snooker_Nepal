@@ -88,7 +88,7 @@
     font-size: 0.68rem;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-primary-hover);
+    color: var(--color-accent-hover);
     margin-bottom: 8px;
     font-weight: 600;
   }
@@ -96,7 +96,7 @@
   .payment-title {
     font-family: var(--font-display);
     font-size: clamp(1.6rem, 4vw, 2.1rem);
-    font-weight: 500;
+    font-weight: 700;
     color: #fff;
     margin-bottom: 20px;
     letter-spacing: 0.02em;
@@ -266,7 +266,7 @@
 
   .payment-method-btn:hover .method-arrow {
     transform: translateX(4px);
-    color: var(--color-primary);
+    color: var(--color-accent);
   }
 
   .method-divider {
@@ -323,12 +323,16 @@
     text-transform: uppercase;
   }
 
-  .secure-badge svg { width: 11px; height: 11px; color: var(--color-primary); }
+  .secure-badge svg { width: 11px; height: 11px; color: var(--color-accent); }
 
   @media (max-width: 600px) {
     .payment-hero, .methods-section, .items-preview { padding: 20px 16px; }
     .payment-footer { padding: 14px 16px 20px; }
     .order-mini { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+  @media (max-width: 480px) {
+    .step { letter-spacing: 0.04em; }
+    .step:not(.active) .step-label { display: none; }
   }
 </style>
 {% endblock %}
