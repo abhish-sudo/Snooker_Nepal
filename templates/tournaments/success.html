@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load npr %}
 {% load static %}
 
 {% block title %}Registration Received — {{ tournament.name }}{% endblock %}
@@ -158,6 +159,19 @@
         border-top: 1px solid var(--color-border);
         padding-top: 16px;
     }
+    .ts-photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px; display: block; border: 3px solid var(--color-success); }
+    .ts-icon.ok {
+        background: color-mix(in srgb, var(--color-success) 14%, transparent);
+        border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+        color: var(--color-success-text); box-shadow: none;
+    }
+    .ts-title em.ok { color: var(--color-success-text); }
+    .ts-np { display: block; font-size: 15px; font-weight: 600; color: var(--color-text-muted); margin-top: 4px; }
+    @media (max-width: 480px) {
+        .ts-wrap { padding: 20px 12px 40px; align-items: flex-start; }
+        .ts-body { padding: 28px 18px 24px; }
+        .ts-title { font-size: 22px; }
+    }
 </style>
 {% endblock %}
 
@@ -167,52 +181,29 @@
         <div class="ts-accent"></div>
         <div class="ts-body">
 
-            <div class="ts-icon">⏳</div>
+            {% if registration.photo %}
+                <img class="ts-photo" src="{{ registration.photo.url }}" alt="{{ registration.full_name }}">
+            {% else %}
+                <div class="ts-icon ok">✓</div>
+            {% endif %}
 
-            <h1 class="ts-title">Registration <em>Received!</em></h1>
+            <h1 class="ts-title">Registration <em class="ok">Successful!</em>
+                <span class="ts-np">तपाईंको दर्ता सफल भयो</span>
+            </h1>
 
+            {% if tournament.entry_fee > 0 and not registration.is_paid %}
             <div class="ts-status-pill">
                 <span class="ts-status-dot"></span>
-                Payment Verification Pending
+                Entry fee: NPR {{ tournament.entry_fee|npr }} {% if registration.payment_screenshot %}— checking payment{% else %}— not paid yet{% endif %}
             </div>
+            {% endif %}
 
             <p class="ts-sub">
-                Your registration for <strong style="color:var(--color-text);">{{ tournament.name }}</strong>
-                has been received. Your spot will be <strong style="color:var(--color-text);">confirmed once your payment is verified</strong> by the organiser.
+                Thank you <strong style="color:var(--color-text);">{{ registration.full_name }}</strong>!
+                You are registered for <strong style="color:var(--color-text);">{{ tournament.name }}</strong>.
+                The organiser will send your confirmation on WhatsApp
+                <strong style="color:var(--color-text);">+977 {{ registration.phone }}</strong>.
             </p>
-
-            <!-- Steps -->
-            <div class="ts-steps">
-                <p class="ts-steps-title">What happens next</p>
-
-                <div class="ts-step">
-                    <div class="ts-step-num done">✓</div>
-                    <div class="ts-step-text">
-                        <strong>Registration submitted</strong>
-                        Your details have been received successfully.
-                    </div>
-                </div>
-
-                <div class="ts-step">
-                    <div class="ts-step-num pending">2</div>
-                    <div class="ts-step-text">
-                        <strong>Payment verification</strong>
-                        The organiser will verify your payment screenshot.
-                        {% if tournament.entry_fee > 0 %}
-                        Make sure you have paid NPR {{ tournament.entry_fee|floatformat:0 }} to <strong style="color:var(--color-text);">{{ tournament.contact_phone }}</strong> via eSewa or Khalti.
-                        {% endif %}
-                    </div>
-                </div>
-
-                <div class="ts-step">
-                    <div class="ts-step-num waiting">3</div>
-                    <div class="ts-step-text">
-                        <strong>Confirmation on WhatsApp</strong>
-                        Once approved, you will receive a WhatsApp confirmation on <strong style="color:var(--color-text);">{{ registration.phone }}</strong>.
-                    </div>
-                </div>
-
-            </div>
 
             <!-- Summary -->
             <div class="ts-summary">
@@ -221,8 +212,20 @@
                     <span class="ts-summary-val">{{ registration.full_name }}</span>
                 </div>
                 <div class="ts-summary-row">
-                    <span class="ts-summary-key">Mobile</span>
+                    <span class="ts-summary-key">WhatsApp</span>
                     <span class="ts-summary-val">{{ registration.phone }}</span>
+                </div>
+                <div class="ts-summary-row">
+                    <span class="ts-summary-key">Club</span>
+                    <span class="ts-summary-val">{{ registration.club_or_hall }}</span>
+                </div>
+                <div class="ts-summary-row">
+                    <span class="ts-summary-key">Hometown</span>
+                    <span class="ts-summary-val">{{ registration.city }}</span>
+                </div>
+                <div class="ts-summary-row">
+                    <span class="ts-summary-key">Age</span>
+                    <span class="ts-summary-val">{{ registration.age }}</span>
                 </div>
                 <div class="ts-summary-row">
                     <span class="ts-summary-key">Tournament</span>
@@ -232,32 +235,48 @@
                     <span class="ts-summary-key">Venue</span>
                     <span class="ts-summary-val">{{ tournament.venue_name }}, {{ tournament.city }}</span>
                 </div>
-                {% if tournament.entry_fee > 0 %}
+                {% if tournament.start_date %}
                 <div class="ts-summary-row">
-                    <span class="ts-summary-key">Entry Fee</span>
-                    <span class="ts-summary-val" style="color:var(--color-accent-hover);">NPR {{ tournament.entry_fee|floatformat:0 }}</span>
+                    <span class="ts-summary-key">Starts</span>
+                    <span class="ts-summary-val">{{ tournament.start_date|date:"M j, Y" }}</span>
                 </div>
                 {% endif %}
+                {% if tournament.entry_fee > 0 %}
                 <div class="ts-summary-row">
-                    <span class="ts-summary-key">Status</span>
-                    <span class="ts-summary-val" style="color:var(--color-accent-hover);">⏳ Pending Verification</span>
+                    <span class="ts-summary-key">Entry fee</span>
+                    <span class="ts-summary-val" style="color:var(--color-accent-hover);">
+                        NPR {{ tournament.entry_fee|npr }}{% if registration.is_paid %} · Paid ✓{% endif %}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if tournament.entry_fee > 0 and not registration.payment_screenshot %}
+            <div class="ts-steps">
+                <p class="ts-steps-title">Pay your entry fee</p>
+                <div class="ts-step">
+                    <div class="ts-step-num pending">💵</div>
+                    <div class="ts-step-text">
+                        <strong>NPR {{ tournament.entry_fee|npr }}</strong>
+                        Pay by eSewa / Khalti to <strong style="display:inline;">{{ tournament.contact_phone }}</strong> and send the screenshot on WhatsApp, or pay at the venue.
+                    </div>
                 </div>
             </div>
+            {% endif %}
 
             <!-- WhatsApp organiser -->
             <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="ts-wa-btn">
-                <svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor">
+                <svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
                     <path d="M16 2C8.28 2 2 8.28 2 16c0 2.44.65 4.73 1.78 6.72L2 30l7.46-1.75A13.93 13.93 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm7.14 19.56c-.3.84-1.76 1.6-2.42 1.7-.62.1-1.4.14-2.26-.14-.52-.17-1.18-.4-2.04-.78-3.58-1.56-5.92-5.16-6.1-5.4-.18-.24-1.44-1.92-1.44-3.66s.9-2.6 1.22-2.96c.3-.34.66-.42.88-.42s.44 0 .62.02c.2 0 .46-.08.72.54.28.64.94 2.3 1.02 2.48.08.18.14.38.02.6-.12.24-.18.38-.34.58-.18.2-.38.44-.54.6-.18.18-.36.38-.16.72.2.34.9 1.48 1.92 2.4 1.32 1.18 2.44 1.54 2.78 1.72.34.18.54.14.74-.08.2-.24.86-.98 1.08-1.32.22-.34.44-.28.74-.16.3.12 1.9.9 2.22 1.06.32.16.54.24.62.38.08.14.08.78-.22 1.62z"/>
                 </svg>
-                Send Confirmation to Organiser on WhatsApp
+                Message the organiser on WhatsApp
             </a>
 
-            <a href="{% url 'tournaments:list' %}" class="ts-back">← Back to Tournament Calendar</a>
+            <a href="{% url 'tournaments:detail' tournament.pk %}" class="ts-back">← Back to tournament</a>
 
             <p class="ts-note">
-                📸 Screenshot this page as proof of registration.<br>
-                You will receive a WhatsApp message on <strong style="color:color-mix(in srgb, var(--color-text) 40%, transparent);">{{ registration.phone }}</strong> once your payment is confirmed.<br>
-                For queries contact: <strong style="color:color-mix(in srgb, var(--color-text) 40%, transparent);">+977 {{ tournament.contact_phone }}</strong>
+                📸 Take a screenshot of this page as proof of registration.<br>
+                Questions? Call or WhatsApp <strong style="color:var(--color-text);">+977 {{ tournament.contact_phone }}</strong>
             </p>
 
         </div>

@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    {% load static %}
+    {% load static npr %}
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 
@@ -281,6 +281,119 @@
         <!-- Live suggestions dropdown -->
         <div class="search-suggestions" id="searchSuggestions"></div>
     </div>
+
+    {% if popup_tournament %}
+    <!-- Tournament registration popup (switched on per tournament in admin) -->
+    <div class="reg-pop" id="regPop" hidden role="dialog" aria-modal="true" aria-labelledby="regPopTitle"
+         data-key="sn-reg-pop-{{ popup_tournament.pk }}">
+        <div class="reg-pop-backdrop" data-reg-close></div>
+        <div class="reg-pop-sheet">
+            <div class="reg-pop-head">
+                <p class="reg-pop-kicker">🎱 Registration open</p>
+                <h2 class="reg-pop-title" id="regPopTitle">{{ popup_tournament.name }}</h2>
+                <p class="reg-pop-meta">
+                    <span>📍 {{ popup_tournament.city }}</span>
+                    {% if popup_tournament.is_coming_soon or not popup_tournament.start_date %}<span>📅 Dates soon</span>{% else %}<span>📅 {{ popup_tournament.start_date|date:"M j" }}</span>{% endif %}
+                    <span>⏰ Last date {{ popup_tournament.registration_deadline|date:"M j" }}</span>
+                    <span>{% if popup_tournament.entry_fee > 0 %}💵 Entry NPR {{ popup_tournament.entry_fee|npr }}{% else %}Free entry{% endif %}</span>
+                    {% if popup_tournament.prize_money > 0 %}<span>🏆 Prize pool NPR {{ popup_tournament.prize_money|npr }}</span>{% endif %}
+                </p>
+                <button type="button" class="reg-pop-close" data-reg-close aria-label="Close">
+                    <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+                </button>
+            </div>
+            <div class="reg-pop-body">
+                {% include 'tournaments/_reg_form.html' with form=popup_form tournament=popup_tournament p='pop_' %}
+                <button type="button" class="reg-pop-later" data-reg-close>Maybe later</button>
+                <a class="reg-pop-details" href="{% url 'tournaments:detail' popup_tournament.pk %}">See full tournament details →</a>
+            </div>
+        </div>
+    </div>
+    <button type="button" class="reg-fab" id="regFab" hidden>🎱 Register</button>
+
+    <script>
+        // Popup shows once per day per visitor; the floating button reopens it.
+        (function () {
+            const pop = document.getElementById('regPop');
+            const fab = document.getElementById('regFab');
+            const key = pop.dataset.key;
+            const d = new Date();
+            const today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+            let lastFocus = null;
+
+            function seenToday() {
+                try { return localStorage.getItem(key) === today; } catch (e) { return false; }
+            }
+            function markSeen() {
+                try { localStorage.setItem(key, today); } catch (e) {}
+            }
+            function open() {
+                lastFocus = document.activeElement;
+                pop.hidden = false;
+                fab.hidden = true;
+                document.documentElement.style.overflow = 'hidden';
+                pop.querySelector('.reg-pop-close').focus({ preventScroll: true });
+            }
+            function close() {
+                pop.hidden = true;
+                fab.hidden = false;
+                document.documentElement.style.overflow = '';
+                markSeen();
+                if (lastFocus) lastFocus.focus({ preventScroll: true });
+            }
+
+            pop.querySelectorAll('[data-reg-close]').forEach(el => el.addEventListener('click', close));
+            fab.addEventListener('click', open);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) close(); });
+            pop.querySelector('form').addEventListener('submit', markSeen);
+
+            if (seenToday()) {
+                fab.hidden = false;
+            } else {
+                setTimeout(open, 1500);
+            }
+        })();
+    </script>
+    {% endif %}
+
+    <script>
+        // Registration forms: photo preview + prevent double submit.
+        document.querySelectorAll('.reg-form').forEach(form => {
+            form.querySelectorAll('.reg-file input[type=file]').forEach(input => {
+                input.addEventListener('change', () => {
+                    const box = input.closest('.reg-file');
+                    const img = box.querySelector('.reg-file-preview');
+                    const text = box.querySelector('.reg-file-text');
+                    const file = input.files && input.files[0];
+                    if (!box.dataset.label) box.dataset.label = text.textContent;
+                    box.classList.toggle('has-file', !!file);
+                    if (file) {
+                        text.textContent = '✓ Photo added — tap to change';
+                        img.src = URL.createObjectURL(file);
+                        img.hidden = false;
+                    } else {
+                        text.textContent = box.dataset.label;
+                        img.hidden = true;
+                    }
+                });
+            });
+            form.addEventListener('submit', () => {
+                const btn = form.querySelector('.reg-submit');
+                if (btn) {
+                    btn.dataset.html = btn.dataset.html || btn.innerHTML;
+                    btn.disabled = true;
+                    btn.textContent = 'Sending… please wait';
+                }
+            });
+        });
+        // Re-enable if the page is restored with the browser's Back button.
+        window.addEventListener('pageshow', () => {
+            document.querySelectorAll('.reg-submit:disabled').forEach(btn => {
+                btn.disabled = false;
+                if (btn.dataset.html) btn.innerHTML = btn.dataset.html;
+            });
+        });
+    </script>
 
     {% block extra_js %}{% endblock %}
 

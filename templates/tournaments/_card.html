@@ -1,3 +1,4 @@
+{% load npr %}
 <a href="{% url 'tournaments:detail' t.pk %}"
    class="event-card tc-card {% if t.status == 'ongoing' %}event-card--green{% elif t.status == 'completed' %}event-card--black{% elif t.is_coming_soon %}event-card--blue{% else %}event-card--red{% endif %}">
 
@@ -35,13 +36,13 @@
             {% if t.prize_money > 0 %}
             <div class="event-meta-row">
                 <svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>
-                <span class="tc-prize">NPR {{ t.prize_money|floatformat:0 }}</span>
+                <span class="tc-prize">NPR {{ t.prize_money|npr }}</span>
             </div>
             {% endif %}
             {% if t.entry_fee > 0 %}
             <div class="event-meta-row">
                 <svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg>
-                <span>Entry: NPR {{ t.entry_fee|floatformat:0 }}</span>
+                <span>Entry: NPR {{ t.entry_fee|npr }}</span>
             </div>
             {% endif %}
         </div>

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load npr %}
 {% load static %}
 
 {% block title %}{{ tournament.name }} — Snooker Nepal{% endblock %}
@@ -78,6 +79,8 @@
         font-size: 14px; color: var(--color-text-muted);
         line-height: 1.8; margin-bottom: 28px;
     }
+    .td-desc p { margin: 0 0 14px; }
+    .td-desc p:last-child { margin-bottom: 0; }
 
     /* Spots bar */
     .td-spots {
@@ -129,99 +132,6 @@
     }
     .td-reg-sub { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
 
-    /* Fee info box */
-    .td-fee-box {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
-        border-radius: var(--radius);
-        padding: 12px 14px;
-        margin-bottom: 20px;
-        font-size: 13px;
-        color: var(--color-accent-hover);
-        line-height: 1.6;
-    }
-    .td-fee-box strong { color: var(--color-text); }
-
-    /* Form */
-    .td-form-field { margin-bottom: 16px; }
-    .td-form-label {
-        display: block; font-size: 11px; font-weight: 600;
-        letter-spacing: 0.1em; text-transform: uppercase;
-        color: var(--color-text-muted); margin-bottom: 7px;
-    }
-    .td-form-label .optional {
-        font-size: 10px; font-weight: 400; letter-spacing: 0;
-        text-transform: none; color: var(--color-text-muted);
-        margin-left: 4px;
-    }
-    .td-form-field input[type="text"],
-    .td-form-field input[type="tel"],
-    .td-form-field input[type="number"] {
-        width: 100%; padding: 11px 14px;
-        background: var(--color-bg-alt);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        color: var(--color-text);
-        font-family: var(--font-body);
-        font-size: 14px; outline: none;
-        transition: border-color var(--transition), box-shadow var(--transition);
-        box-sizing: border-box;
-    }
-    .td-form-field input:focus {
-        border-color: var(--color-accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
-    }
-    .td-form-field input:-webkit-autofill,
-    .td-form-field input:-webkit-autofill:focus {
-        -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
-        -webkit-text-fill-color: var(--color-text) !important;
-    }
-
-    /* File upload */
-    .td-file-upload {
-        display: block; width: 100%;
-        padding: 18px 14px;
-        background: var(--color-bg-alt);
-        border: 1px dashed color-mix(in srgb, var(--color-text) 20%, transparent);
-        border-radius: var(--radius);
-        text-align: center; cursor: pointer;
-        color: var(--color-text-muted); font-size: 13px;
-        transition: border-color var(--transition), background var(--transition);
-    }
-    .td-file-upload:hover {
-        border-color: var(--color-accent);
-        background: color-mix(in srgb, var(--color-primary) 4%, transparent);
-    }
-    .td-file-upload input[type="file"] { display: none; }
-    .td-file-name { font-size: 11px; color: var(--color-accent); margin-top: 6px; }
-
-    /* Errors */
-    .errorlist { list-style: none; margin-top: 5px; }
-    .errorlist li {
-        font-size: 12px; color: var(--color-danger-text);
-        display: flex; align-items: center; gap: 4px;
-    }
-    .errorlist li::before { content: '✕'; font-size: 10px; }
-
-    /* Submit button */
-    .td-submit {
-        width: 100%; padding: 13px 24px;
-        background: var(--color-primary); color: var(--color-on-primary);
-        border: none; border-radius: var(--radius);
-        font-family: var(--font-body);
-        font-size: 14px; font-weight: 700;
-        letter-spacing: 0.05em; text-transform: uppercase;
-        cursor: pointer; margin-top: 8px;
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
-    }
-    .td-submit:hover { background: var(--color-primary-hover); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-    .td-submit:active { transform: translateY(0); }
-    .td-submit:disabled {
-        background: color-mix(in srgb, var(--color-text) 10%, transparent); color: var(--color-text-muted);
-        cursor: not-allowed; transform: none; box-shadow: none;
-    }
-
     /* Closed notice */
     .td-closed-notice {
         text-align: center; padding: 28px 20px;
@@ -239,7 +149,17 @@
     }
     .td-back:hover { color: var(--color-accent); }
 
+    .td-jump { display: none; }
+    #register { scroll-margin-top: calc(var(--nav-h, 64px) + 12px); }
+
     @media (max-width: 900px) {
+        .td-jump {
+            display: flex; align-items: center; justify-content: center;
+            min-height: 52px; margin: -8px 0 24px;
+            background: var(--color-primary); color: var(--color-on-primary);
+            border-radius: var(--radius-lg); font-weight: 800; font-size: 16px;
+        }
+        .td-jump:hover { color: var(--color-on-primary); background: var(--color-primary-hover); }
         .td-layout { grid-template-columns: 1fr; }
         .td-reg-card { position: static; }
     }
@@ -272,6 +192,10 @@
                 </div>
 
                 <h1 class="td-title">{{ tournament.name }}</h1>
+
+                {% if reg_open %}
+                <a href="#register" class="td-jump">Register now · दर्ता गर्नुहोस् ↓</a>
+                {% endif %}
 
                 <!-- Poster -->
                 <div class="td-poster">
@@ -312,7 +236,7 @@
                         <p class="td-info-label">💵 Entry Fee</p>
                         <p class="td-info-value">
                             {% if tournament.entry_fee > 0 %}
-                                NPR {{ tournament.entry_fee|floatformat:0 }}
+                                NPR {{ tournament.entry_fee|npr }}
                             {% else %}
                                 Free
                             {% endif %}
@@ -322,14 +246,14 @@
                     <div class="td-info-card" style="grid-column: 1 / -1;">
                         <p class="td-info-label">🏆 Prize Money</p>
                         <p class="td-info-value" style="color: var(--color-accent-hover); font-family: var(--font-mono); font-size: 18px;">
-                            NPR {{ tournament.prize_money|floatformat:0 }}
+                            NPR {{ tournament.prize_money|npr }}
                         </p>
                     </div>
                     {% endif %}
                 </div>
 
                 {% if tournament.description %}
-                <p class="td-desc">{{ tournament.description|linebreaks }}</p>
+                <div class="td-desc">{{ tournament.description|linebreaks }}</div>
                 {% endif %}
 
                 <!-- Spots bar -->
@@ -357,94 +281,15 @@
 
             <!-- RIGHT COLUMN: Registration -->
             <div>
-                <div class="td-reg-card">
+                <div class="td-reg-card" id="register">
                     <div class="td-reg-accent"></div>
                     <div class="td-reg-body">
 
                         <h2 class="td-reg-title">Register Now</h2>
-                        <p class="td-reg-sub">Fill in your details below — takes under 2 minutes.</p>
+                        <p class="td-reg-sub">Takes 1 minute. Only name, WhatsApp number, hometown and age are needed.</p>
 
-                        {% if tournament.entry_fee > 0 %}
-                        <div class="td-fee-box">
-                            <strong>Entry Fee: NPR {{ tournament.entry_fee|floatformat:0 }}</strong><br>
-                            Pay via eSewa or Khalti to:<br>
-                            <strong>{{ tournament.contact_phone }}</strong><br>
-                            Then upload the screenshot below.
-                        </div>
-                        {% endif %}
-
-                        {% if tournament.status == 'upcoming' and tournament.registration_deadline >= today %}
-                        <form method="post" enctype="multipart/form-data" novalidate id="regForm">
-                            {% csrf_token %}
-
-                            <div class="td-form-field">
-                                <label class="td-form-label" for="id_full_name">Full Name</label>
-                                <input type="text" name="full_name" id="id_full_name"
-                                    placeholder="e.g. Ram Bahadur Thapa"
-                                    value="{{ form.full_name.value|default:'' }}"
-                                    autocomplete="name" required>
-                                {{ form.full_name.errors }}
-                            </div>
-
-                            <div class="td-form-field">
-                                <label class="td-form-label" for="id_phone">Mobile Number</label>
-                                <input type="tel" name="phone" id="id_phone"
-                                    placeholder="e.g. 9841XXXXXX"
-                                    value="{{ form.phone.value|default:'' }}"
-                                    autocomplete="tel" maxlength="15" required>
-                                {{ form.phone.errors }}
-                            </div>
-
-                            <div class="td-form-field">
-                                <label class="td-form-label" for="id_city">City</label>
-                                <input type="text" name="city" id="id_city"
-                                    placeholder="e.g. Kathmandu"
-                                    value="{{ form.city.value|default:'' }}" required>
-                                {{ form.city.errors }}
-                            </div>
-
-                            <div class="td-form-field">
-                                <label class="td-form-label" for="id_age">Age</label>
-                                <input type="number" name="age" id="id_age"
-                                    placeholder="e.g. 24"
-                                    value="{{ form.age.value|default:'' }}"
-                                    min="10" max="80" required>
-                                {{ form.age.errors }}
-                            </div>
-
-                            <div class="td-form-field">
-                                <label class="td-form-label" for="id_club_or_hall">
-                                    Club / Hall <span class="optional">(optional)</span>
-                                </label>
-                                <input type="text" name="club_or_hall" id="id_club_or_hall"
-                                    placeholder="e.g. City Snooker Club"
-                                    value="{{ form.club_or_hall.value|default:'' }}">
-                                {{ form.club_or_hall.errors }}
-                            </div>
-
-                            {% if tournament.entry_fee > 0 %}
-                            <div class="td-form-field">
-                                <label class="td-form-label">
-                                    Payment Screenshot <span class="optional">(eSewa / Khalti)</span>
-                                </label>
-                                <label class="td-file-upload" id="fileLabel">
-                                    <input type="file" name="payment_screenshot" id="id_payment_screenshot"
-                                        accept="image/*" onchange="updateFileName(this)">
-                                    📸 Tap to upload screenshot
-                                </label>
-                                <p class="td-file-name" id="fileName"></p>
-                                {{ form.payment_screenshot.errors }}
-                            </div>
-                            {% endif %}
-
-                            <button type="submit" class="td-submit" id="submitBtn">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <polyline points="20 6 9 17 4 12"/>
-                                </svg>
-                                Register for this Tournament
-                            </button>
-                        </form>
-
+                        {% if reg_open %}
+                        {% include 'tournaments/_reg_form.html' with p='id_' %}
                         {% else %}
                         <div class="td-closed-notice">
                             {% if tournament.status == 'completed' %}
@@ -474,37 +319,16 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if form.errors %}
 <script>
-    function updateFileName(input) {
-        const label = document.getElementById('fileName');
-        const fileLabel = document.getElementById('fileLabel');
-        if (input.files && input.files[0]) {
-            label.textContent = '✓ ' + input.files[0].name;
-            fileLabel.style.borderColor = 'var(--color-accent)';
-            fileLabel.style.color = 'var(--color-accent-hover)';
-        }
-    }
-
-    // Prevent double-submit
-    const form = document.getElementById('regForm');
-    const btn  = document.getElementById('submitBtn');
-    if (form && btn) {
-        form.addEventListener('submit', () => {
-            btn.disabled = true;
-            btn.innerHTML = '⏳ Submitting...';
-        });
-    }
-
-    // Style inputs (autofill-safe)
-    document.querySelectorAll('.td-form-field input[type="text"], .td-form-field input[type="tel"], .td-form-field input[type="number"]').forEach(input => {
-        input.addEventListener('focus', () => {
-            input.style.borderColor = 'var(--color-accent)';
-            input.style.boxShadow   = '0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent)';
-        });
-        input.addEventListener('blur', () => {
-            input.style.borderColor = 'var(--color-border)';
-            input.style.boxShadow   = 'none';
-        });
-    });
+    // Bring the player straight to the first problem in the form.
+    (function () {
+        const err = document.querySelector('#register .has-error, #register .reg-alert');
+        if (!err) return;
+        err.scrollIntoView({ block: 'center' });
+        const input = err.querySelector('input:not([type=file])');
+        if (input) input.focus({ preventScroll: true });
+    })();
 </script>
+{% endif %}
 {% endblock %}
