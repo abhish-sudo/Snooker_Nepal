@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% comment %}
+    Wraps django-allauth's own pages (social sign-up, email confirm, etc.)
+    in the site layout so they share the theme.
+{% endcomment %}
+
+{% block title %}{% block head_title %}{% endblock head_title %} — Snooker Nepal{% endblock %}
+
+{% block extra_css %}{% block extra_head %}{% endblock extra_head %}{% endblock %}
+
+{% block main %}
+<section class="container allauth-page">
+    <div class="form-card">
+        {% block body %}
+            {% block content %}{% endblock content %}
+        {% endblock body %}
+    </div>
+</section>
+{% endblock main %}
+
+{% block extra_js %}{% block extra_body %}{% endblock extra_body %}{% endblock %}

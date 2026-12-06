@@ -43,6 +43,13 @@ class Tournament(models.Model):
                                 default=False,
                                 help_text='Tick if exact dates are not yet confirmed'
                             )
+    show_popup            = models.BooleanField(
+                                default=False,
+                                verbose_name='Show registration popup',
+                                help_text='Show this tournament\'s registration form as a popup to website '
+                                          'visitors. It stops automatically after the registration deadline '
+                                          'or when the tournament is full.'
+                            )
 
     class Meta:
         ordering = ['start_date']
@@ -54,8 +61,7 @@ class Tournament(models.Model):
         return max(0, self.max_players - self.registrations.count())
 
     def is_registration_open(self):
-        if self.is_coming_soon:
-            return False
+        # Open with a deadline set, even if playing dates are still "Coming Soon".
         if not self.registration_deadline:
             return False
         today = timezone.now().date()
@@ -65,6 +71,9 @@ class Tournament(models.Model):
             and self.spots_left() > 0
         )
 
+    def popup_active(self):
+        return self.show_popup and self.is_approved and self.is_registration_open()
+
     def registration_percentage(self):
         if self.max_players == 0:
             return 0
@@ -73,12 +82,21 @@ class Tournament(models.Model):
 
 
 class Registration(models.Model):
+    DEFAULT_CLUB = 'Self'
+
     tournament         = models.ForeignKey(Tournament, on_delete=models.CASCADE, related_name='registrations')
-    full_name          = models.CharField(max_length=100)
-    phone              = models.CharField(max_length=15)
-    city               = models.CharField(max_length=100)
+    full_name          = models.CharField('Player name', max_length=100)
+    phone              = models.CharField('WhatsApp number', max_length=15,
+                                          help_text='10-digit Nepali mobile number')
+    city               = models.CharField('Hometown', max_length=100)
     age                = models.PositiveIntegerField()
-    club_or_hall       = models.CharField(max_length=100, blank=True, help_text='Optional')
+    club_or_hall       = models.CharField('Club', max_length=100, blank=True, default=DEFAULT_CLUB,
+                                          help_text='Club the player represents. "Self" if none.')
+    photo              = models.ImageField(
+        upload_to='tournaments/players/',
+        null=True, blank=True,
+        help_text='Optional player photo'
+    )
     payment_screenshot = models.ImageField(
         upload_to='tournaments/payments/',
         null=True, blank=True,
@@ -93,3 +111,7 @@ class Registration(models.Model):
 
     def __str__(self):
         return f'{self.full_name} — {self.tournament.name}'
+
+    def save(self, *args, **kwargs):
+        self.club_or_hall = (self.club_or_hall or '').strip() or self.DEFAULT_CLUB
+        super().save(*args, **kwargs)

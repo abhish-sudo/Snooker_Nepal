@@ -7,214 +7,82 @@
 {% block extra_css %}
 <style>
     /* ══════════════════════════════════════════
-       HERO
+       HERO — featured card + two stacked side cards
     ══════════════════════════════════════════ */
-    .hero {
-        position: relative;
-        min-height: 92vh;
-        display: flex;
-        align-items: center;
-        overflow: hidden;
-        background: var(--black);
-    }
-
-    /* Felt-green radial glow */
-    .hero::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background:
-            radial-gradient(ellipse 70% 60% at 60% 50%, rgba(29,122,68,0.18) 0%, transparent 65%),
-            radial-gradient(ellipse 40% 40% at 15% 80%, rgba(201,168,76,0.08) 0%, transparent 60%);
-        pointer-events: none;
-    }
-
-    /* Diagonal grid lines */
-    .hero::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background-image:
-            linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
-        background-size: 60px 60px;
-        pointer-events: none;
-    }
-
-    .hero-inner {
-        position: relative;
-        z-index: 2;
-        width: 100%;
+    .home-hero { background: var(--color-bg-alt); padding: var(--space-2) 0 var(--space-7); }
+    .hero-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 80px;
-        align-items: center;
-        padding: 80px 0;
+        grid-template-columns: 2fr 1fr;
+        grid-template-rows: repeat(2, minmax(250px, 1fr));
+        gap: var(--space-4);
     }
-
-    .hero-content { max-width: 560px; }
-
-    .hero-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--gold);
-        margin-bottom: 24px;
-        padding: 6px 14px;
-        background: var(--gold-dim);
-        border: 1px solid rgba(201,168,76,0.2);
-        border-radius: var(--radius-pill);
+    .hero-main {
+        grid-row: 1 / span 2;
+        min-height: 520px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
     }
-
+    .hero-main .overlay-card-body { position: relative; }
+    .hero-main .overlay-card-body { padding: var(--space-7) var(--space-6) var(--space-6); }
+    .hero-main .overlay-card-text { max-width: 560px; }
     .hero-title {
-        font-family: var(--font-display);
-        font-size: clamp(42px, 6vw, 76px);
-        font-weight: 700;
+        color: #FFFFFF;
+        font-size: clamp(36px, 5vw, 60px);
+        font-weight: 800;
         line-height: 1.05;
         letter-spacing: -0.02em;
-        color: var(--white);
-        margin-bottom: 24px;
+        text-shadow: 0 2px 12px rgba(0,0,0,0.35);
     }
-    .hero-title em {
-        font-style: italic;
-        color: var(--gold-light);
-    }
-
-    .hero-desc {
-        font-size: 16px;
-        line-height: 1.75;
-        color: var(--white-dim);
-        margin-bottom: 40px;
-        max-width: 440px;
-    }
-
-    .hero-actions {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 56px;
-    }
-
+    .hero-title em { color: #FFFFFF; border-bottom: 5px solid var(--color-brand-red); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
     .hero-stats {
         display: flex;
-        gap: 36px;
-        padding-top: 36px;
-        border-top: 1px solid var(--border);
+        flex-wrap: wrap;
+        gap: var(--space-6);
+        margin-top: var(--space-6);
+        padding-top: var(--space-5);
+        border-top: 1px solid rgba(255,255,255,0.25);
     }
-    .hero-stat-num {
-        font-family: var(--font-display);
-        font-size: 28px;
-        font-weight: 700;
-        color: var(--white);
-        line-height: 1;
-        margin-bottom: 4px;
-    }
-    .hero-stat-label {
-        font-size: 11px;
-        font-weight: 500;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--white-dim);
-    }
+    .hero-stat-num { font-size: 28px; font-weight: 800; color: #FFFFFF; line-height: 1; }
+    .hero-stat-label { margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.85); }
+    .hero-side-kicker { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.9); margin-bottom: 6px; }
 
-    /* Hero visual — snooker ball cluster */
-    .hero-visual {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 500px;
-    }
-
-    .hero-ball-wrap {
-        position: relative;
-        width: 380px;
-        height: 380px;
-    }
+    /* Decorative cue ball on the felt card */
     .hero-ball {
         position: absolute;
+        right: 8%;
+        top: 18%;
+        width: clamp(90px, 14vw, 170px);
+        aspect-ratio: 1;
         border-radius: 50%;
-        box-shadow: inset -8px -8px 20px rgba(0,0,0,0.5), inset 4px 4px 12px rgba(255,255,255,0.15), 0 20px 60px rgba(0,0,0,0.6);
-        animation: float 6s ease-in-out infinite;
+        background: radial-gradient(circle at 35% 30%, #ff6b6b, #C1272D 45%, #5a0d12 100%);
+        box-shadow: inset -10px -12px 24px rgba(0,0,0,0.45), 0 24px 40px rgba(0,0,0,0.45);
+        z-index: 1;
     }
-    .hero-ball-main {
-        width: 200px; height: 200px;
-        background: radial-gradient(circle at 35% 35%, #333, #000);
-        top: 50%; left: 50%;
-        transform: translate(-50%, -50%);
-        animation-duration: 6s;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 80px;
-    }
-    .hero-ball-red {
-        width: 80px; height: 80px;
-        background: radial-gradient(circle at 35% 35%, #e74c3c, #7b241c);
-        top: 20px; right: 40px;
-        animation-duration: 7s; animation-delay: -2s;
-    }
-    .hero-ball-yellow {
-        width: 65px; height: 65px;
-        background: radial-gradient(circle at 35% 35%, #f1c40f, #9a7d0a);
-        bottom: 60px; right: 20px;
-        animation-duration: 8s; animation-delay: -1s;
-    }
-    .hero-ball-green {
-        width: 55px; height: 55px;
-        background: radial-gradient(circle at 35% 35%, #2ecc71, #1a7a3c);
-        bottom: 20px; left: 60px;
-        animation-duration: 5.5s; animation-delay: -3s;
-    }
-    .hero-ball-brown {
-        width: 48px; height: 48px;
-        background: radial-gradient(circle at 35% 35%, #a0522d, #5c2e0e);
-        top: 40px; left: 30px;
-        animation-duration: 7.5s; animation-delay: -0.5s;
-    }
-    .hero-ring {
-        position: absolute;
-        inset: -30px;
-        border-radius: 50%;
-        border: 1px solid rgba(201,168,76,0.12);
-        animation: spin 20s linear infinite;
-    }
-    .hero-ring-2 {
-        inset: -60px;
-        border-color: rgba(29,122,68,0.08);
-        animation-duration: 35s;
-        animation-direction: reverse;
+    .hero-ball-sm {
+        right: 30%;
+        top: 12%;
+        width: clamp(40px, 5vw, 64px);
+        background: radial-gradient(circle at 35% 30%, #ffffff, #e9ecef 50%, #9aa0a6 100%);
     }
 
-    @keyframes float {
-        0%, 100% { transform: translateY(0); }
-        50%       { transform: translateY(-16px); }
-    }
-    @keyframes float-main {
-        0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
-        50%       { transform: translate(-50%, calc(-50% - 10px)) rotate(5deg); }
-    }
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
+    /* Category + promo sidebar row */
+    .home-browse { padding: var(--space-8) 0; }
+    .browse-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-7); align-items: start; }
 
     /* ══════════════════════════════════════════
        CATEGORY TILES
     ══════════════════════════════════════════ */
-    .categories-section { padding: 80px 0 60px; }
-
     .categories-grid {
         display: grid;
-        grid-template-columns: repeat(6, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 12px;
-        margin-top: 40px;
+        margin-top: var(--space-5);
     }
     .category-tile {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         padding: 24px 16px;
         text-align: center;
@@ -226,10 +94,10 @@
         gap: 10px;
     }
     .category-tile:hover {
-        border-color: var(--gold);
-        background: var(--gold-dim);
+        border-color: var(--color-accent);
+        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
         transform: translateY(-4px);
-        box-shadow: var(--shadow-gold);
+        box-shadow: var(--shadow-hover);
     }
     .category-tile-icon {
         font-size: 28px;
@@ -240,10 +108,10 @@
         font-weight: 600;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--white-dim);
+        color: var(--color-text-muted);
         transition: color var(--transition);
     }
-    .category-tile:hover .category-tile-name { color: var(--gold-light); }
+    .category-tile:hover .category-tile-name { color: var(--color-accent-hover); }
 
     /* ══════════════════════════════════════════
        SECTION SHARED
@@ -260,16 +128,16 @@
     .view-all-link {
         font-size: 13px;
         font-weight: 600;
-        color: var(--gold);
+        color: var(--color-accent);
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        border-bottom: 1px solid rgba(201,168,76,0.3);
+        border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
         padding-bottom: 2px;
         transition: border-color var(--transition), color var(--transition);
         white-space: nowrap;
         flex-shrink: 0;
     }
-    .view-all-link:hover { color: var(--gold-light); border-color: var(--gold); }
+    .view-all-link:hover { color: var(--color-accent-hover); border-color: var(--color-accent); }
 
     /* ══════════════════════════════════════════
        PRODUCT GRID & CARDS
@@ -281,8 +149,8 @@
     }
 
     .product-card {
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         overflow: hidden;
         text-decoration: none;
@@ -293,7 +161,7 @@
         group: true;
     }
     .product-card:hover {
-        border-color: var(--border-hover);
+        border-color: var(--color-border-strong);
         box-shadow: var(--shadow);
         transform: translateY(-4px);
     }
@@ -302,7 +170,7 @@
         position: relative;
         aspect-ratio: 4/3;
         overflow: hidden;
-        background: var(--surface-2);
+        background: var(--color-surface-2);
     }
     .product-img-wrap img {
         width: 100%;
@@ -319,8 +187,8 @@
         align-items: center;
         justify-content: center;
         font-size: 48px;
-        color: rgba(255,255,255,0.1);
-        background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 100%);
+        color: color-mix(in srgb, var(--color-text) 10%, transparent);
+        background: linear-gradient(135deg, var(--color-surface-2) 0%, var(--color-surface) 100%);
     }
 
     .product-badges {
@@ -344,19 +212,19 @@
         font-weight: 600;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: var(--gold);
+        color: var(--color-accent);
     }
     .product-name {
         font-family: var(--font-display);
         font-size: 16px;
         font-weight: 600;
-        color: var(--white);
+        color: var(--color-text);
         line-height: 1.3;
         margin: 0;
     }
     .product-desc {
         font-size: 12.5px;
-        color: var(--white-dim);
+        color: var(--color-text-muted);
         line-height: 1.5;
         flex: 1;
     }
@@ -367,56 +235,47 @@
         gap: 8px;
         margin-top: 14px;
         padding-top: 14px;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--color-border);
     }
     .product-price-wrap { display: flex; align-items: baseline; gap: 8px; }
     .product-price {
         font-family: var(--font-display);
         font-size: 19px;
         font-weight: 600;
-        color: var(--white);
+        color: var(--color-text);
     }
     .product-price-old {
         font-size: 13px;
-        color: rgba(255,255,255,0.3);
+        color: var(--color-text-muted);
         text-decoration: line-through;
-    }
-    .product-sale-badge {
-        font-size: 10px;
-        font-weight: 700;
-        color: #ff8888;
-        background: rgba(192,57,43,0.2);
-        padding: 2px 7px;
-        border-radius: var(--radius-pill);
-        border: 1px solid rgba(192,57,43,0.3);
     }
     .product-card-btn {
         width: 34px;
         height: 34px;
         border-radius: 50%;
-        background: var(--gold-dim);
-        border: 1px solid rgba(201,168,76,0.25);
+        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
         display: flex;
         align-items: center;
         justify-content: center;
-        color: var(--gold);
+        color: var(--color-accent);
         flex-shrink: 0;
         transition: all var(--transition);
         font-size: 16px;
     }
     .product-card:hover .product-card-btn {
-        background: var(--gold);
-        color: var(--black);
-        border-color: var(--gold);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        border-color: var(--color-accent);
     }
 
     /* ══════════════════════════════════════════
        DARK SECTION (New Arrivals / Bestsellers)
     ══════════════════════════════════════════ */
     .section-dark {
-        background: var(--deep);
-        border-top: 1px solid var(--border);
-        border-bottom: 1px solid var(--border);
+        background: var(--color-bg-alt);
+        border-top: 1px solid var(--color-border);
+        border-bottom: 1px solid var(--color-border);
         padding: 80px 0;
         position: relative;
         overflow: hidden;
@@ -428,8 +287,7 @@
         right: -80px;
         width: 400px;
         height: 400px;
-        background: radial-gradient(circle, rgba(29,122,68,0.06) 0%, transparent 70%);
-        pointer-events: none;
+        display: none;
     }
 
     /* ══════════════════════════════════════════
@@ -437,7 +295,7 @@
     ══════════════════════════════════════════ */
     .brands-section {
         padding: 60px 0;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--color-border);
     }
     .brands-label {
         text-align: center;
@@ -445,7 +303,7 @@
         font-weight: 600;
         letter-spacing: 0.2em;
         text-transform: uppercase;
-        color: rgba(255,255,255,0.2);
+        color: var(--color-text-muted);
         margin-bottom: 32px;
     }
     .brands-strip {
@@ -457,20 +315,20 @@
     }
     .brand-chip {
         padding: 8px 20px;
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-pill);
         font-size: 13px;
         font-weight: 600;
-        color: var(--white-dim);
+        color: var(--color-text-muted);
         letter-spacing: 0.04em;
         transition: all var(--transition);
         text-decoration: none;
     }
     .brand-chip:hover {
-        border-color: var(--gold);
-        color: var(--gold-light);
-        background: var(--gold-dim);
+        border-color: var(--color-accent);
+        color: var(--color-accent-hover);
+        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     }
 
     /* ══════════════════════════════════════════
@@ -478,26 +336,26 @@
     ══════════════════════════════════════════ */
     .why-section {
         padding: 80px 0;
-        background: var(--off-black);
-        border-top: 1px solid var(--border);
+        background: var(--color-bg-alt);
+        border-top: 1px solid var(--color-border);
     }
     .why-grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 1px;
-        background: var(--border);
-        border: 1px solid var(--border);
+        background: var(--color-border);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         overflow: hidden;
         margin-top: 48px;
     }
     .why-item {
-        background: var(--off-black);
+        background: var(--color-bg-alt);
         padding: 40px 32px;
         text-align: center;
         transition: background var(--transition);
     }
-    .why-item:hover { background: var(--surface); }
+    .why-item:hover { background: var(--color-surface); }
     .why-icon {
         font-size: 32px;
         margin-bottom: 16px;
@@ -507,12 +365,12 @@
         font-family: var(--font-display);
         font-size: 18px;
         font-weight: 600;
-        color: var(--white);
+        color: var(--color-text);
         margin-bottom: 10px;
     }
     .why-desc {
         font-size: 13px;
-        color: var(--white-dim);
+        color: var(--color-text-muted);
         line-height: 1.6;
     }
 
@@ -521,13 +379,11 @@
     ══════════════════════════════════════════ */
     .cta-section {
         padding: 100px 0;
-        background:
-            radial-gradient(ellipse 80% 80% at 50% 50%, rgba(29,122,68,0.15) 0%, transparent 70%),
-            var(--black);
+        background: var(--color-brand-red);
         position: relative;
         overflow: hidden;
         text-align: center;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--color-border);
     }
     .cta-section::before {
         content: '🎱';
@@ -545,15 +401,16 @@
         font-family: var(--font-display);
         font-size: clamp(32px, 5vw, 52px);
         font-weight: 700;
-        color: var(--white);
+        color: var(--color-text);
         line-height: 1.1;
         margin-bottom: 20px;
         letter-spacing: -0.02em;
     }
-    .cta-title em { font-style: italic; color: var(--gold-light); }
+    .cta-title em { color: #FFFFFF; border-bottom: 4px solid #FFFFFF; }
+    .cta-section .section-label { color: #FFFFFF; }
     .cta-desc {
         font-size: 16px;
-        color: var(--white-dim);
+        color: #FFFFFF;
         line-height: 1.7;
         margin-bottom: 36px;
     }
@@ -565,7 +422,7 @@
     .empty-state {
         padding: 60px 20px;
         text-align: center;
-        color: var(--white-dim);
+        color: var(--color-text-muted);
         font-size: 14px;
         grid-column: 1 / -1;
     }
@@ -576,20 +433,21 @@
     ══════════════════════════════════════════ */
     @media (max-width: 1100px) {
         .product-grid { grid-template-columns: repeat(3, 1fr); }
-        .categories-grid { grid-template-columns: repeat(3, 1fr); }
-        .hero-inner { grid-template-columns: 1fr; gap: 40px; }
-        .hero-visual { height: 300px; }
-        .hero-ball-wrap { width: 260px; height: 260px; }
-        .hero-ball-main { width: 140px; height: 140px; font-size: 56px; }
+    }
+
+    @media (max-width: 1024px) {
+        .browse-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
+        .hero-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+        .hero-main { grid-row: auto; min-height: 0; }
+        .hero-side { min-height: 220px; }
+        .hero-main .overlay-card-body { padding: var(--space-7) var(--space-5) var(--space-5); }
+        .hero-ball { top: 64px; width: 72px; }
+        .hero-ball-sm { width: 36px; right: 34%; top: 52px; }
         .product-grid { grid-template-columns: repeat(2, 1fr); }
-        .categories-grid { grid-template-columns: repeat(3, 1fr); }
         .why-grid { grid-template-columns: repeat(2, 1fr); }
-        .hero { min-height: 70vh; }
-        .hero-visual { display: none; }
-        .hero-stats { gap: 24px; }
         .section-head { flex-direction: column; align-items: flex-start; gap: 12px; }
         .why-item { padding: 28px 20px; }
     }
@@ -598,6 +456,7 @@
         .product-grid { grid-template-columns: 1fr; }
         .categories-grid { grid-template-columns: repeat(2, 1fr); }
         .why-grid { grid-template-columns: 1fr; }
+        .hero-stats { gap: var(--space-5); }
     }
 </style>
 {% endblock %}
@@ -605,96 +464,119 @@
 {% block content %}
 
 <!-- ══════════════════════════════════════════
-     HERO
+     HERO — featured card + two side cards
 ══════════════════════════════════════════ -->
-<section class="hero">
-    <div class="container">
-        <div class="hero-inner">
-            <div class="hero-content">
-                <span class="hero-eyebrow">🏆 Nepal's #1 Snooker Store</span>
-                <h1 class="hero-title">
-                    Play Like a<br>
-                    <em>Champion</em>
-                </h1>
-                <p class="hero-desc">
+<section class="home-hero">
+    <div class="container hero-grid">
+
+        <div class="overlay-card hero-main">
+            <div class="overlay-bg felt-bg" aria-hidden="true"></div>
+            <div class="hero-ball" aria-hidden="true"></div>
+            <div class="hero-ball hero-ball-sm" aria-hidden="true"></div>
+            <span class="date-badge"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> {% now "jS F Y" %}</span>
+            <div class="overlay-card-body">
+                <span class="hero-side-kicker">🏆 Nepal's #1 Snooker Store</span>
+                <h1 class="hero-title">Play Like a<br><em>Champion</em></h1>
+                <p class="overlay-card-text">
                     Professional snooker equipment sourced from the world's finest brands.
                     From beginner kits to tournament-grade cues — everything your game demands, delivered across Nepal.
                 </p>
                 <div class="hero-actions">
-                    <a href="{% url 'products:list' %}" class="btn btn-primary" style="padding: 14px 32px; font-size: 15px;">
-                        Shop All Equipment
+                    <a href="{% url 'products:list' %}" class="btn btn-primary btn-lg">
+                        <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Shop All Equipment
                     </a>
-                    <a href="{% url 'products:list' %}?filter=new_arrival" class="btn btn-secondary" style="padding: 14px 28px; font-size: 15px;">
-                        New Arrivals
-                    </a>
+                    <a href="{% url 'products:list' %}?filter=new_arrival" class="btn btn-outline-light btn-lg">New Arrivals</a>
                 </div>
                 <div class="hero-stats">
-                    <div>
-                        <div class="hero-stat-num">500+</div>
-                        <div class="hero-stat-label">Products</div>
-                    </div>
-                    <div>
-                        <div class="hero-stat-num">20+</div>
-                        <div class="hero-stat-label">Top Brands</div>
-                    </div>
-                    <div>
-                        <div class="hero-stat-num">5K+</div>
-                        <div class="hero-stat-label">Happy Players</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="hero-visual">
-                <div class="hero-ball-wrap">
-                    <div class="hero-ring"></div>
-                    <div class="hero-ring hero-ring-2"></div>
-                    <div class="hero-ball hero-ball-red"></div>
-                    <div class="hero-ball hero-ball-yellow"></div>
-                    <div class="hero-ball hero-ball-green"></div>
-                    <div class="hero-ball hero-ball-brown"></div>
-                    <div class="hero-ball hero-ball-main">🎱</div>
+                    <div><div class="hero-stat-num">500+</div><div class="hero-stat-label">Products</div></div>
+                    <div><div class="hero-stat-num">20+</div><div class="hero-stat-label">Top Brands</div></div>
+                    <div><div class="hero-stat-num">5K+</div><div class="hero-stat-label">Happy Players</div></div>
                 </div>
             </div>
         </div>
+
+        {% with spotlight=featured_products|first %}
+        {% if spotlight %}
+        <a href="{% url 'products:detail' spotlight.slug %}" class="overlay-card hero-side">
+            {% if spotlight.get_main_image %}
+                <img src="{{ spotlight.get_main_image.image.url }}" alt="{{ spotlight.name }}">
+            {% else %}
+                <div class="overlay-bg felt-bg-dark" aria-hidden="true"></div>
+            {% endif %}
+            <span class="date-badge"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> {{ spotlight.created_at|date:"jS F Y" }}</span>
+            <div class="overlay-card-body">
+                <span class="hero-side-kicker">Featured{% if spotlight.brand %} · {{ spotlight.brand.name }}{% endif %}</span>
+                <h2 class="overlay-card-title">{{ spotlight.name }}</h2>
+            </div>
+        </a>
+        {% else %}
+        <a href="{% url 'products:list' %}?filter=new_arrival" class="overlay-card hero-side">
+            <div class="overlay-bg felt-bg-dark" aria-hidden="true"></div>
+            <span class="date-badge"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> {% now "jS F Y" %}</span>
+            <div class="overlay-card-body">
+                <span class="hero-side-kicker">Just In</span>
+                <h2 class="overlay-card-title">Browse New Arrivals</h2>
+            </div>
+        </a>
+        {% endif %}
+        {% endwith %}
+
+        <a href="{% url 'tournaments:list' %}" class="overlay-card hero-side">
+            <div class="overlay-bg felt-bg-red" aria-hidden="true"></div>
+            <span class="date-badge"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> {% now "jS F Y" %}</span>
+            <div class="overlay-card-body">
+                <span class="hero-side-kicker">Tournaments</span>
+                <h2 class="overlay-card-title">Tournament Calendar — Find &amp; Enter Events Across Nepal</h2>
+            </div>
+        </a>
+
     </div>
 </section>
 
 
 <!-- ══════════════════════════════════════════
-     CATEGORY TILES
+     CATEGORY TILES + PROMO SIDEBAR
 ══════════════════════════════════════════ -->
-<section class="categories-section">
-    <div class="container">
-        <div style="text-align: center; margin-bottom: 0;">
+<section class="home-browse">
+    <div class="container browse-grid">
+        <div>
             <p class="section-label">Browse by Category</p>
             <h2 class="section-title">Everything You <em>Need</em></h2>
+            <div class="categories-grid">
+                <a href="{% url 'products:list' %}?category=cues" class="category-tile">
+                    <span class="category-tile-icon">🎯</span>
+                    <span class="category-tile-name">Cues</span>
+                </a>
+                <a href="{% url 'products:list' %}?category=tips" class="category-tile">
+                    <span class="category-tile-icon">⚫</span>
+                    <span class="category-tile-name">Tips</span>
+                </a>
+                <a href="{% url 'products:list' %}?category=chalk" class="category-tile">
+                    <span class="category-tile-icon">🟦</span>
+                    <span class="category-tile-name">Chalk</span>
+                </a>
+                <a href="{% url 'products:list' %}?category=balls" class="category-tile">
+                    <span class="category-tile-icon">🎱</span>
+                    <span class="category-tile-name">Balls</span>
+                </a>
+                <a href="{% url 'products:list' %}?category=cases" class="category-tile">
+                    <span class="category-tile-icon">🧳</span>
+                    <span class="category-tile-name">Cue Cases</span>
+                </a>
+                <a href="{% url 'products:list' %}" class="category-tile">
+                    <span class="category-tile-icon">✨</span>
+                    <span class="category-tile-name">All Items</span>
+                </a>
+            </div>
         </div>
-        <div class="categories-grid">
-            <a href="{% url 'products:list' %}?category=cues" class="category-tile">
-                <span class="category-tile-icon">🎯</span>
-                <span class="category-tile-name">Cues</span>
-            </a>
-            <a href="{% url 'products:list' %}?category=tips" class="category-tile">
-                <span class="category-tile-icon">⚫</span>
-                <span class="category-tile-name">Tips</span>
-            </a>
-            <a href="{% url 'products:list' %}?category=chalk" class="category-tile">
-                <span class="category-tile-icon">🟦</span>
-                <span class="category-tile-name">Chalk</span>
-            </a>
-            <a href="{% url 'products:list' %}?category=balls" class="category-tile">
-                <span class="category-tile-icon">🎱</span>
-                <span class="category-tile-name">Balls</span>
-            </a>
-            <a href="{% url 'products:list' %}?category=cases" class="category-tile">
-                <span class="category-tile-icon">🧳</span>
-                <span class="category-tile-name">Cue Cases</span>
-            </a>
-            <a href="{% url 'products:list' %}" class="category-tile">
-                <span class="category-tile-icon">✨</span>
-                <span class="category-tile-name">All Items</span>
-            </a>
-        </div>
+
+        <aside class="promo-block" aria-label="Tournaments">
+            <div class="promo-head">Tournaments &amp; Events</div>
+            <div class="promo-tiles">
+                <a href="{% url 'tournaments:list' %}" class="promo-tile felt-bg"><span>Find a<br>Tournament</span></a>
+                <a href="{% url 'tournaments:submit' %}" class="promo-tile felt-bg-dark"><span>Submit an<br>Event</span></a>
+            </div>
+        </aside>
     </div>
 </section>
 
@@ -936,7 +818,7 @@
 <!-- ══════════════════════════════════════════
      CTA BANNER
 ══════════════════════════════════════════ -->
-<section class="cta-section">
+<section class="on-dark cta-section">
     <div class="container">
         <div class="cta-inner">
             <p class="section-label" style="text-align:center;">Ready to Elevate Your Game?</p>
@@ -946,11 +828,11 @@
                 Free delivery. Easy returns. Trusted by players across Nepal.
             </p>
             <div class="cta-actions">
-                <a href="{% url 'products:list' %}" class="btn btn-primary" style="padding: 14px 36px; font-size: 15px;">
-                    Shop Now
+                <a href="{% url 'products:list' %}" class="btn btn-light btn-lg">
+                    <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Shop Now
                 </a>
                 {% if not user.is_authenticated %}
-                <a href="{% url 'accounts:register' %}" class="btn btn-secondary" style="padding: 14px 28px; font-size: 15px;">
+                <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg">
                     Create Account
                 </a>
                 {% endif %}

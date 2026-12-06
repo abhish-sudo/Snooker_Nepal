@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Something Went Wrong — Snooker Nepal{% endblock %}
+
+{% block content %}
+<section class="error-page">
+    <div class="container">
+        <div class="error-code" aria-hidden="true">500</div>
+        <h1>Foul! Something went wrong on our side</h1>
+        <p>Please try again in a moment. If the problem continues, contact us at info@snookernepal.com.</p>
+        <div class="error-actions">
+            <a href="/" class="btn btn-primary">Back to Home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

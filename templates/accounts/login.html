@@ -12,7 +12,7 @@
         align-items: center;
         justify-content: center;
         padding: 48px 16px;
-        position: relative;
+        position: relative; overflow: hidden;
     }
 
     .auth-section::before {
@@ -24,8 +24,8 @@
         width: 600px;
         height: 600px;
         background: radial-gradient(ellipse at center,
-            rgba(201,168,76,0.06) 0%,
-            rgba(29,122,68,0.04) 40%,
+            color-mix(in srgb, var(--color-primary) 6%, transparent) 0%,
+            color-mix(in srgb, var(--color-primary) 3%, transparent) 40%,
             transparent 70%);
         pointer-events: none;
         z-index: 0;
@@ -36,8 +36,8 @@
         z-index: 1;
         width: 100%;
         max-width: 460px;
-        background: var(--surface);
-        border: 1px solid var(--border);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-lg);
         overflow: hidden;
         box-shadow: var(--shadow-lg);
@@ -45,10 +45,7 @@
 
     .auth-card-accent {
         height: 3px;
-        background: linear-gradient(90deg,
-            var(--green) 0%,
-            var(--gold) 50%,
-            var(--green) 100%);
+        background: var(--color-brand-red);
     }
 
     .auth-card-body {
@@ -64,14 +61,14 @@
     .auth-icon {
         width: 72px;
         height: 72px;
-        background: var(--surface-2);
-        border: 1px solid rgba(201,168,76,0.2);
+        background: var(--color-surface-2);
+        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
         border-radius: var(--radius-lg);
         display: flex;
         align-items: center;
         justify-content: center;
         margin: 0 auto 16px;
-        box-shadow: 0 0 24px rgba(201,168,76,0.1);
+        box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 10%, transparent);
         overflow: hidden;
         padding: 6px;
     }
@@ -86,18 +83,18 @@
         font-family: var(--font-display);
         font-size: 28px;
         font-weight: 600;
-        color: var(--white);
+        color: var(--color-text);
         letter-spacing: -0.01em;
         margin-bottom: 6px;
     }
     .auth-title em {
-        font-style: italic;
-        color: var(--gold-light);
+        font-style: normal;
+        color: var(--color-accent-hover);
     }
 
     .auth-subtitle {
         font-size: 13.5px;
-        color: var(--white-dim);
+        color: var(--color-text-muted);
         line-height: 1.5;
     }
 
@@ -112,7 +109,7 @@
         font-weight: 600;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--white-dim);
+        color: var(--color-text-muted);
         margin-bottom: 8px;
     }
 
@@ -121,10 +118,10 @@
     .form-field input[type="email"] {
         width: 100%;
         padding: 12px 16px;
-        background: var(--deep);
-        border: 1px solid var(--border);
+        background: var(--color-bg-alt);
+        border: 1px solid var(--color-border);
         border-radius: var(--radius);
-        color: var(--white);
+        color: var(--color-text);
         font-family: var(--font-body);
         font-size: 14px;
         outline: none;
@@ -133,14 +130,14 @@
     }
 
     .form-field input:hover {
-        border-color: var(--border-hover);
-        background: var(--off-black);
+        border-color: var(--color-border-strong);
+        background: var(--color-bg-alt);
     }
 
     .form-field input:focus {
-        border-color: var(--gold);
-        background: var(--off-black);
-        box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+        border-color: var(--color-accent);
+        background: var(--color-bg-alt);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
     }
 
     /* ══════════════════════════════════════════════
@@ -156,11 +153,11 @@
     .form-field input:-webkit-autofill:active,
     .form-field input:autofill {
         /* Trick: use an inset box-shadow to paint over the autofill bg */
-        -webkit-box-shadow: 0 0 0 1000px #161616 inset !important;
-        box-shadow: 0 0 0 1000px #161616 inset !important;
-        -webkit-text-fill-color: #f5f3ee !important;
-        caret-color: #f5f3ee !important;
-        border-color: var(--border-hover) !important;
+        -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
+        box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
+        -webkit-text-fill-color: var(--color-text) !important;
+        caret-color: var(--color-text) !important;
+        border-color: var(--color-border-strong) !important;
         /* Delay the background-color transition so our shadow paints first */
         transition: background-color 99999s ease-in-out 0s,
                     border-color 0.25s,
@@ -169,15 +166,15 @@
 
     /* Firefox autofill */
     .form-field input:autofill {
-        background: #161616 !important;
-        color: #f5f3ee !important;
+        background: var(--color-surface) !important;
+        color: var(--color-text) !important;
     }
 
     /* Django errors */
     .errorlist { list-style: none; margin-top: 6px; }
     .errorlist li {
         font-size: 12px;
-        color: #ff8080;
+        color: var(--color-danger-text);
         display: flex;
         align-items: center;
         gap: 5px;
@@ -185,14 +182,14 @@
     .errorlist li::before { content: '✕'; font-size: 10px; }
 
     .auth-errors {
-        background: rgba(192,57,43,0.12);
-        border: 1px solid rgba(192,57,43,0.3);
+        background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
         border-radius: var(--radius);
         padding: 12px 14px;
         margin-bottom: 20px;
     }
     .auth-errors p,
-    .auth-errors li { font-size: 13px; color: #ff8080; line-height: 1.5; }
+    .auth-errors li { font-size: 13px; color: var(--color-danger-text); line-height: 1.5; }
 
     /* Password toggle */
     .password-wrap { position: relative; }
@@ -204,7 +201,7 @@
         transform: translateY(-50%);
         background: none;
         border: none;
-        color: var(--white-dim);
+        color: var(--color-text-muted);
         cursor: pointer;
         padding: 4px;
         display: flex;
@@ -213,7 +210,7 @@
         transition: color var(--transition);
         line-height: 1;
     }
-    .password-toggle:hover { color: var(--white); }
+    .password-toggle:hover { color: var(--color-text); }
     .password-toggle svg { width: 16px; height: 16px; }
 
     .form-field-meta {
@@ -224,7 +221,7 @@
     }
     .forgot-link {
         font-size: 12px;
-        color: var(--gold);
+        color: var(--color-accent);
         opacity: 0.8;
         transition: opacity var(--transition);
     }
@@ -234,10 +231,10 @@
     .btn-auth {
         width: 100%;
         padding: 13px 24px;
-        background: var(--gold);
-        color: var(--black);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
         border: none;
-        border-radius: var(--radius-pill);
+        border-radius: var(--radius);
         font-family: var(--font-body);
         font-size: 14px;
         font-weight: 700;
@@ -252,9 +249,9 @@
         gap: 8px;
     }
     .btn-auth:hover {
-        background: var(--gold-light);
+        background: var(--color-primary-hover);
         transform: translateY(-2px);
-        box-shadow: var(--shadow-gold);
+        box-shadow: var(--shadow-hover);
     }
     .btn-auth:active { transform: translateY(0); }
 
@@ -270,24 +267,24 @@
         content: '';
         flex: 1;
         height: 1px;
-        background: var(--border);
+        background: var(--color-border);
     }
     .auth-divider span {
         font-size: 11px;
         font-weight: 600;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: rgba(255,255,255,0.2);
+        color: var(--color-text-muted);
     }
 
     /* Google button */
     .btn-google {
         width: 100%;
         padding: 11px 20px;
-        background: var(--deep);
-        color: var(--white);
-        border: 1px solid var(--border-hover);
-        border-radius: var(--radius-pill);
+        background: var(--color-bg-alt);
+        color: var(--color-text);
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius);
         font-family: var(--font-body);
         font-size: 13.5px;
         font-weight: 500;
@@ -300,8 +297,8 @@
         transition: background var(--transition), border-color var(--transition), transform var(--transition);
     }
     .btn-google:hover {
-        background: var(--surface-2);
-        border-color: rgba(255,255,255,0.3);
+        background: var(--color-surface-2);
+        border-color: color-mix(in srgb, var(--color-text) 30%, transparent);
         transform: translateY(-1px);
     }
     .btn-google svg { flex-shrink: 0; }
@@ -314,11 +311,11 @@
         text-align: center;
         margin-top: 24px;
         padding-top: 24px;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--color-border);
     }
-    .auth-footer-links p { font-size: 13px; color: var(--white-dim); }
-    .auth-footer-links a { color: var(--gold); font-weight: 500; transition: color var(--transition); }
-    .auth-footer-links a:hover { color: var(--gold-light); }
+    .auth-footer-links p { font-size: 13px; color: var(--color-text-muted); }
+    .auth-footer-links a { color: var(--color-accent); font-weight: 500; transition: color var(--transition); }
+    .auth-footer-links a:hover { color: var(--color-accent-hover); }
 
     /* Trust badges */
     .auth-trust {
@@ -328,7 +325,7 @@
         gap: 16px;
         margin-top: 28px;
         padding-top: 24px;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--color-border);
         flex-wrap: wrap;
     }
     .auth-trust-item {
@@ -336,7 +333,7 @@
         align-items: center;
         gap: 5px;
         font-size: 11px;
-        color: rgba(255,255,255,0.25);
+        color: var(--color-text-muted);
         letter-spacing: 0.06em;
     }
     .auth-trust-item span:first-child { font-size: 13px; }
@@ -463,10 +460,10 @@
         input.style.cssText = `
             width: 100%;
             padding: 12px 16px;
-            background: var(--deep);
-            border: 1px solid var(--border);
+            background: var(--color-bg-alt);
+            border: 1px solid var(--color-border);
             border-radius: var(--radius);
-            color: #f5f3ee;
+            color: var(--color-text);
             font-family: var(--font-body);
             font-size: 14px;
             outline: none;
@@ -474,13 +471,13 @@
             box-sizing: border-box;
         `;
         input.addEventListener('focus', () => {
-            input.style.borderColor = 'var(--gold)';
-            input.style.background  = 'var(--off-black)';
-            input.style.boxShadow   = '0 0 0 3px rgba(201,168,76,0.1)';
+            input.style.borderColor = 'var(--color-accent)';
+            input.style.background  = 'var(--color-bg-alt)';
+            input.style.boxShadow   = '0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent)';
         });
         input.addEventListener('blur', () => {
-            input.style.borderColor = 'var(--border)';
-            input.style.background  = 'var(--deep)';
+            input.style.borderColor = 'var(--color-border)';
+            input.style.background  = 'var(--color-bg-alt)';
             input.style.boxShadow   = 'none';
         });
     });

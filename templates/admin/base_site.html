@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+{% comment %}
+    Re-skins the Django admin with the site's brand colours.
+    Uses the admin's own CSS variables, so its built-in light/dark toggle keeps working.
+{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    html[data-theme="light"], :root {
+        --primary: #C1272D;
+        --secondary: #9E1B22;
+        --accent: #FFFFFF;
+        --primary-fg: #FFFFFF;
+        --header-color: #FFFFFF;
+        --header-branding-color: #FFFFFF;
+        --header-bg: #C1272D;
+        --header-link-color: #FFFFFF;
+        --breadcrumbs-fg: #FFFFFF;
+        --breadcrumbs-link-fg: #FFFFFF;
+        --breadcrumbs-bg: #2B3035;
+        --link-fg: #9E1B22;
+        --link-hover-color: #C1272D;
+        --link-selected-fg: #C1272D;
+        --button-bg: #C1272D;
+        --button-hover-bg: #9E1B22;
+        --default-button-bg: #2B3035;
+        --default-button-hover-bg: #111111;
+        --selected-row: #FBECEC;
+        --font-family-primary: 'Montserrat', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --primary: #0D47A1;
+            --secondary: #2B3035;
+            --header-bg: #2B3035;
+            --breadcrumbs-bg: #212529;
+            --link-fg: #8AB4F8;
+            --link-hover-color: #B3CEFB;
+            --link-selected-fg: #8AB4F8;
+            --button-bg: #0D47A1;
+            --button-hover-bg: #1565C0;
+            --default-button-bg: #495057;
+            --selected-row: #1d2a3d;
+        }
+    }
+    html[data-theme="dark"] {
+        --primary: #0D47A1;
+        --secondary: #2B3035;
+        --header-bg: #2B3035;
+        --breadcrumbs-bg: #212529;
+        --link-fg: #8AB4F8;
+        --link-hover-color: #B3CEFB;
+        --link-selected-fg: #8AB4F8;
+        --button-bg: #0D47A1;
+        --button-hover-bg: #1565C0;
+        --default-button-bg: #495057;
+        --selected-row: #1d2a3d;
+    }
+    #header { border-top: 4px solid #C1272D; }
+    #site-name a { font-weight: 800; letter-spacing: 0.01em; }
+    .module h2, .module caption, .inline-group h2 { background: var(--primary); }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

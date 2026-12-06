@@ -1,0 +1,88 @@
+{% load npr %}
+{% comment %}
+  Player registration form, shared by the tournament page and the site-wide popup.
+  Expects: form, tournament, p (HTML id prefix, e.g. "id_" or "pop_").
+{% endcomment %}
+<form method="post" action="{% url 'tournaments:detail' tournament.pk %}" enctype="multipart/form-data" novalidate class="reg-form">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}<div class="reg-alert">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="reg-field{% if form.full_name.errors %} has-error{% endif %}">
+        <label class="reg-label" for="{{ p }}full_name">Player name <span class="reg-np">खेलाडीको नाम</span></label>
+        <input class="reg-input" type="text" name="full_name" id="{{ p }}full_name"
+               value="{{ form.full_name.value|default:'' }}" placeholder="e.g. Ram Bahadur Thapa"
+               autocomplete="name" autocapitalize="words" maxlength="100" required>
+        {{ form.full_name.errors }}
+    </div>
+
+    <div class="reg-field{% if form.phone.errors %} has-error{% endif %}">
+        <label class="reg-label" for="{{ p }}phone">WhatsApp number <span class="reg-np">ह्वाट्सएप नम्बर</span></label>
+        <div class="reg-phone">
+            <span class="reg-phone-cc" aria-hidden="true">+977</span>
+            <input class="reg-input" type="tel" name="phone" id="{{ p }}phone"
+                   value="{{ form.phone.value|default:'' }}" placeholder="98XXXXXXXX"
+                   inputmode="numeric" autocomplete="tel-national" maxlength="25" required
+                   aria-describedby="{{ p }}phone_hint">
+        </div>
+        <p class="reg-hint" id="{{ p }}phone_hint">Your confirmation will be sent to this WhatsApp.</p>
+        {{ form.phone.errors }}
+    </div>
+
+    <div class="reg-field{% if form.club_or_hall.errors %} has-error{% endif %}">
+        <label class="reg-label" for="{{ p }}club_or_hall">Club <span class="reg-np">क्लब</span></label>
+        <input class="reg-input" type="text" name="club_or_hall" id="{{ p }}club_or_hall"
+               value="{% if form.is_bound %}{{ form.club_or_hall.value|default:'' }}{% endif %}"
+               placeholder="e.g. Lakeside Snooker Club" autocapitalize="words" maxlength="100"
+               aria-describedby="{{ p }}club_hint">
+        <p class="reg-hint" id="{{ p }}club_hint">Not playing for a club? Leave it empty and we'll put "Self".</p>
+        {{ form.club_or_hall.errors }}
+    </div>
+
+    <div class="reg-row">
+        <div class="reg-field{% if form.city.errors %} has-error{% endif %}">
+            <label class="reg-label" for="{{ p }}city">Hometown <span class="reg-np">ठेगाना</span></label>
+            <input class="reg-input" type="text" name="city" id="{{ p }}city"
+                   value="{{ form.city.value|default:'' }}" placeholder="e.g. Pokhara"
+                   autocapitalize="words" maxlength="100" required>
+            {{ form.city.errors }}
+        </div>
+        <div class="reg-field reg-field-age{% if form.age.errors %} has-error{% endif %}">
+            <label class="reg-label" for="{{ p }}age">Age <span class="reg-np">उमेर</span></label>
+            <input class="reg-input" type="text" name="age" id="{{ p }}age"
+                   value="{{ form.age.value|default:'' }}" placeholder="24"
+                   inputmode="numeric" pattern="[0-9]*" maxlength="2" required>
+            {{ form.age.errors }}
+        </div>
+    </div>
+
+    <div class="reg-field{% if form.photo.errors %} has-error{% endif %}">
+        <span class="reg-label">Photo <span class="reg-np">फोटो</span> <span class="reg-optional">optional · ऐच्छिक</span></span>
+        <label class="reg-file" for="{{ p }}photo">
+            <input type="file" name="photo" id="{{ p }}photo" accept="image/*">
+            <img class="reg-file-preview" alt="" hidden>
+            <span class="reg-file-text">📷 Tap to add your photo</span>
+        </label>
+        {{ form.photo.errors }}
+    </div>
+
+    {% if tournament.entry_fee > 0 %}
+    <div class="reg-field{% if form.payment_screenshot.errors %} has-error{% endif %}">
+        <span class="reg-label">Payment screenshot <span class="reg-optional">optional · ऐच्छिक</span></span>
+        <p class="reg-hint reg-hint-top">
+            Entry fee <strong>NPR {{ tournament.entry_fee|npr }}</strong> — pay by eSewa / Khalti to
+            <strong>{{ tournament.contact_phone }}</strong>, or pay at the venue.
+        </p>
+        <label class="reg-file" for="{{ p }}payment_screenshot">
+            <input type="file" name="payment_screenshot" id="{{ p }}payment_screenshot" accept="image/*">
+            <img class="reg-file-preview" alt="" hidden>
+            <span class="reg-file-text">🧾 Tap to add screenshot</span>
+        </label>
+        {{ form.payment_screenshot.errors }}
+    </div>
+    {% endif %}
+
+    <button type="submit" class="reg-submit">
+        Register Now <span class="reg-np">दर्ता गर्नुहोस्</span>
+    </button>
+</form>

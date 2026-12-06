@@ -41,75 +41,95 @@ def tournament_list(request):
 
 
 def tournament_detail(request, pk):
-    """Detail page with registration form."""
+    """Detail page with registration form.
+
+    The site-wide registration popup also posts here, so on a validation
+    error the player lands on this page with their answers and errors shown.
+    """
     tournament = get_object_or_404(Tournament, pk=pk, is_approved=True)
     form = RegistrationForm()
-    duplicate = False
-
-    today = timezone.now().date()
 
     if request.method == 'POST':
-        if not (tournament.status == 'upcoming' and tournament.registration_deadline and tournament.registration_deadline >= today):
+        if not tournament.is_registration_open():
             messages.error(request, 'Registration for this tournament is closed.')
             return redirect('tournaments:detail', pk=pk)
 
         form = RegistrationForm(request.POST, request.FILES)
         if form.is_valid():
-            # Check for duplicate phone
             phone = form.cleaned_data['phone']
             if Registration.objects.filter(tournament=tournament, phone=phone).exists():
-                duplicate = True
-                form.add_error('phone', 'This number is already registered for this tournament.')
+                form.add_error(
+                    'phone',
+                    'This number is already registered for this tournament. '
+                    'Contact the organiser if you need to change anything.'
+                )
             else:
                 reg = form.save(commit=False)
                 reg.tournament = tournament
                 reg.save()
-
-                # Notify admin by email
-                try:
-                    send_mail(
-                        subject=f'New Registration — {tournament.name}',
-                        message=(
-                            f'Name: {reg.full_name}\n'
-                            f'Phone: {reg.phone}\n'
-                            f'City: {reg.city}\n'
-                            f'Age: {reg.age}\n'
-                            f'Club/Hall: {reg.club_or_hall or "—"}\n'
-                            f'Tournament: {tournament.name}\n'
-                            f'Date: {tournament.start_date}\n'
-                        ),
-                        from_email=settings.DEFAULT_FROM_EMAIL if hasattr(settings, 'DEFAULT_FROM_EMAIL') else 'noreply@snookernepal.com',
-                        recipient_list=['info@snookernepal.com'],
-                        fail_silently=True,
-                    )
-                except Exception:
-                    pass  # Never crash registration because of email failure
-
-                # Build WhatsApp confirmation URL
-                wa_text = (
-                    f"Hello! I just registered for *{tournament.name}*.\n"
-                    f"Name: {reg.full_name}\n"
-                    f"Phone: {reg.phone}\n"
-                    f"City: {reg.city}"
-                )
-                wa_url = (
-                    f"https://wa.me/977{tournament.contact_phone}"
-                    f"?text={urllib.parse.quote(wa_text)}"
-                )
-
-                return render(request, 'tournaments/success.html', {
-                    'tournament':   tournament,
-                    'registration': reg,
-                    'whatsapp_url': wa_url,
-                })
+                _notify_admin(reg)
+                request.session['last_registration_id'] = reg.pk
+                return redirect('tournaments:success', pk=tournament.pk)
 
     return render(request, 'tournaments/detail.html', {
         'tournament': tournament,
         'form':       form,
-        'duplicate':  duplicate,
-        'today':      today,
+        'reg_open':   tournament.is_registration_open(),
     })
 
+
+def registration_success(request, pk):
+    """Shown after a successful registration (safe to refresh)."""
+    reg = (
+        Registration.objects
+        .select_related('tournament')
+        .filter(pk=request.session.get('last_registration_id'), tournament_id=pk)
+        .first()
+    )
+    if not reg:
+        return redirect('tournaments:detail', pk=pk)
+
+    tournament = reg.tournament
+    wa_text = (
+        f"Hello! I just registered for *{tournament.name}*.\n"
+        f"Name: {reg.full_name}\n"
+        f"Club: {reg.club_or_hall}\n"
+        f"Hometown: {reg.city}\n"
+        f"WhatsApp: {reg.phone}"
+    )
+    wa_url = (
+        f"https://wa.me/977{tournament.contact_phone}"
+        f"?text={urllib.parse.quote(wa_text)}"
+    )
+    return render(request, 'tournaments/success.html', {
+        'tournament':   tournament,
+        'registration': reg,
+        'whatsapp_url': wa_url,
+    })
+
+
+def _notify_admin(reg):
+    """Email the admin about a new registration. Never blocks registration."""
+    tournament = reg.tournament
+    try:
+        send_mail(
+            subject=f'New Registration — {tournament.name}',
+            message=(
+                f'Name: {reg.full_name}\n'
+                f'WhatsApp: {reg.phone}\n'
+                f'Club: {reg.club_or_hall}\n'
+                f'Hometown: {reg.city}\n'
+                f'Age: {reg.age}\n'
+                f'Photo: {"Yes" if reg.photo else "No"}\n'
+                f'Tournament: {tournament.name}\n'
+                f'Date: {tournament.start_date}\n'
+            ),
+            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@snookernepal.com'),
+            recipient_list=[settings.TOURNAMENT_NOTIFY_EMAIL],
+            fail_silently=True,
+        )
+    except Exception:
+        pass
 
 
 @login_required

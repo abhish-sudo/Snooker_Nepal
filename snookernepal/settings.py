@@ -35,6 +35,7 @@ ALLOWED_HOSTS = [
     'www.snookernepal.com',
     '127.0.0.1',
     'localhost',
+    '192.168.1.68',
 ]
 
 # Application definition
@@ -51,6 +52,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     'cloudinary_storage',
     'cloudinary',
+    
 
     # Local apps
     'products.apps.ProductsConfig',
@@ -94,6 +96,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.media',
                 'cart.context_processors.cart_context',
+                'tournaments.context_processors.registration_popup',
             ],
         },
     },
@@ -186,6 +189,9 @@ EMAIL_PORT = env('EMAIL_PORT')
 EMAIL_USE_TLS = env('EMAIL_USE_TLS')
 EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+
+# Where new tournament registration emails are sent
+TOURNAMENT_NOTIFY_EMAIL = env('TOURNAMENT_NOTIFY_EMAIL', default='snookernepal147@gmail.com')
 
 # Site configuration
 SITE_NAME = env('SITE_NAME', default='Vantor')
