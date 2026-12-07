@@ -309,7 +309,11 @@
             </div>
         </div>
     </div>
-    <button type="button" class="reg-fab" id="regFab" hidden>🎱 Register</button>
+    <button type="button" class="reg-fab" id="regFab" hidden
+            aria-label="Register for {{ popup_tournament.name }}">
+        <span class="reg-fab-ball" aria-hidden="true">🎱</span>
+        <span>Register for Tournament</span>
+    </button>
 
     <script>
         // Popup shows once per day per visitor; the floating button reopens it.
