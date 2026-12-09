@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'orders.apps.OrdersConfig',
     'accounts.apps.AccountsConfig',
     'tournaments.apps.TournamentsConfig',
+    'registrations',
 
 ]
 
@@ -196,6 +197,26 @@ TOURNAMENT_NOTIFY_EMAIL = env('TOURNAMENT_NOTIFY_EMAIL', default='snookernepal14
 # Site configuration
 SITE_NAME = env('SITE_NAME', default='Vantor')
 SITE_URL = env('SITE_URL', default='http://localhost:8000')
+
+# ---- WhatsApp registration (registrations app) ----
+# Token and phone number ID come from .env / server environment variables.
+# Empty = DEV MODE: messages are printed to the terminal, not sent.
+WHATSAPP_TOKEN = env('WHATSAPP_TOKEN', default='')
+WHATSAPP_PHONE_NUMBER_ID = env('WHATSAPP_PHONE_NUMBER_ID', default='')
+WHATSAPP_API_VERSION = 'v22.0'            # latest shown on developers.facebook.com
+WHATSAPP_TEMPLATE_LANGUAGE = 'en'         # must match your approved templates
+WHATSAPP_WELCOME_TEMPLATE = 'registration_welcome'
+WHATSAPP_PAYMENT_TEMPLATE = 'payment_request'
+
+# "Message us on WhatsApp" button on the thank-you page.
+# PLACEHOLDER: your WhatsApp business number with 977, e.g. '9779812345678'. Empty hides the button.
+WHATSAPP_BUSINESS_NUMBER = ''
+WHATSAPP_PREFILL_TEXT = "Hi Snooker Nepal, I'm {name}. I just registered on your website."
+
+# Payment
+REGISTRATION_FEE = '500'
+# PLACEHOLDER: your eSewa / Khalti payment link
+PAYMENT_LINK_URL = 'https://your-esewa-or-khalti-payment-link'
 
 # Stripe
 STRIPE_PUBLIC_KEY = env('STRIPE_PUBLIC_KEY', default='')

@@ -1,0 +1,37 @@
+{% comment %}
+  Minimal standalone layout. To use your website's own header/footer instead,
+  change the first line of register.html and thanks.html to
+  {% extends "base.html" %} (or whatever your main template is called)
+  and make sure it has a {% block content %}.
+{% endcomment %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Register - Snooker Nepal{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f3d2e; margin: 0; min-height: 100vh;
+           display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+    .card { background: #fff; border-radius: 14px; padding: 28px; width: 100%; max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: #0f3d2e; }
+    p.sub { margin: 0 0 20px; color: #555; }
+    label { display: block; font-weight: 600; margin: 14px 0 6px; }
+    input[type=text] { width: 100%; padding: 12px; font-size: 1rem; border: 1px solid #ccc;
+                       border-radius: 8px; box-sizing: border-box; }
+    input:focus { outline: 2px solid #25d366; border-color: transparent; }
+    .errorlist { color: #c0392b; list-style: none; padding: 0; margin: 6px 0 0; font-size: .9rem; }
+    button { margin-top: 22px; width: 100%; padding: 14px; font-size: 1rem; font-weight: 600;
+             background: #25d366; color: #fff; border: 0; border-radius: 8px; cursor: pointer; }
+    button:hover { background: #1ebe5b; }
+    .wa-btn { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px;
+              padding: 14px; background: #25d366; color: #fff; text-decoration: none; font-weight: 600;
+              border-radius: 8px; font-size: 1rem; }
+    .wa-btn:hover { background: #1ebe5b; }
+    .hint { font-size: .85rem; color: #777; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  {% block content %}{% endblock %}
+</body>
+</html>

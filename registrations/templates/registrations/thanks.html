@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Thank you — Snooker Nepal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wr-wrap { display: flex; justify-content: center; padding: 64px 20px 96px; }
+    .wr-card { width: 100%; max-width: 480px; text-align: center; background: #fff; border: 1px solid var(--ink-200); border-radius: 24px; box-shadow: var(--shadow); }
+    .wr-body { padding: 40px 32px 32px; }
+    .wr-card .result-icon { margin: 0 auto 24px; }
+    .wr-title { font-size: 30px; letter-spacing: -0.03em; line-height: 1.15; margin: 0 0 10px; }
+    .wr-sub { color: var(--color-text-muted); font-size: 15.5px; line-height: 1.6; margin: 0 0 12px; }
+    .wr-sub strong { color: var(--color-text); }
+    .wa-btn { width: 100%; margin-top: 18px; background: #1FA855; border-color: #1FA855; color: #fff; }
+    .wa-btn:hover { background: #178F47; border-color: #178F47; color: #fff; }
+    .wr-back { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; font-size: 14px; font-weight: 500; color: var(--color-text-muted); }
+    .wr-back:hover { color: var(--color-text); }
+    @media (max-width: 480px) { .wr-wrap { padding: 28px 14px 64px; } .wr-body { padding: 30px 20px 24px; } .wr-title { font-size: 25px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wr-wrap">
+    <div class="wr-card">
+        <div class="wr-body">
+            <div class="result-icon ok" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></div>
+            <h1 class="wr-title">Dhanyabad, {{ name }}!</h1>
+            <p class="wr-sub">You're registered. We'll send your payment details and updates on WhatsApp.</p>
+
+            {% if wa_link %}
+            <p class="wr-sub"><strong>One last step:</strong> tap below and press <em>Send</em> in WhatsApp so we can reach you right away.</p>
+            <a class="btn btn-lg wa-btn" href="{{ wa_link }}" target="_blank" rel="noopener">
+                <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+                Message us on WhatsApp
+            </a>
+            {% endif %}
+
+            <a class="wr-back" href="{% url 'products:home' %}"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> Back to home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
