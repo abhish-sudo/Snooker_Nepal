@@ -64,7 +64,7 @@ class Tournament(models.Model):
         # Open with a deadline set, even if playing dates are still "Coming Soon".
         if not self.registration_deadline:
             return False
-        today = timezone.now().date()
+        today = timezone.localdate()  # Nepal date (TIME_ZONE), not UTC
         return (
             self.status == 'upcoming'
             and today <= self.registration_deadline
