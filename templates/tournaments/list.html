@@ -1,172 +1,118 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Tournament Calendar — Snooker Nepal{% endblock %}
+{% block title %}Tournament calendar — Snooker Nepal{% endblock %}
 
 {% block extra_css %}
 <style>
-    /* ── FILTER ROW ── */
-    .tc-filter-inner {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding: var(--space-4) 0 0;
+    .t-hero { padding: var(--space-5) 0 0; }
+    .t-hero-card {
+        position: relative; overflow: hidden; isolation: isolate;
+        display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+        padding: 56px; border-radius: 24px; color: #fff;
     }
-    .tc-filter-label { font-size: var(--fs-sm); font-weight: 600; color: var(--color-text-muted); }
-    .tc-filter-form { display: flex; align-items: center; gap: 8px; }
-    .tc-filter-select { padding: 8px 14px; font-size: var(--fs-sm); cursor: pointer; }
-    .tc-filter-clear { font-size: var(--fs-sm); color: var(--color-accent); text-decoration: underline; }
+    .t-hero-card .felt { position: absolute; inset: 0; z-index: -1; }
+    .t-hero-card h1 { color: #fff; font-size: clamp(34px, 4.6vw, 56px); letter-spacing: -0.035em; line-height: 1.02; }
+    .t-hero-card p { margin-top: 14px; max-width: 520px; font-size: 17px; color: rgba(255,255,255,.78); }
+    .t-hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
-    /* ── CONTENT ── */
-    .tc-content { padding: var(--space-6) 0 var(--space-8); }
-    .tc-section { margin-bottom: var(--space-7); }
-    .tc-section-head {
-        display: flex;
-        align-items: baseline;
-        gap: 14px;
-        margin-bottom: var(--space-4);
-    }
-    .tc-section-title { font-size: 20px; font-weight: 600; }
-    .tc-section-count { margin-left: auto; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); }
+    .t-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 28px 0 8px; }
+    .t-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .t-tab { height: 38px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-text-2); background: var(--ink-100); transition: background var(--transition); }
+    .t-tab:hover { background: var(--ink-150); }
+    .t-tab b { font-weight: 600; color: var(--color-text-subtle); }
+    .t-filter { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-text-muted); }
+    .t-filter select { height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; min-width: 170px; }
+    .t-filter a { font-size: 14px; font-weight: 500; color: var(--color-accent); }
 
-    /* ── CARD DETAILS (layout comes from .event-card in theme.css) ── */
-    .tc-card-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .tc-badge {
-        font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
-        text-transform: uppercase; padding: 3px 8px;
-        border-radius: var(--radius-sm); color: #FFFFFF;
-    }
-    .tc-badge-gold  { background: var(--color-brand-red); }
-    .tc-badge-green { background: #1E7B34; }
-    .tc-badge-blue  { background: var(--status-blue); }
-    .tc-badge-gray  { background: var(--color-surface-2); color: var(--color-text); }
-    .tc-soon  { color: var(--color-accent); font-weight: 600; }
-    .tc-prize { font-weight: 700; color: var(--color-accent); }
+    .t-section { padding: 36px 0 8px; scroll-margin-top: calc(var(--header-h) + 20px); }
+    .t-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
+    .t-section-head h2 { font-size: 24px; letter-spacing: -0.02em; }
+    .t-section-head span { font-size: 14px; color: var(--color-text-muted); }
+    .t-empty { padding: 56px 24px; text-align: center; border-radius: 20px; border: 1px dashed var(--ink-300); color: var(--color-text-muted); }
+    .t-empty .icon { font-size: 28px; color: var(--ink-400); margin-bottom: 10px; }
+    .t-empty strong { display: block; font-size: 17px; color: var(--color-text); margin-bottom: 4px; }
+    .t-page { padding-bottom: var(--space-8); }
 
-    .tc-card-footer { margin-top: auto; }
-    .tc-progress-label { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--color-text-muted); margin-bottom: 5px; }
-    .tc-progress-track { height: 5px; background: var(--color-border); border-radius: 3px; overflow: hidden; }
-    .tc-progress-fill { height: 100%; background: var(--color-primary); transition: width 0.6s ease; }
-    .tc-card-status {
-        display: flex; align-items: center; justify-content: space-between; gap: 8px;
-        margin-top: var(--space-3);
-        font-size: 13px; font-weight: 600;
+    @media (max-width: 640px) {
+        .t-hero-card { padding: 32px 22px; border-radius: 20px; }
+        .t-hero-actions .btn { flex: 1; }
+        .t-filter { width: 100%; }
+        .t-filter select { flex: 1; }
     }
-    .tc-status-open   { color: var(--color-success-text); }
-    .tc-status-closed { color: var(--color-text-muted); }
-    .tc-status-full   { color: var(--color-danger-text); }
-    .tc-view-link     { color: var(--color-accent); }
-
-    .tc-empty {
-        text-align: center; padding: var(--space-7) var(--space-5);
-        color: var(--color-text-muted); font-size: var(--fs-sm);
-        border: 1px dashed var(--color-border-strong);
-        border-radius: var(--radius);
-    }
-    .tc-empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.5; }
-    .tc-divider { border: none; border-top: 1px solid var(--color-border); margin: var(--space-6) 0; }
 </style>
 {% endblock %}
 
 {% block content %}
-
+<div class="t-page">
 <div class="container">
-    <header class="page-title">
-        <h1>Tournaments</h1>
-        <p>Find and register for snooker tournaments happening across Nepal — from club-level events to national rankings.</p>
-    </header>
+    <section class="t-hero">
+        <div class="t-hero-card">
+            <div class="felt felt-bg" aria-hidden="true"></div>
+            <div>
+                <h1>Tournament calendar</h1>
+                <p>Find and enter snooker tournaments across Nepal — from club nights to national ranking events.</p>
+            </div>
+            <div class="t-hero-actions">
+                {% if user.is_authenticated %}
+                <a href="{% url 'tournaments:submit' %}" class="btn btn-light btn-lg"><svg class="icon" aria-hidden="true"><use href="#i-plus-l"/></svg> Submit a tournament</a>
+                {% else %}
+                <a href="{% url 'accounts:login' %}?next={% url 'tournaments:submit' %}" class="btn btn-light btn-lg">Sign in to submit an event</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
 
-    <div class="page-title-actions">
-        <a href="#upcoming" class="btn btn-primary">
-            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Upcoming Tournaments
-        </a>
-        {% if user.is_authenticated %}
-        <a href="{% url 'tournaments:submit' %}" class="btn btn-primary">
-            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg> Submit a Tournament
-        </a>
-        {% else %}
-        <a href="{% url 'accounts:login' %}?next={% url 'tournaments:submit' %}" class="btn btn-secondary">
-            <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg> Sign in to Submit a Tournament
-        </a>
-        {% endif %}
-    </div>
-
-    <div class="tc-filter-inner">
-        <label for="cityFilter" class="tc-filter-label">Filter by city:</label>
-        <form method="get" class="tc-filter-form">
-            <select name="city" id="cityFilter" class="tc-filter-select" onchange="this.form.submit()">
-                <option value="">All Cities</option>
+    <div class="t-bar">
+        <nav class="t-tabs" aria-label="Jump to">
+            {% if ongoing %}<a href="#ongoing" class="t-tab">Happening now <b>{{ ongoing|length }}</b></a>{% endif %}
+            <a href="#upcoming" class="t-tab">Upcoming <b>{{ upcoming|length }}</b></a>
+            {% if completed %}<a href="#past" class="t-tab">Past <b>{{ completed|length }}</b></a>{% endif %}
+        </nav>
+        <form method="get" class="t-filter">
+            <label for="cityFilter">City</label>
+            <select name="city" id="cityFilter" onchange="this.form.submit()">
+                <option value="">All cities</option>
                 {% for c in all_cities %}
                     <option value="{{ c }}" {% if c == city_filter %}selected{% endif %}>{{ c }}</option>
                 {% endfor %}
             </select>
+            {% if city_filter %}<a href="{% url 'tournaments:list' %}">Clear</a>{% endif %}
         </form>
-        {% if city_filter %}
-            <a href="{% url 'tournaments:list' %}" class="tc-filter-clear">Clear filter</a>
-        {% endif %}
     </div>
-</div>
 
-<!-- Content -->
-<div class="tc-content">
-    <div class="container">
+    {% if ongoing %}
+    <section class="t-section" id="ongoing">
+        <div class="t-section-head"><h2>Happening now</h2><span>{{ ongoing|length }} tournament{{ ongoing|length|pluralize }}</span></div>
+        <div class="event-grid">
+            {% for t in ongoing %}{% include 'tournaments/_card.html' with t=t %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
 
-        {% if ongoing %}
-        <!-- ONGOING -->
-        <section class="tc-section">
-            <div class="tc-section-head">
-                <h2 class="tc-section-title">Happening Now</h2>
-                <span class="tc-section-count">{{ ongoing|length }} tournament{{ ongoing|length|pluralize }}</span>
-            </div>
+    <section class="t-section" id="upcoming">
+        <div class="t-section-head"><h2>Upcoming</h2><span>{{ upcoming|length }} tournament{{ upcoming|length|pluralize }}</span></div>
+        {% if upcoming %}
             <div class="event-grid">
-                {% for t in ongoing %}
-                    {% include 'tournaments/_card.html' with t=t %}
-                {% endfor %}
+                {% for t in upcoming %}{% include 'tournaments/_card.html' with t=t %}{% endfor %}
             </div>
-        </section>
-        <hr class="tc-divider">
+        {% else %}
+            <div class="t-empty">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+                <strong>No upcoming tournaments{% if city_filter %} in {{ city_filter }}{% endif %}</strong>
+                New events are added regularly — check back soon.
+            </div>
         {% endif %}
+    </section>
 
-        <!-- UPCOMING -->
-        <section class="tc-section" id="upcoming">
-            <div class="tc-section-head">
-                <h2 class="tc-section-title">Upcoming Tournaments</h2>
-                <span class="tc-section-count">{{ upcoming|length }} tournament{{ upcoming|length|pluralize }}</span>
-            </div>
-            {% if upcoming %}
-                <div class="event-grid">
-                    {% for t in upcoming %}
-                        {% include 'tournaments/_card.html' with t=t %}
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="tc-empty">
-                    <div class="tc-empty-icon">📅</div>
-                    <p>No upcoming tournaments at the moment.</p>
-                    <p style="margin-top:6px; font-size:var(--fs-xs);">Check back soon — new events are added regularly.</p>
-                </div>
-            {% endif %}
-        </section>
-
-        {% if completed %}
-        <hr class="tc-divider">
-        <!-- COMPLETED -->
-        <section class="tc-section">
-            <div class="tc-section-head">
-                <h2 class="tc-section-title">Past Tournaments</h2>
-                <span class="tc-section-count">{{ completed|length }} recent</span>
-            </div>
-            <div class="event-grid">
-                {% for t in completed %}
-                    {% include 'tournaments/_card.html' with t=t %}
-                {% endfor %}
-            </div>
-        </section>
-        {% endif %}
-
-    </div>
+    {% if completed %}
+    <section class="t-section" id="past">
+        <div class="t-section-head"><h2>Past tournaments</h2><span>{{ completed|length }} recent</span></div>
+        <div class="event-grid">
+            {% for t in completed %}{% include 'tournaments/_card.html' with t=t %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
 </div>
-
+</div>
 {% endblock %}

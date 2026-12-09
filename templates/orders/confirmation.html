@@ -5,79 +5,25 @@
 
 {% block extra_css %}
 <style>
-  .redirect-page {
-    background: var(--color-bg-alt);
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 40px 20px;
-  }
-
-  .redirect-box {
-    max-width: 400px;
-  }
-
-  .redirect-spinner {
-    width: 48px;
-    height: 48px;
-    border: 3px solid color-mix(in srgb, var(--color-success) 15%, transparent);
-    border-top-color: var(--color-primary);
-    border-radius: 50%;
-    margin: 0 auto 20px;
-    animation: spin 0.8s linear infinite;
-  }
-
-  .redirect-title {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    color: var(--color-text);
-    margin-bottom: 8px;
-  }
-
-  .redirect-text {
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-    line-height: 1.6;
-  }
-
-  .redirect-link {
-    display: inline-block;
-    margin-top: 20px;
-    font-size: 0.72rem;
-    color: var(--color-accent);
-    text-decoration: none;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 600;
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 2px;
-  }
-
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
+  .redirect-page { min-height: 60vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 64px 20px; }
+  .redirect-spinner { width: 40px; height: 40px; margin: 0 auto 24px; border-radius: 50%; border: 3px solid var(--ink-200); border-top-color: var(--color-primary); animation: spin .8s linear infinite; }
+  .redirect-page h1 { font-size: 26px; letter-spacing: -0.02em; }
+  .redirect-page p { margin-top: 8px; color: var(--color-text-muted); }
+  .redirect-page a { display: inline-block; margin-top: 20px; font-size: 14px; font-weight: 500; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 {% endblock %}
 
 {% block content %}
 <section class="redirect-page">
-  <div class="redirect-box">
-    <div class="redirect-spinner"></div>
-    <h1 class="redirect-title">Redirecting...</h1>
-    <p class="redirect-text">Taking you to your order confirmation. Please wait.</p>
-    <a href="{% url 'orders:success_page' order_number=order_number %}"
-       class="redirect-link">
-      Click here if not redirected
-    </a>
+  <div>
+    <div class="redirect-spinner" aria-hidden="true"></div>
+    <h1>One moment…</h1>
+    <p>Taking you to your order confirmation.</p>
+    <a href="{% url 'orders:success_page' order_number=order_number %}">Continue if you're not redirected</a>
   </div>
 </section>
-
 <script>
-  // Auto redirect in case the view redirect fails
-  setTimeout(function() {
-    window.location.href = "{% url 'orders:success_page' order_number=order_number %}";
-  }, 1500);
+  setTimeout(function () { window.location.href = "{% url 'orders:success_page' order_number=order_number %}"; }, 1500);
 </script>
 {% endblock %}

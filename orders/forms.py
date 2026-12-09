@@ -28,47 +28,47 @@ class OrderCreateForm(forms.ModelForm):
         widgets = {
             'first_name': forms.TextInput(attrs={
                 'class': 'form-input',
-                'placeholder': 'First Name',
+                'placeholder': 'Ram',
                 'autocomplete': 'given-name',
             }),
             'last_name': forms.TextInput(attrs={
                 'class': 'form-input',
-                'placeholder': 'Last Name',
+                'placeholder': 'Thapa',
                 'autocomplete': 'family-name',
             }),
             'email': forms.EmailInput(attrs={
                 'class': 'form-input',
-                'placeholder': 'your@email.com',
+                'placeholder': 'you@example.com',
                 'autocomplete': 'email',
             }),
             'phone': forms.TextInput(attrs={
                 'class': 'form-input',
-                'placeholder': '+977 98XXXXXXXX',
+                'placeholder': '98XXXXXXXX',
                 'autocomplete': 'tel',
             }),
             'address_line1': forms.TextInput(attrs={
                 'class': 'form-input',
-                'placeholder': 'Street Address',
+                'placeholder': 'Street, area or tole',
                 'autocomplete': 'address-line1',
             }),
             'address_line2': forms.TextInput(attrs={
                 'class': 'form-input',
-                'placeholder': 'Apartment, suite, etc. (optional)',
+                'placeholder': 'Apartment, floor or landmark',
                 'autocomplete': 'address-line2',
             }),
             'city': forms.TextInput(attrs={
                 'class': 'form-input',
-                'placeholder': 'City',
+                'placeholder': 'Kathmandu',
                 'autocomplete': 'address-level2',
             }),
             'state_province': forms.TextInput(attrs={
                 'class': 'form-input',
-                'placeholder': 'Province (e.g. Bagmati)',
+                'placeholder': 'Bagmati',
                 'autocomplete': 'address-level1',
             }),
             'postal_code': forms.TextInput(attrs={
                 'class': 'form-input',
-                'placeholder': 'Postal Code',
+                'placeholder': '44600',
                 'autocomplete': 'postal-code',
             }),
             'country': forms.TextInput(attrs={
@@ -77,7 +77,7 @@ class OrderCreateForm(forms.ModelForm):
             }),
             'notes': forms.Textarea(attrs={
                 'class': 'form-input',
-                'placeholder': 'Special instructions (optional)',
+                'placeholder': 'Anything the delivery person should know',
                 'rows': 3,
             }),
         }

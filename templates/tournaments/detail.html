@@ -6,313 +6,167 @@
 
 {% block extra_css %}
 <style>
-    .td-wrap { padding: 40px 0 80px; }
+    .td { padding-bottom: var(--space-8); }
+    .td-head { padding: 4px 0 28px; }
+    .td-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .td-kind { font-size: 14px; color: var(--color-text-muted); }
+    .td-title { font-size: clamp(30px, 4.2vw, 50px); letter-spacing: -0.035em; line-height: 1.05; max-width: 900px; }
 
-    /* ── TWO COLUMN LAYOUT ── */
-    .td-layout {
-        display: grid;
-        grid-template-columns: 1fr 420px;
-        gap: 32px;
-        align-items: start;
-    }
+    .td-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--ink-200); border-radius: 20px; background: #fff; overflow: hidden; margin-bottom: 40px; }
+    .td-fact { padding: 18px 20px; min-width: 0; }
+    .td-fact + .td-fact { border-left: 1px solid var(--ink-150); }
+    .td-fact-k { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--color-text-subtle); }
+    .td-fact-k .icon { font-size: 14px; }
+    .td-fact-v { margin-top: 4px; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--color-text); font-variant-numeric: tabular-nums; }
+    .td-fact-v a { display: inline-block; margin-top: 2px; font-size: 13.5px; font-weight: 500; color: var(--color-accent); }
+    .td-fact-v.is-prize { color: var(--color-accent); }
 
-    /* ── LEFT: Tournament info ── */
-    .td-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .td-badge {
-        font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
-        text-transform: uppercase; padding: 4px 10px;
-        border-radius: var(--radius-pill); border: 1px solid transparent;
-    }
-    .td-badge-gold  { background: color-mix(in srgb, var(--color-primary) 10%, transparent); color: var(--color-accent-hover); border-color: color-mix(in srgb, var(--color-primary) 20%, transparent); }
-    .td-badge-green { background: color-mix(in srgb, var(--color-success) 25%, transparent); color: var(--color-success-text); border-color: color-mix(in srgb, var(--color-success) 30%, transparent); }
-    .td-badge-blue  { background: color-mix(in srgb, var(--color-info) 20%, transparent); color: var(--color-info-text); border-color: color-mix(in srgb, var(--color-info) 30%, transparent); }
-    .td-badge-gray  { background: color-mix(in srgb, var(--color-text) 6%, transparent); color: var(--color-text-muted); border-color: var(--color-border); }
+    .td-layout { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; align-items: start; }
+    .td-poster { border-radius: 20px; overflow: hidden; background: var(--ink-100); margin-bottom: 32px; }
+    .td-poster img { width: 100%; height: auto; }
+    .td-h2 { font-size: 20px; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .td-desc { font-size: 16px; line-height: 1.75; color: var(--color-text-2); }
+    .td-desc p + p { margin-top: 1em; }
 
-    .td-title {
-        font-family: var(--font-display);
-        font-size: clamp(24px, 4vw, 38px);
-        font-weight: 600; color: var(--color-text);
-        line-height: 1.15; letter-spacing: -0.02em;
-        margin-bottom: 24px;
-    }
+    .td-spots { margin-top: 36px; padding: 22px; border-radius: 16px; background: var(--ink-50); border: 1px solid var(--ink-150); }
+    .td-spots-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14.5px; color: var(--color-text-2); margin-bottom: 12px; }
+    .td-spots-row strong { font-size: 16px; color: var(--color-text); font-variant-numeric: tabular-nums; }
+    .td-track { height: 8px; border-radius: 4px; background: var(--ink-200); overflow: hidden; }
+    .td-fill { height: 100%; border-radius: 4px; background: var(--ink-900); }
+    .td-spots p { margin-top: 10px; font-size: 13.5px; color: var(--color-text-subtle); }
 
-    .td-poster {
-        width: 100%; border-radius: var(--radius-lg);
-        overflow: hidden; margin-bottom: 28px;
-        border: 1px solid var(--color-border);
-    }
-    .td-poster img { width: 100%; display: block; }
-    .td-poster-placeholder {
-        background: var(--color-bg-alt);
-        aspect-ratio: 16/7;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 56px; color: color-mix(in srgb, var(--color-text) 6%, transparent);
-    }
+    .td-contact { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding: 18px 22px; border-radius: 16px; border: 1px solid var(--ink-200); }
+    .td-contact-ico { width: 44px; height: 44px; border-radius: 12px; background: #E9F9EE; color: #1FA855; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .td-contact-ico .icon { font-size: 22px; }
+    .td-contact div { font-size: 14px; color: var(--color-text-muted); }
+    .td-contact a { display: block; font-size: 16px; font-weight: 600; color: var(--color-text); }
+    .td-contact a:hover { color: #1FA855; }
 
-    /* Info grid */
-    .td-info-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-        margin-bottom: 28px;
-    }
-    .td-info-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        padding: 14px 16px;
-    }
-    .td-info-label {
-        font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
-        text-transform: uppercase; color: var(--color-accent);
-        margin-bottom: 5px;
-    }
-    .td-info-value {
-        font-size: 14px; color: var(--color-text);
-        font-weight: 500; line-height: 1.4;
-    }
-    .td-info-value a { color: var(--color-accent); }
-    .td-info-value a:hover { color: var(--color-accent-hover); }
-
-    /* Description */
-    .td-desc {
-        font-size: 14px; color: var(--color-text-muted);
-        line-height: 1.8; margin-bottom: 28px;
-    }
-    .td-desc p { margin: 0 0 14px; }
-    .td-desc p:last-child { margin-bottom: 0; }
-
-    /* Spots bar */
-    .td-spots {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        padding: 18px 20px;
-        margin-bottom: 28px;
-    }
-    .td-spots-row {
-        display: flex; justify-content: space-between;
-        font-size: 13px; color: var(--color-text-muted);
-        margin-bottom: 10px;
-    }
-    .td-spots-nums { color: var(--color-text); font-weight: 600; font-family: var(--font-mono); }
-    .td-progress-track { height: 6px; background: color-mix(in srgb, var(--color-text) 8%, transparent); border-radius: 3px; overflow: hidden; }
-    .td-progress-fill { height: 100%; border-radius: 3px; background: var(--color-brand-red); }
-
-    /* Contact */
-    .td-contact {
-        display: flex; align-items: center; gap: 12px;
-        background: color-mix(in srgb, var(--color-success) 10%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
-        border-radius: var(--radius);
-        padding: 14px 16px;
-    }
-    .td-contact-icon { font-size: 20px; }
-    .td-contact-text { font-size: 13px; color: var(--color-text-muted); }
-    .td-contact-text a { color: var(--color-success-text); font-weight: 600; }
-
-    /* ── RIGHT: Registration card ── */
-    .td-reg-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        position: sticky;
-        top: calc(var(--nav-h) + 20px);
-    }
-    .td-reg-accent {
-        height: 3px;
-        background: var(--color-brand-red);
-    }
-    .td-reg-body { padding: 28px 28px 24px; }
-    .td-reg-title {
-        font-family: var(--font-display);
-        font-size: 20px; font-weight: 600; color: var(--color-text);
-        margin-bottom: 6px;
-    }
-    .td-reg-sub { font-size: 13px; color: var(--color-text-muted); margin-bottom: 24px; }
-
-    /* Closed notice */
-    .td-closed-notice {
-        text-align: center; padding: 28px 20px;
-        border-top: 1px solid var(--color-border);
-        font-size: 13px; color: var(--color-text-muted); line-height: 1.7;
-    }
-    .td-closed-notice strong { color: var(--color-text); }
-
-    /* Back link */
-    .td-back {
-        display: inline-flex; align-items: center; gap: 6px;
-        font-size: 13px; color: var(--color-text-muted);
-        margin-bottom: 24px;
-        transition: color var(--transition);
-    }
-    .td-back:hover { color: var(--color-accent); }
-
+    .td-reg-card { position: sticky; top: calc(var(--header-h) + 24px); border-radius: 24px; border: 1px solid var(--ink-200); background: #fff; box-shadow: var(--shadow); scroll-margin-top: calc(var(--header-h) + 20px); }
+    .td-reg-body { padding: 28px; }
+    .td-reg-title { font-size: 22px; letter-spacing: -0.02em; }
+    .td-reg-sub { margin: 6px 0 24px; font-size: 14.5px; color: var(--color-text-muted); }
+    .td-closed { padding: 20px; border-radius: 14px; background: var(--ink-50); font-size: 15px; line-height: 1.6; color: var(--color-text-2); }
+    .td-closed strong { display: block; color: var(--color-text); margin-bottom: 2px; }
     .td-jump { display: none; }
-    #register { scroll-margin-top: calc(var(--nav-h, 64px) + 12px); }
 
-    @media (max-width: 900px) {
-        .td-jump {
-            display: flex; align-items: center; justify-content: center;
-            min-height: 52px; margin: -8px 0 24px;
-            background: var(--color-primary); color: var(--color-on-primary);
-            border-radius: var(--radius-lg); font-weight: 800; font-size: 16px;
-        }
-        .td-jump:hover { color: var(--color-on-primary); background: var(--color-primary-hover); }
-        .td-layout { grid-template-columns: 1fr; }
+    @media (max-width: 1100px) {
+        .td-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .td-fact:nth-child(4) { border-left: 0; }
+        .td-fact:nth-child(n+4) { border-top: 1px solid var(--ink-150); }
+    }
+    @media (max-width: 960px) {
+        .td-layout { grid-template-columns: 1fr; gap: 32px; }
         .td-reg-card { position: static; }
+        .td-jump { display: inline-flex; margin-top: 18px; }
     }
     @media (max-width: 600px) {
-        .td-info-grid { grid-template-columns: 1fr; }
-        .td-reg-body { padding: 20px 18px; }
+        .td-facts { grid-template-columns: 1fr 1fr; border-radius: 16px; }
+        .td-fact { padding: 14px 16px; }
+        .td-fact + .td-fact { border-left: 0; }
+        .td-fact:nth-child(even) { border-left: 1px solid var(--ink-150); }
+        .td-fact:nth-child(n+3) { border-top: 1px solid var(--ink-150); }
+        .td-fact:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .td-reg-body { padding: 20px; }
+        .td-jump { width: 100%; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="td-wrap">
+<div class="td">
     <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'products:home' %}">Home</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="{% url 'tournaments:list' %}">Tournaments</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">{{ tournament.name|truncatechars:40 }}</span>
+        </nav>
 
-        <a href="{% url 'tournaments:list' %}" class="td-back">
-            ← Back to Calendar
-        </a>
+        <header class="td-head">
+            <div class="td-top">
+                {% if tournament.status == 'completed' %}<span class="status-pill status-cancelled">Completed</span>
+                {% elif tournament.status == 'ongoing' %}<span class="status-pill status-delivered">Happening now</span>
+                {% elif reg_open %}<span class="status-pill tc-open">Registration open</span>
+                {% else %}<span class="status-pill status-processing">Upcoming</span>{% endif %}
+                <span class="td-kind">{{ tournament.get_format_display }} format · {{ tournament.get_category_display }} category</span>
+            </div>
+            <h1 class="td-title">{{ tournament.name }}</h1>
+            {% if reg_open %}<a href="#register" class="btn btn-primary btn-lg td-jump">Register now <span class="np" style="opacity:.85;font-weight:500">· दर्ता गर्नुहोस्</span></a>{% endif %}
+        </header>
+
+        <div class="td-facts">
+            <div class="td-fact">
+                <div class="td-fact-k"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg> Venue</div>
+                <div class="td-fact-v">{{ tournament.city }}{% if tournament.venue_map_link %}<br><a href="{{ tournament.venue_map_link }}" target="_blank" rel="noopener">Open in Maps</a>{% endif %}</div>
+            </div>
+            <div class="td-fact">
+                <div class="td-fact-k"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg> Dates</div>
+                <div class="td-fact-v">{% if tournament.is_coming_soon or not tournament.start_date %}To be announced{% else %}{{ tournament.start_date|date:"M j" }} – {{ tournament.end_date|date:"M j, Y" }}{% endif %}</div>
+            </div>
+            <div class="td-fact">
+                <div class="td-fact-k"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg> Register by</div>
+                <div class="td-fact-v">{% if tournament.registration_deadline %}{{ tournament.registration_deadline|date:"M j, Y" }}{% else %}—{% endif %}</div>
+            </div>
+            <div class="td-fact">
+                <div class="td-fact-k"><svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg> Entry fee</div>
+                <div class="td-fact-v">{% if tournament.entry_fee > 0 %}NPR {{ tournament.entry_fee|npr }}{% else %}Free{% endif %}</div>
+            </div>
+            <div class="td-fact">
+                <div class="td-fact-k"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Prize pool</div>
+                <div class="td-fact-v {% if tournament.prize_money > 0 %}is-prize{% endif %}">{% if tournament.prize_money > 0 %}NPR {{ tournament.prize_money|npr }}{% else %}—{% endif %}</div>
+            </div>
+        </div>
 
         <div class="td-layout">
-
-            <!-- LEFT COLUMN -->
             <div>
-                <!-- Badges -->
-                <div class="td-badges">
-                    <span class="td-badge td-badge-{% if tournament.status == 'ongoing' %}green{% elif tournament.status == 'completed' %}gray{% else %}gold{% endif %}">
-                        {{ tournament.get_status_display }}
-                    </span>
-                    <span class="td-badge td-badge-blue">{{ tournament.get_category_display }}</span>
-                    <span class="td-badge td-badge-gray">{{ tournament.get_format_display }}</span>
-                </div>
-
-                <h1 class="td-title">{{ tournament.name }}</h1>
-
-                {% if reg_open %}
-                <a href="#register" class="td-jump">Register now · दर्ता गर्नुहोस् ↓</a>
+                {% if tournament.poster %}
+                <div class="td-poster"><img src="{{ tournament.poster.url }}" alt="{{ tournament.name }} poster"></div>
                 {% endif %}
 
-                <!-- Poster -->
-                <div class="td-poster">
-                    {% if tournament.poster %}
-                        <img src="{{ tournament.poster.url }}" alt="{{ tournament.name }}">
-                    {% else %}
-                        <div class="td-poster-placeholder">🎱</div>
-                    {% endif %}
+                <h2 class="td-h2">About this tournament</h2>
+                <div class="td-desc">
+                    <p><strong>Venue:</strong> {{ tournament.venue_name }}, {{ tournament.city }}</p>
+                    {% if tournament.description %}{{ tournament.description|linebreaks }}{% endif %}
                 </div>
 
-                <!-- Info grid -->
-                <div class="td-info-grid">
-                    <div class="td-info-card">
-                        <p class="td-info-label">📍 Venue</p>
-                        <p class="td-info-value">
-                            {{ tournament.venue_name }}, {{ tournament.city }}
-                            {% if tournament.venue_map_link %}
-                                <br><a href="{{ tournament.venue_map_link }}" target="_blank" rel="noopener">View on Map →</a>
-                            {% endif %}
-                        </p>
-                    </div>
-                    <div class="td-info-card">
-                        <p class="td-info-label">📅 Dates</p>
-                        <p class="td-info-value">
-                            {% if tournament.is_coming_soon or not tournament.start_date %}
-                                <span style="color: var(--color-accent-hover);">Coming Soon</span>
-                            {% else %}
-                                {{ tournament.start_date|date:"M j, Y" }}<br>
-                                to {{ tournament.end_date|date:"M j, Y" }}
-                            {% endif %}
-                        </p>
-                    </div>
-                    <div class="td-info-card">
-                        <p class="td-info-label">⏰ Reg. Deadline</p>
-                        <p class="td-info-value">{{ tournament.registration_deadline|date:"M j, Y" }}</p>
-                    </div>
-                    <div class="td-info-card">
-                        <p class="td-info-label">💵 Entry Fee</p>
-                        <p class="td-info-value">
-                            {% if tournament.entry_fee > 0 %}
-                                NPR {{ tournament.entry_fee|npr }}
-                            {% else %}
-                                Free
-                            {% endif %}
-                        </p>
-                    </div>
-                    {% if tournament.prize_money > 0 %}
-                    <div class="td-info-card" style="grid-column: 1 / -1;">
-                        <p class="td-info-label">🏆 Prize Money</p>
-                        <p class="td-info-value" style="color: var(--color-accent-hover); font-family: var(--font-mono); font-size: 18px;">
-                            NPR {{ tournament.prize_money|npr }}
-                        </p>
-                    </div>
-                    {% endif %}
-                </div>
-
-                {% if tournament.description %}
-                <div class="td-desc">{{ tournament.description|linebreaks }}</div>
-                {% endif %}
-
-                <!-- Spots bar -->
                 <div class="td-spots">
-                    <div class="td-spots-row">
-                        <span>Players registered</span>
-                        <span class="td-spots-nums">{{ tournament.registrations.count }} / {{ tournament.max_players }}</span>
-                    </div>
-                    <div class="td-progress-track">
-                        <div class="td-progress-fill" style="width: {{ tournament.registration_percentage }}%"></div>
-                    </div>
+                    <div class="td-spots-row"><span>Players registered</span><strong>{{ tournament.registrations.count }} / {{ tournament.max_players }}</strong></div>
+                    <div class="td-track"><div class="td-fill" style="width: {{ tournament.registration_percentage }}%"></div></div>
+                    <p>{% if tournament.spots_left > 0 %}{{ tournament.spots_left }} spot{{ tournament.spots_left|pluralize }} left{% else %}No spots left{% endif %}</p>
                 </div>
 
-                <!-- Contact -->
                 <div class="td-contact">
-                    <span class="td-contact-icon">💬</span>
-                    <div class="td-contact-text">
-                        Questions? Contact the organiser on WhatsApp:<br>
-                        <a href="https://wa.me/977{{ tournament.contact_phone }}" target="_blank" rel="noopener">
-                            +977 {{ tournament.contact_phone }}
-                        </a>
+                    <span class="td-contact-ico"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></span>
+                    <div>Questions? Message the organiser on WhatsApp
+                        <a href="https://wa.me/977{{ tournament.contact_phone }}" target="_blank" rel="noopener">+977 {{ tournament.contact_phone }}</a>
                     </div>
                 </div>
             </div>
 
-            <!-- RIGHT COLUMN: Registration -->
-            <div>
+            <aside>
                 <div class="td-reg-card" id="register">
-                    <div class="td-reg-accent"></div>
                     <div class="td-reg-body">
-
-                        <h2 class="td-reg-title">Register Now</h2>
-                        <p class="td-reg-sub">Takes 1 minute. Only name, WhatsApp number, hometown and age are needed.</p>
-
+                        <h2 class="td-reg-title">Register to play</h2>
+                        <p class="td-reg-sub">Takes about a minute. Only your name, WhatsApp number, hometown and age are required.</p>
                         {% if reg_open %}
-                        {% include 'tournaments/_reg_form.html' with p='id_' %}
+                            {% include 'tournaments/_reg_form.html' with p='id_' %}
                         {% else %}
-                        <div class="td-closed-notice">
-                            {% if tournament.status == 'completed' %}
-                                <strong>This tournament has ended.</strong><br>
-                                Check the calendar for upcoming events.
-                            {% elif tournament.spots_left == 0 %}
-                                <strong>This tournament is full.</strong><br>
-                                Contact the organiser to join the waiting list.
-                            {% else %}
-                                <strong>Registration is closed.</strong><br>
-                                The deadline was {{ tournament.registration_deadline|date:"M j, Y" }}.
-                            {% endif %}
-                            <br><br>
-                            <a href="{% url 'tournaments:list' %}" class="btn btn-secondary" style="display:inline-flex;">
-                                ← View Other Tournaments
-                            </a>
-                        </div>
+                            <div class="td-closed">
+                                {% if tournament.status == 'completed' %}
+                                    <strong>This tournament has ended.</strong> Check the calendar for upcoming events.
+                                {% elif tournament.spots_left == 0 %}
+                                    <strong>This tournament is full.</strong> Contact the organiser to join the waiting list.
+                                {% else %}
+                                    <strong>Registration is closed.</strong>{% if tournament.registration_deadline %} The deadline was {{ tournament.registration_deadline|date:"M j, Y" }}.{% endif %}
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'tournaments:list' %}" class="btn btn-secondary btn-block" style="margin-top:16px">View other tournaments</a>
                         {% endif %}
-
                     </div>
                 </div>
-            </div>
-
+            </aside>
         </div>
     </div>
 </div>

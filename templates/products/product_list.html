@@ -1,1077 +1,300 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}
-    {% if current_category %}{{ current_category.name }} — {% endif %}
-    {% if search_query %}Search: {{ search_query }} — {% endif %}
-    All Products — Snooker Nepal
-{% endblock %}
+{% block title %}{% if search_query %}Search: {{ search_query }}{% elif current_category %}{{ current_category.name }}{% elif category %}{{ category.name }}{% elif brand %}{{ brand.name }}{% else %}Shop all products{% endif %} — Snooker Nepal{% endblock %}
 
-{% block meta_description %}
-    Browse Nepal's finest snooker equipment — cues, tips, chalk, cases and accessories.
-    {% if current_category %}Shop {{ current_category.name }}.{% endif %}
-{% endblock %}
+{% block meta_description %}Browse Nepal's finest snooker equipment — cues, tips, chalk, cases and accessories.{% if current_category %} Shop {{ current_category.name }}.{% endif %}{% endblock %}
 
 {% block extra_css %}
 <style>
-    /* ══════════════════════════════════════════
-       PAGE HEADER
-    ══════════════════════════════════════════ */
-    .list-header {
-        padding: 48px 0 32px;
-        border-bottom: 1px solid var(--color-border);
-        margin-bottom: 40px;
-        position: relative;
-        overflow: hidden;
-    }
-    .list-header::before {
-        content: '';
-        position: absolute;
-        top: -60px; right: -60px;
-        width: 300px; height: 300px;
-        background: radial-gradient(circle, color-mix(in srgb, var(--color-primary) 6%, transparent) 0%, transparent 70%);
-        pointer-events: none;
-    }
-    .list-header-inner {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 24px;
-        flex-wrap: wrap;
-    }
-    .list-breadcrumb {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        color: var(--color-text-muted);
-        margin-bottom: 12px;
-    }
-    .list-breadcrumb a:hover { color: var(--color-accent); }
-    .list-breadcrumb span { color: var(--color-text-muted); }
-    .list-title {
-        font-family: var(--font-display);
-        font-size: clamp(28px, 4vw, 44px);
-        font-weight: 700;
-        color: var(--color-text);
-        line-height: 1.1;
-        letter-spacing: -0.02em;
-    }
-    .list-title em { font-style: normal; color: var(--color-accent-hover); }
-    .list-count {
-        font-size: 13px;
-        color: var(--color-text-muted);
-        margin-top: 6px;
-    }
-    .list-count strong { color: var(--color-accent); }
+    .shop-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-5); padding: 4px 0 var(--space-6); }
+    .shop-head h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.03em; line-height: 1.08; }
+    .shop-count { margin-top: 8px; font-size: 15px; color: var(--color-text-muted); }
+    .shop-search { position: relative; width: 340px; max-width: 100%; }
+    .shop-search .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-400); font-size: 18px; pointer-events: none; }
+    .shop-search input { width: 100%; height: 46px; padding: 0 16px 0 42px; border-radius: var(--radius-pill) !important; background: var(--ink-50) !important; box-shadow: none !important; border-color: var(--ink-200) !important; }
+    .shop-search input:focus { background: #fff !important; border-color: var(--color-primary) !important; box-shadow: var(--ring) !important; }
 
-    /* ══════════════════════════════════════════
-       SEARCH BAR
-    ══════════════════════════════════════════ */
-    .search-wrap {
-        display: flex;
-        align-items: center;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-pill);
-        overflow: hidden;
-        min-width: 280px;
-        transition: border-color var(--transition), box-shadow var(--transition);
-    }
-    .search-wrap:focus-within {
-        border-color: var(--color-accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 8%, transparent);
-    }
-    .search-wrap input {
-        flex: 1;
-        padding: 11px 18px;
-        background: none;
-        border: none;
-        color: var(--color-text);
-        font-size: 13.5px;
-        outline: none;
-        font-family: var(--font-body);
-    }
-    .search-wrap input::placeholder { color: var(--color-text-muted); }
-    .search-wrap button {
-        padding: 11px 18px;
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border: none;
-        border-left: 1px solid var(--color-border);
-        color: var(--color-accent);
-        font-size: 15px;
-        cursor: pointer;
-        transition: all var(--transition);
-    }
-    .search-wrap button:hover { background: var(--color-primary); color: var(--color-on-primary); }
+    .shop-layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 40px; align-items: start; padding-bottom: var(--space-8); }
 
-    /* ══════════════════════════════════════════
-       LAYOUT: SIDEBAR + GRID
-    ══════════════════════════════════════════ */
-    .list-layout {
-        display: grid;
-        grid-template-columns: 260px 1fr;
-        gap: 40px;
-        align-items: start;
-        padding-bottom: 80px;
-    }
-
-    /* ══════════════════════════════════════════
-       SIDEBAR FILTERS
-    ══════════════════════════════════════════ */
-    .sidebar {
-        position: sticky;
-        top: calc(var(--nav-h) + 24px);
-    }
-    .filter-section {
-        margin-bottom: 28px;
-        padding-bottom: 28px;
-        border-bottom: 1px solid var(--color-border);
-    }
-    .filter-section:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
-    }
-    .filter-title {
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--color-accent);
-        margin-bottom: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .filter-clear {
-        font-size: 10px;
-        color: var(--color-text-muted);
-        cursor: pointer;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        border: none;
-        background: none;
-        font-family: var(--font-body);
-        transition: color var(--transition);
-    }
-    .filter-clear:hover { color: var(--color-accent); }
-
-    /* Category list */
-    .filter-categories { display: flex; flex-direction: column; gap: 2px; }
-    .filter-cat-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 7px 10px;
-        border-radius: var(--radius);
-        font-size: 13px;
-        color: var(--color-text-muted);
-        cursor: pointer;
-        transition: all var(--transition);
-        text-decoration: none;
-        border: 1px solid transparent;
-    }
-    .filter-cat-item:hover {
-        background: color-mix(in srgb, var(--color-text) 6%, transparent);
-        color: var(--color-text);
-        border-color: var(--color-border);
-    }
-    .filter-cat-item.active {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        color: var(--color-accent-hover);
-        border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
-    }
-
-    .filter-subcats {
-        margin-left: 16px;
-        margin-top: 4px;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        border-left: 1px solid var(--color-border);
-        padding-left: 12px;
-    }
-
-    /* Brand checkboxes */
-    .filter-brands { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
-    .filter-brands::-webkit-scrollbar { width: 3px; }
-    .filter-brands::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 2px; }
-
-    .filter-check {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        cursor: pointer;
-        font-size: 13px;
-        color: var(--color-text-muted);
-        transition: color var(--transition);
-        padding: 3px 0;
-    }
-    .filter-check:hover { color: var(--color-text); }
-    .filter-check input[type="radio"],
-    .filter-check input[type="checkbox"] {
-        width: 15px; height: 15px;
-        accent-color: var(--color-accent);
-        cursor: pointer;
-        flex-shrink: 0;
-    }
-
-    /* Price inputs */
-    .price-range {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-    }
-    .price-input-wrap { position: relative; }
-    .price-input-wrap span {
-        position: absolute;
-        left: 10px; top: 50%;
-        transform: translateY(-50%);
-        font-size: 11px;
-        color: var(--color-text-muted);
-        font-family: var(--font-mono);
-        pointer-events: none;
-    }
-    .price-input {
-        width: 100%;
-        padding: 8px 10px 8px 28px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        color: var(--color-text);
-        font-size: 12px;
-        font-family: var(--font-mono);
-        outline: none;
-        transition: border-color var(--transition);
-        -moz-appearance: textfield;
-    }
-    .price-input::-webkit-inner-spin-button { -webkit-appearance: none; }
-    .price-input:focus { border-color: var(--color-accent); }
-
-
-    /* Apply filters button */
-    .filter-apply {
-        width: 100%;
-        padding: 11px;
-        background: var(--color-primary);
-        color: var(--color-on-primary);
-        border: none;
-        border-radius: var(--radius);
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        cursor: pointer;
-        transition: all var(--transition);
-        font-family: var(--font-body);
-        margin-top: 20px;
-    }
-    .filter-apply:hover {
-        background: var(--color-primary-hover);
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-hover);
-    }
-
-    /* Active filters chips */
-    .active-filters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 20px;
-    }
-    .active-filter-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 10px;
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
-        border-radius: var(--radius-pill);
-        font-size: 11px;
-        color: var(--color-accent-hover);
-        text-decoration: none;
-        font-weight: 500;
-        transition: all var(--transition);
-    }
-    .active-filter-chip:hover {
-        background: color-mix(in srgb, var(--color-primary) 25%, transparent);
-        border-color: var(--color-accent);
-    }
-    .active-filter-chip .chip-remove {
-        font-size: 13px;
-        line-height: 1;
-        opacity: 0.7;
-    }
-
-    /* ══════════════════════════════════════════
-       PRODUCTS AREA
-    ══════════════════════════════════════════ */
-    .products-area {}
+    /* Sidebar */
+    .shop-side { position: sticky; top: calc(var(--header-h) + 24px); padding: 22px 20px 20px; background: #fff; border: 1px solid var(--ink-300); border-radius: 16px; box-shadow: 0 1px 2px rgba(16,19,24,0.06), 0 4px 14px rgba(16,19,24,0.07); }
+    .side-head { display: none; }
+    .f-group { padding: 0 0 22px; margin-bottom: 22px; border-bottom: 1px solid var(--ink-150); }
+    .f-group:last-of-type { border-bottom: 0; }
+    .f-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13.5px; font-weight: 600; color: var(--ink-900); }
+    .f-clear { background: none; border: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--color-text-subtle); cursor: pointer; }
+    .f-clear:hover { color: var(--color-accent); }
+    .f-cats { display: flex; flex-direction: column; gap: 2px; }
+    .f-cat { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; margin: 0 -10px; border-radius: 8px; font-size: 14.5px; color: var(--color-text-2); transition: background var(--transition), color var(--transition); }
+    .f-cat:hover { background: var(--ink-100); color: var(--ink-900); }
+    .f-cat.active { background: var(--ink-900); color: #fff; font-weight: 500; }
+    .f-sub { padding-left: 14px; }
+    .f-sub .f-cat { font-size: 14px; }
+    .f-check { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14.5px; color: var(--color-text-2); cursor: pointer; }
+    .f-price { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .f-price input { width: 100%; height: 40px; padding: 0 12px; font-size: 14px; }
+    .f-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .f-tag { padding: 5px 11px; border-radius: 999px; font-size: 13px; color: var(--color-text-2); background: #fff; border: 1px solid var(--ink-200); transition: border-color var(--transition); }
+    .f-tag:hover { border-color: var(--ink-400); }
+    .f-tag.active { background: var(--ink-900); color: #fff; border-color: var(--ink-900); }
+    .f-apply { margin-top: 4px; }
 
     /* Toolbar */
-    .products-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 24px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid var(--color-border);
-        flex-wrap: wrap;
-    }
-    .toolbar-left {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-    .sort-select {
-        padding: 8px 14px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        color: var(--color-text);
-        font-size: 13px;
-        font-family: var(--font-body);
-        outline: none;
-        cursor: pointer;
-        transition: border-color var(--transition);
-    }
-    .sort-select:focus { border-color: var(--color-accent); }
-    .sort-select option { background: var(--color-surface); }
+    .shop-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    .toolbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .result-note { font-size: 14px; color: var(--color-text-muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 12px; border-radius: 999px; background: var(--ink-100); font-size: 13px; font-weight: 500; color: var(--ink-800); transition: background var(--transition); }
+    .chip:hover { background: var(--ink-150); }
+    .chip .x { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: var(--ink-500); }
+    .chip-clear { background: none; color: var(--color-accent); padding: 0 6px; }
+    .sort-wrap { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--color-text-muted); }
+    .sort-select { height: 40px; padding: 0 14px; font-size: 14px; font-weight: 500; }
+    .filter-btn { display: none; }
 
-    .view-toggle {
-        display: flex;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        overflow: hidden;
-    }
-    .view-btn {
-        width: 36px; height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: none;
-        border: none;
-        color: var(--color-text-muted);
-        cursor: pointer;
-        transition: all var(--transition);
-        font-size: 14px;
-    }
-    .view-btn.active, .view-btn:hover {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        color: var(--color-accent);
-    }
+    .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-    /* ══════════════════════════════════════════
-       PRODUCT GRID
-    ══════════════════════════════════════════ */
-    .products-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
-    }
-    .products-grid.list-view {
-        grid-template-columns: 1fr;
-    }
+    .shop-empty { grid-column: 1 / -1; padding: 72px 24px; text-align: center; background: var(--ink-50); border-radius: var(--radius-lg); }
+    .shop-empty h3 { font-size: 20px; margin-bottom: 8px; }
+    .shop-empty p { color: var(--color-text-muted); margin-bottom: 22px; }
 
-    /* Product Card */
-    .product-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        text-decoration: none;
-        display: flex;
-        flex-direction: column;
-        transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
-        position: relative;
-    }
-    .product-card:hover {
-        border-color: var(--color-border-strong);
-        box-shadow: var(--shadow);
-        transform: translateY(-4px);
-    }
+    /* Pagination */
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 56px; }
+    .page-btn { min-width: 40px; height: 40px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--color-text-2); transition: background var(--transition); }
+    .page-btn:hover { background: var(--ink-100); }
+    .page-btn.active { background: var(--ink-900); color: #fff; }
+    .page-btn.disabled { color: var(--ink-300); pointer-events: none; }
+    .page-dots { color: var(--ink-400); padding: 0 4px; }
 
-    /* List view card */
-    .products-grid.list-view .product-card {
-        flex-direction: row;
-        transform: none;
-    }
-    .products-grid.list-view .product-card:hover {
-        transform: translateX(4px);
-    }
-    .products-grid.list-view .product-img-wrap {
-        width: 180px;
-        flex-shrink: 0;
-        aspect-ratio: unset;
-        height: 160px;
-    }
-    .products-grid.list-view .product-info {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-    }
-    .products-grid.list-view .product-desc { display: block !important; }
+    .sidebar-overlay { display: none; }
 
-    .product-img-wrap {
-        position: relative;
-        aspect-ratio: 4/3;
-        overflow: hidden;
-        background: var(--color-surface-2);
-        flex-shrink: 0;
-    }
-    .product-img-wrap img {
-        width: 100%; height: 100%;
-        object-fit: cover;
-        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .product-card:hover .product-img-wrap img { transform: scale(1.06); }
-
-    .product-img-placeholder {
-        width: 100%; height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 48px;
-        color: color-mix(in srgb, var(--color-text) 6%, transparent);
-        background: linear-gradient(135deg, var(--color-surface-2), var(--color-surface));
-    }
-
-    .product-badges {
-        position: absolute;
-        top: 10px; left: 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        z-index: 1;
-    }
-
-    .product-info {
-        padding: 16px 18px 18px;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-    .product-brand {
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--color-accent);
-    }
-    .product-name {
-        font-family: var(--font-display);
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--color-text);
-        line-height: 1.3;
-        margin: 0;
-    }
-    .product-desc {
-        font-size: 12px;
-        color: var(--color-text-muted);
-        line-height: 1.5;
-        flex: 1;
-        display: none;
-    }
-    .product-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-top: 12px;
-        padding-top: 12px;
-        border-top: 1px solid var(--color-border);
-    }
-    .product-price {
-        font-family: var(--font-display);
-        font-size: 18px;
-        font-weight: 700;
-        color: var(--color-text);
-        line-height: 1;
-    }
-    .product-price-old {
-        font-size: 12px;
-        color: var(--color-text-muted);
-        text-decoration: line-through;
-        margin-left: 6px;
-        font-family: var(--font-body);
-        font-weight: 400;
-    }
-    .product-arrow {
-        width: 32px; height: 32px;
-        border-radius: 50%;
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--color-accent);
-        flex-shrink: 0;
-        font-size: 14px;
-        transition: all var(--transition);
-    }
-    .product-card:hover .product-arrow {
-        background: var(--color-primary);
-        color: var(--color-on-primary);
-        border-color: var(--color-accent);
-    }
-
-    /* Stock indicator on card */
-    .card-stock {
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        padding: 3px 8px;
-        border-radius: var(--radius-pill);
-        display: inline-block;
-        margin-top: 4px;
-        align-self: flex-start;
-    }
-    .card-stock-low   { background: color-mix(in srgb, var(--color-primary) 10%, transparent); color: var(--color-accent-hover); border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent); }
-    .card-stock-out   { background: color-mix(in srgb, var(--color-danger) 15%, transparent); color: var(--color-danger-text); border: 1px solid color-mix(in srgb, var(--color-danger) 20%, transparent); }
-
-    /* ══════════════════════════════════════════
-       EMPTY STATE
-    ══════════════════════════════════════════ */
-    .empty-state {
-        grid-column: 1 / -1;
-        text-align: center;
-        padding: 80px 20px;
-    }
-    .empty-icon { font-size: 56px; opacity: 0.25; margin-bottom: 20px; }
-    .empty-title {
-        font-family: var(--font-display);
-        font-size: 24px;
-        font-weight: 600;
-        color: var(--color-text);
-        margin-bottom: 10px;
-    }
-    .empty-desc { font-size: 14px; color: var(--color-text-muted); margin-bottom: 24px; }
-
-    /* ══════════════════════════════════════════
-       PAGINATION
-    ══════════════════════════════════════════ */
-    .pagination {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        margin-top: 48px;
-        padding-top: 40px;
-        border-top: 1px solid var(--color-border);
-    }
-    .page-btn {
-        min-width: 40px; height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--color-text-muted);
-        text-decoration: none;
-        transition: all var(--transition);
-        padding: 0 10px;
-        font-family: var(--font-body);
-        cursor: pointer;
-    }
-    .page-btn:hover {
-        border-color: var(--color-border-strong);
-        color: var(--color-text);
-        background: var(--color-surface-2);
-    }
-    .page-btn.active {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border-color: var(--color-accent);
-        color: var(--color-accent-hover);
-    }
-    .page-btn.disabled {
-        opacity: 0.3;
-        pointer-events: none;
-    }
-    .page-dots {
-        color: var(--color-text-muted);
-        font-size: 13px;
-        padding: 0 4px;
-    }
-
-    /* Mobile filter toggle */
-    .mobile-filter-btn {
-        display: none;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 18px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-pill);
-        color: var(--color-text-muted);
-        font-size: 13px;
-        font-weight: 500;
-        cursor: pointer;
-        font-family: var(--font-body);
-        transition: all var(--transition);
-    }
-    .mobile-filter-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
-
-    /* ══════════════════════════════════════════
-       RESPONSIVE
-    ══════════════════════════════════════════ */
     @media (max-width: 1024px) {
-        .list-layout { grid-template-columns: 220px 1fr; gap: 28px; }
-        .products-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (max-width: 768px) {
-        .list-layout { grid-template-columns: 1fr; }
-        .sidebar {
-            position: fixed;
-            top: 0; left: 0; bottom: 0;
-            width: 300px;
-            background: var(--color-bg-alt);
-            border-right: 1px solid var(--color-border);
-            z-index: 300;
-            padding: 24px;
-            overflow-y: auto;
-            transform: translateX(-100%);
-            transition: transform var(--transition);
+        .shop-layout { grid-template-columns: 1fr; gap: 0; }
+        .filter-btn { display: inline-flex; }
+        .shop-side {
+            position: fixed; top: 0; bottom: 0; left: 0; z-index: 400; width: min(340px, 88vw);
+            padding: 0 22px 22px; overflow-y: auto; background: #fff; box-shadow: var(--shadow-lg); border: 0; border-radius: 0;
+            transform: translateX(-105%); transition: transform .3s var(--ease-out);
         }
-        .sidebar.open { transform: translateX(0); }
-        .sidebar-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.6);
-            z-index: 299;
-        }
+        .shop-side.open { transform: none; }
+        .side-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #fff; padding: 18px 0; margin-bottom: 8px; border-bottom: 1px solid var(--ink-150); z-index: 1; }
+        .side-head strong { font-size: 17px; font-weight: 600; }
+        .side-close { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink-100); display: inline-flex; align-items: center; justify-content: center; }
+        .sidebar-overlay { position: fixed; inset: 0; z-index: 390; background: rgba(10,12,16,.4); }
         .sidebar-overlay.open { display: block; }
-        .mobile-filter-btn { display: flex; }
-        .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .list-header-inner { flex-direction: column; align-items: flex-start; }
-        .search-wrap { width: 100%; }
+        .shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
-
-    @media (max-width: 480px) {
-        .products-grid { grid-template-columns: 1fr; }
+    @media (max-width: 768px) {
+        .shop-head { flex-direction: column; align-items: stretch; gap: 18px; padding-bottom: var(--space-5); }
+        .shop-search { width: 100%; }
+        .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sort-wrap span { display: none; }
+        .result-note { display: none; }
     }
 </style>
 {% endblock %}
 
-
 {% block content %}
-
-<!-- Sidebar overlay for mobile -->
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <div class="container">
 
-    <!-- ══ PAGE HEADER ══ -->
-    <div class="list-header">
-        <div class="list-header-inner">
-            <div>
-                <!-- Breadcrumb -->
-                <nav class="list-breadcrumb">
-                    <a href="{% url 'products:home' %}">Home</a>
-                    <span>›</span>
-                    {% if current_category %}
-                        <a href="{% url 'products:list' %}">All Products</a>
-                        <span>›</span>
-                        <span>{{ current_category.name }}</span>
-                    {% else %}
-                        <span>All Products</span>
-                    {% endif %}
-                </nav>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'products:home' %}">Home</a>
+        <span class="breadcrumb-sep">/</span>
+        {% if current_category or category or brand %}
+            <a href="{% url 'products:list' %}">Shop</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current">{% firstof current_category.name category.name brand.name %}</span>
+        {% else %}
+            <span class="breadcrumb-current">Shop</span>
+        {% endif %}
+    </nav>
 
-                <p class="section-label">
-                    {% if search_query %}Search Results{% elif current_category %}{{ current_category.name }}{% else %}Full Catalogue{% endif %}
-                </p>
-                <h1 class="list-title">
-                    {% if search_query %}
-                        Results for <em>"{{ search_query }}"</em>
-                    {% elif current_category %}
-                        {{ current_category.name }}
-                    {% else %}
-                        All <em>Products</em>
-                    {% endif %}
-                </h1>
-                <p class="list-count">
-                    <strong>{{ page_obj.paginator.count }}</strong> product{{ page_obj.paginator.count|pluralize }} found
-                </p>
-            </div>
-
-            <!-- Search bar -->
-            <form method="get" action="{% url 'products:list' %}">
-                <!-- Preserve other filters when searching -->
-                {% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
-                <div class="search-wrap">
-                    <input type="text"
-                           name="q"
-                           value="{{ search_query }}"
-                           placeholder="Search cues, chalk, tips…"
-                           autocomplete="off">
-                    <button type="submit">🔍</button>
-                </div>
-            </form>
+    <header class="shop-head">
+        <div>
+            <h1>
+                {% if search_query %}Results for “{{ search_query }}”
+                {% elif current_category or category or brand %}{% firstof current_category.name category.name brand.name %}
+                {% else %}Shop all products{% endif %}
+            </h1>
+            <p class="shop-count">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</p>
         </div>
-    </div>
+        <form method="get" action="{% url 'products:list' %}" class="shop-search" role="search">
+            {% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+            <label for="shopSearch" class="sr-only">Search products</label>
+            <input type="search" id="shopSearch" name="q" value="{{ search_query }}" placeholder="Search cues, chalk, tips…" autocomplete="off">
+        </form>
+    </header>
 
-    <!-- ══ ACTIVE FILTER CHIPS ══ -->
-    {% if search_query or current_brand or current_tag or current_min or current_max or in_stock_only %}
-    <div class="active-filters">
-        <span style="font-size: 11px; color: var(--color-text-muted); letter-spacing: 0.1em; text-transform: uppercase; align-self: center;">Active:</span>
-        {% if search_query %}
-            <a href="{% url 'products:list' %}" class="active-filter-chip">
-                Search: "{{ search_query }}" <span class="chip-remove">×</span>
-            </a>
-        {% endif %}
-        {% if current_brand %}
-            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}sort={{ current_sort }}" class="active-filter-chip">
-                Brand: {{ current_brand }} <span class="chip-remove">×</span>
-            </a>
-        {% endif %}
-        {% if current_tag %}
-            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}sort={{ current_sort }}" class="active-filter-chip">
-                Tag: {{ current_tag }} <span class="chip-remove">×</span>
-            </a>
-        {% endif %}
-        {% if current_min or current_max %}
-            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}sort={{ current_sort }}" class="active-filter-chip">
-                Price: {% if current_min %}NPR {{ current_min }}{% endif %}–{% if current_max %}NPR {{ current_max }}{% endif %}
-                <span class="chip-remove">×</span>
-            </a>
-        {% endif %}
-        {% if in_stock_only %}
-            <a href="?{% if search_query %}q={{ search_query }}&{% endif %}sort={{ current_sort }}" class="active-filter-chip">
-                In Stock Only <span class="chip-remove">×</span>
-            </a>
-        {% endif %}
-        <a href="{% url 'products:list' %}" class="active-filter-chip" style="border-color: color-mix(in srgb, var(--color-danger) 25%, transparent); color: var(--color-danger-text); background: color-mix(in srgb, var(--color-danger) 10%, transparent);">
-            Clear All ×
-        </a>
-    </div>
-    {% endif %}
+    <div class="shop-layout">
 
-
-    <!-- ══ MAIN LAYOUT ══ -->
-    <div class="list-layout">
-
-        <!-- ══ SIDEBAR ══ -->
-        <aside class="sidebar" id="sidebar">
+        <!-- Filters -->
+        <aside class="shop-side" id="sidebar" aria-label="Filters">
+            <div class="side-head">
+                <strong>Filters</strong>
+                <button type="button" class="side-close" onclick="closeSidebar()" aria-label="Close filters"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            </div>
             <form method="get" action="{% url 'products:list' %}" id="filterForm">
-                <!-- Preserve search query -->
                 {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+                <input type="hidden" name="sort" id="sortInput" value="{{ current_sort }}">
 
-                <!-- Categories -->
-                <div class="filter-section">
-                    <div class="filter-title">
-                        Categories
-                        {% if current_category %}
-                            <a href="{% url 'products:list' %}" class="filter-clear">Clear</a>
-                        {% endif %}
-                    </div>
-                    <div class="filter-categories">
-                        <a href="{% url 'products:list' %}"
-                           class="filter-cat-item {% if not current_category %}active{% endif %}">
-                            All Products
-                        </a>
-                        {% for category in categories %}
-                        <a href="?category={{ category.slug }}{% if search_query %}&q={{ search_query }}{% endif %}"
-                           class="filter-cat-item {% if current_category.slug == category.slug %}active{% endif %}">
-                            {{ category.name }}
-                        </a>
-                        {% if category.subcategories.all %}
-                        <div class="filter-subcats">
-                            {% for subcat in category.subcategories.all %}
-                            <a href="?category={{ subcat.slug }}{% if search_query %}&q={{ search_query }}{% endif %}"
-                               class="filter-cat-item {% if current_category.slug == subcat.slug %}active{% endif %}"
-                               style="font-size: 12px;">
-                                {{ subcat.name }}
-                            </a>
-                            {% endfor %}
-                        </div>
-                        {% endif %}
+                <div class="f-group">
+                    <div class="f-title">Category</div>
+                    <div class="f-cats">
+                        <a href="{% url 'products:list' %}" class="f-cat {% if not current_category and not category %}active{% endif %}">All products</a>
+                        {% for cat in categories %}
+                            <a href="{% url 'products:list' %}?category={{ cat.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                               class="f-cat {% if current_category.slug == cat.slug or category.slug == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+                            {% if cat.subcategories.all %}
+                            <div class="f-sub">
+                                {% for sub in cat.subcategories.all %}
+                                <a href="{% url 'products:list' %}?category={{ sub.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                                   class="f-cat {% if current_category.slug == sub.slug %}active{% endif %}">{{ sub.name }}</a>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
                         {% endfor %}
                     </div>
                 </div>
 
-                <!-- Brands -->
                 {% if brands %}
-                <div class="filter-section">
-                    <div class="filter-title">
+                <div class="f-group">
+                    <div class="f-title">
                         Brand
-                        {% if current_brand %}<button type="button" class="filter-clear" onclick="clearField('brand')">Clear</button>{% endif %}
+                        {% if current_brand %}<button type="button" class="f-clear" onclick="clearField('brand')">Clear</button>{% endif %}
                     </div>
-                    <div class="filter-brands">
-                        {% for brand in brands %}
-                        <label class="filter-check">
-                            <input type="radio"
-                                   name="brand"
-                                   value="{{ brand.slug }}"
-                                   {% if current_brand == brand.slug %}checked{% endif %}
-                                   onchange="document.getElementById('filterForm').submit()">
-                            {{ brand.name }}
-                        </label>
-                        {% endfor %}
-                    </div>
+                    {% for b in brands %}
+                    <label class="f-check">
+                        <input type="radio" name="brand" value="{{ b.slug }}" {% if current_brand == b.slug %}checked{% endif %}
+                               onchange="document.getElementById('filterForm').submit()">
+                        {{ b.name }}
+                    </label>
+                    {% endfor %}
                 </div>
                 {% endif %}
 
-                <!-- Price Range -->
-                <div class="filter-section">
-                    <div class="filter-title">Price Range (NPR)</div>
-                    <div class="price-range">
-                        <div class="price-input-wrap">
-                            <span>₨</span>
-                            <input type="number"
-                                   name="min_price"
-                                   class="price-input"
-                                   placeholder="Min"
-                                   value="{{ current_min }}"
-                                   min="0">
-                        </div>
-                        <div class="price-input-wrap">
-                            <span>₨</span>
-                            <input type="number"
-                                   name="max_price"
-                                   class="price-input"
-                                   placeholder="Max"
-                                   value="{{ current_max }}"
-                                   min="0">
-                        </div>
+                <div class="f-group">
+                    <div class="f-title">
+                        Price (NPR)
+                        {% if current_min or current_max %}<button type="button" class="f-clear" onclick="clearField('min_price');">Clear</button>{% endif %}
+                    </div>
+                    <div class="f-price">
+                        <label class="sr-only" for="minPrice">Minimum price</label>
+                        <input type="number" id="minPrice" name="min_price" placeholder="Min" value="{{ current_min }}" min="0" inputmode="numeric">
+                        <label class="sr-only" for="maxPrice">Maximum price</label>
+                        <input type="number" id="maxPrice" name="max_price" placeholder="Max" value="{{ current_max }}" min="0" inputmode="numeric">
                     </div>
                 </div>
 
-                <!-- In Stock -->
-                <div class="filter-section">
-                    <div class="filter-title">Availability</div>
-                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; color: var(--color-text-muted);">
-                        <input type="checkbox"
-                               name="in_stock"
-                               value="1"
-                               {% if in_stock_only %}checked{% endif %}
-                               style="accent-color: var(--color-accent); width: 15px; height: 15px; cursor: pointer;">
-                        In Stock Only
+                <div class="f-group">
+                    <div class="f-title">Availability</div>
+                    <label class="f-check">
+                        <input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %}>
+                        In stock only
                     </label>
                 </div>
 
-                <!-- Sort (hidden — controlled by toolbar) -->
-                <input type="hidden" name="sort" id="sortInput" value="{{ current_sort }}">
-
-                <!-- Tags -->
                 {% if tags %}
-                <div class="filter-section">
-                    <div class="filter-title">Tags</div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                        {% for tag in tags %}
-                        <a href="?tag={{ tag.slug }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}"
-                           class="active-filter-chip {% if current_tag == tag.slug %}{% else %}{% endif %}"
-                           style="{% if current_tag != tag.slug %}background: var(--color-surface); color: var(--color-text-muted); border-color: var(--color-border);{% endif %}">
-                            {{ tag.name }}
-                        </a>
+                <div class="f-group">
+                    <div class="f-title">Tags</div>
+                    <div class="f-tags">
+                        {% for t in tags %}
+                        <a href="?tag={{ t.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}"
+                           class="f-tag {% if current_tag == t.slug %}active{% endif %}">{{ t.name }}</a>
                         {% endfor %}
                     </div>
                 </div>
                 {% endif %}
 
-                <button type="submit" class="filter-apply">Apply Filters</button>
-
+                <button type="submit" class="btn btn-dark btn-block f-apply">Apply filters</button>
             </form>
         </aside>
 
-
-        <!-- ══ PRODUCTS AREA ══ -->
-        <div class="products-area">
-
-            <!-- Toolbar -->
-            <div class="products-toolbar">
+        <!-- Products -->
+        <div>
+            <div class="shop-toolbar">
                 <div class="toolbar-left">
-                    <!-- Mobile filter button -->
-                    <button class="mobile-filter-btn" onclick="openSidebar()">
-                        ⚙ Filters
-                        {% if current_brand or current_tag or current_min or current_max or in_stock_only %}
-                            <span style="background: var(--color-primary); color: var(--color-on-primary); border-radius: 50%; width: 16px; height: 16px; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700;">!</span>
-                        {% endif %}
+                    <button type="button" class="btn btn-secondary btn-sm filter-btn" onclick="openSidebar()">
+                        <svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg> Filters
                     </button>
-
-                    <span style="font-size: 12px; color: var(--color-text-muted);">
-                        {{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}
-                        {% if page_obj.paginator.num_pages > 1 %}
-                            · Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
-                        {% endif %}
-                    </span>
-                </div>
-
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <!-- Sort -->
-                    <select class="sort-select" onchange="applySort(this.value)">
-                        <option value="newest"     {% if current_sort == 'newest' %}selected{% endif %}>Newest First</option>
-                        <option value="price_asc"  {% if current_sort == 'price_asc' %}selected{% endif %}>Price: Low → High</option>
-                        <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: High → Low</option>
-                        <option value="name_asc"   {% if current_sort == 'name_asc' %}selected{% endif %}>Name: A → Z</option>
-                        <option value="name_desc"  {% if current_sort == 'name_desc' %}selected{% endif %}>Name: Z → A</option>
-                    </select>
-
-                    <!-- View toggle -->
-                    <div class="view-toggle">
-                        <button class="view-btn active" id="gridViewBtn" onclick="setView('grid')" title="Grid view">⊞</button>
-                        <button class="view-btn" id="listViewBtn" onclick="setView('list')" title="List view">☰</button>
+                    {% if search_query or current_brand or current_tag or current_min or current_max or in_stock_only %}
+                    <div class="chips">
+                        {% if search_query %}<a href="{% url 'products:list' %}" class="chip">“{{ search_query }}” <span class="x">✕</span></a>{% endif %}
+                        {% if current_brand %}<a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}sort={{ current_sort }}" class="chip">Brand: {{ current_brand }} <span class="x">✕</span></a>{% endif %}
+                        {% if current_tag %}<a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}sort={{ current_sort }}" class="chip">Tag: {{ current_tag }} <span class="x">✕</span></a>{% endif %}
+                        {% if current_min or current_max %}<a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}sort={{ current_sort }}" class="chip">NPR {% firstof current_min '0' %}–{% firstof current_max 'any' %} <span class="x">✕</span></a>{% endif %}
+                        {% if in_stock_only %}<a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}sort={{ current_sort }}" class="chip">In stock <span class="x">✕</span></a>{% endif %}
+                        <a href="{% url 'products:list' %}" class="chip chip-clear">Clear all</a>
                     </div>
+                    {% else %}
+                    <span class="result-note">
+                        Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+                    </span>
+                    {% endif %}
                 </div>
+                <label class="sort-wrap">
+                    <span>Sort by</span>
+                    <select class="sort-select" onchange="applySort(this.value)" aria-label="Sort products">
+                        <option value="newest"     {% if current_sort == 'newest' %}selected{% endif %}>Newest</option>
+                        <option value="price_asc"  {% if current_sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+                        <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+                        <option value="name_asc"   {% if current_sort == 'name_asc' %}selected{% endif %}>Name: A–Z</option>
+                        <option value="name_desc"  {% if current_sort == 'name_desc' %}selected{% endif %}>Name: Z–A</option>
+                    </select>
+                </label>
             </div>
 
-            <!-- Products Grid -->
-            <div class="products-grid" id="productsGrid">
+            <div class="p-grid shop-grid">
                 {% for product in products %}
-                <a href="{% url 'products:detail' product.slug %}" class="product-card">
-
-                    <!-- Image -->
-                    <div class="product-img-wrap">
-                        {% if product.get_main_image %}
-                            <img src="{{ product.get_main_image.image.url }}"
-                                 alt="{{ product.name }}"
-                                 loading="lazy">
-                        {% else %}
-                            <div class="product-img-placeholder">🎱</div>
-                        {% endif %}
-
-                        <!-- Badges -->
-                        <div class="product-badges">
-                            {% if product.is_on_sale %}
-                                <span class="badge badge-red">−{{ product.discount_percentage }}%</span>
-                            {% endif %}
-                            {% if product.is_new_arrival %}
-                                <span class="badge badge-green">New</span>
-                            {% endif %}
-                            {% if product.is_bestseller %}
-                                <span class="badge badge-gold">Bestseller</span>
-                            {% endif %}
-                            {% if product.is_limited_edition %}
-                                <span class="badge badge-gold">Limited</span>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <!-- Info -->
-                    <div class="product-info">
-                        {% if product.brand %}
-                            <span class="product-brand">{{ product.brand.name }}</span>
-                        {% endif %}
-                        <h3 class="product-name">{{ product.name }}</h3>
-                        {% if product.short_description %}
-                            <p class="product-desc">{{ product.short_description|truncatewords:12 }}</p>
-                        {% endif %}
-
-                        <!-- Stock -->
-                        {% if not product.is_in_stock %}
-                            <span class="card-stock card-stock-out">Out of Stock</span>
-                        {% elif product.is_low_stock %}
-                            <span class="card-stock card-stock-low">Only {{ product.stock_quantity }} left</span>
-                        {% endif %}
-
-                        <div class="product-footer">
-                            <div>
-                                <span class="product-price">NPR {{ product.price|floatformat:0 }}</span>
-                                {% if product.is_on_sale %}
-                                    <span class="product-price-old">{{ product.compare_at_price|floatformat:0 }}</span>
-                                {% endif %}
-                            </div>
-                            <span class="product-arrow">→</span>
-                        </div>
-                    </div>
-                </a>
+                    {% include 'products/_product_card.html' %}
                 {% empty %}
-                <div class="empty-state">
-                    <div class="empty-icon">🔍</div>
-                    <h3 class="empty-title">No products found</h3>
-                    <p class="empty-desc">
-                        {% if search_query %}
-                            No results for "{{ search_query }}". Try a different search term.
-                        {% else %}
-                            No products match your current filters.
-                        {% endif %}
-                    </p>
-                    <a href="{% url 'products:list' %}" class="btn btn-primary">Clear Filters</a>
-                </div>
+                    <div class="shop-empty">
+                        <h3>No products found</h3>
+                        <p>{% if search_query %}Nothing matches “{{ search_query }}”. Try a different word.{% else %}No products match these filters.{% endif %}</p>
+                        <a href="{% url 'products:list' %}" class="btn btn-secondary">Clear filters</a>
+                    </div>
                 {% endfor %}
             </div>
 
-            <!-- ══ PAGINATION ══ -->
             {% if page_obj.paginator.num_pages > 1 %}
-            <div class="pagination">
+            {% with qs=request.GET.urlencode %}
+            <nav class="pagination" aria-label="Pagination">
                 {% if page_obj.has_previous %}
-                    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}"
-                       class="page-btn">‹ Prev</a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}" class="page-btn"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> Prev</a>
                 {% else %}
-                    <span class="page-btn disabled">‹ Prev</span>
+                    <span class="page-btn disabled"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> Prev</span>
                 {% endif %}
-
                 {% for num in page_obj.paginator.page_range %}
                     {% if page_obj.number == num %}
-                        <span class="page-btn active">{{ num }}</span>
-                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                        <a href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}"
-                           class="page-btn">{{ num }}</a>
-                    {% elif num == 1 or num == page_obj.paginator.num_pages %}
-                        <a href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}"
-                           class="page-btn">{{ num }}</a>
-                    {% elif num == page_obj.number|add:'-4' or num == page_obj.number|add:'4' %}
+                        <span class="page-btn active" aria-current="page">{{ num }}</span>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' or num == 1 or num == page_obj.paginator.num_pages %}
+                        <a href="?page={{ num }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}" class="page-btn">{{ num }}</a>
+                    {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
                         <span class="page-dots">…</span>
                     {% endif %}
                 {% endfor %}
-
                 {% if page_obj.has_next %}
-                    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}"
-                       class="page-btn">Next ›</a>
+                    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}{% if current_brand %}&brand={{ current_brand }}{% endif %}" class="page-btn">Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
                 {% else %}
-                    <span class="page-btn disabled">Next ›</span>
+                    <span class="page-btn disabled">Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
                 {% endif %}
-            </div>
+            </nav>
+            {% endwith %}
             {% endif %}
-
         </div>
     </div>
 </div>
-
 {% endblock %}
-
 
 {% block extra_js %}
 <script>
-    // ── View toggle (grid / list)
-    function setView(mode) {
-        const grid = document.getElementById('productsGrid');
-        const gridBtn = document.getElementById('gridViewBtn');
-        const listBtn = document.getElementById('listViewBtn');
-        if (mode === 'list') {
-            grid.classList.add('list-view');
-            listBtn.classList.add('active');
-            gridBtn.classList.remove('active');
-            localStorage.setItem('productView', 'list');
-        } else {
-            grid.classList.remove('list-view');
-            gridBtn.classList.add('active');
-            listBtn.classList.remove('active');
-            localStorage.setItem('productView', 'grid');
-        }
-    }
-
-    // Restore saved view preference
-    const savedView = localStorage.getItem('productView');
-    if (savedView === 'list') setView('list');
-
-    // ── Sort
     function applySort(value) {
         document.getElementById('sortInput').value = value;
         document.getElementById('filterForm').submit();
     }
-
-    // ── Mobile sidebar
     function openSidebar() {
         document.getElementById('sidebar').classList.add('open');
         document.getElementById('sidebarOverlay').classList.add('open');
@@ -1082,19 +305,15 @@
         document.getElementById('sidebarOverlay').classList.remove('open');
         document.body.style.overflow = '';
     }
-
-    // ── Clear individual filter field
     function clearField(name) {
         const form = document.getElementById('filterForm');
-        const inputs = form.querySelectorAll(`[name="${name}"]`);
-        inputs.forEach(input => {
-            if (input.type === 'radio' || input.type === 'checkbox') {
-                input.checked = false;
-            } else {
-                input.value = '';
-            }
-        });
+        const names = name === 'min_price' ? ['min_price', 'max_price'] : [name];
+        names.forEach(n => form.querySelectorAll(`[name="${n}"]`).forEach(input => {
+            if (input.type === 'radio' || input.type === 'checkbox') input.checked = false;
+            else input.value = '';
+        }));
         form.submit();
     }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
 </script>
 {% endblock %}

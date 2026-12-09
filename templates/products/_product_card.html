@@ -1,0 +1,30 @@
+{% load npr %}
+{% comment %}
+  Shared product card. Expects: product. Optional: tag ("new" | "bestseller") to force a badge.
+{% endcomment %}
+<article class="p-card">
+    <a href="{% url 'products:detail' product.slug %}" class="p-card-media" tabindex="-1" aria-hidden="true">
+        {% with img=product.get_main_image %}
+        {% if img %}
+            <img src="{{ img.image.url }}" alt="" loading="lazy">
+        {% else %}
+            <span class="p-card-ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="9.2" r="3.6" fill="#fff"/><text x="12" y="10.9" text-anchor="middle" font-size="4.6" font-weight="700" font-family="Inter, sans-serif" fill="currentColor">8</text></svg></span>
+        {% endif %}
+        {% endwith %}
+        <span class="p-card-badges">
+            {% if product.is_on_sale %}<span class="badge badge-red">−{{ product.discount_percentage }}%</span>{% endif %}
+            {% if tag == 'bestseller' or tag != 'new' and product.is_bestseller and not product.is_new_arrival %}<span class="badge">Bestseller</span>
+            {% elif tag == 'new' or product.is_new_arrival %}<span class="badge">New</span>{% endif %}
+            {% if product.is_limited_edition %}<span class="badge badge-gold">Limited</span>{% endif %}
+        </span>
+    </a>
+    <div class="p-card-body">
+        {% if product.brand %}<span class="p-card-brand">{{ product.brand.name }}</span>{% endif %}
+        <h3 class="p-card-name"><a href="{% url 'products:detail' product.slug %}">{{ product.name }}</a></h3>
+        <div class="p-card-price">
+            <span class="now">NPR {{ product.price|npr }}</span>
+            {% if product.is_on_sale %}<span class="was">{{ product.compare_at_price|npr }}</span>{% endif %}
+        </div>
+        {% if not product.is_in_stock %}<span class="p-card-stock">Out of stock</span>{% endif %}
+    </div>
+</article>

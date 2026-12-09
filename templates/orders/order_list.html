@@ -1,865 +1,252 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static npr %}
 
-{% block title %}My Account — Snooker Nepal{% endblock %}
+{% block title %}My account — Snooker Nepal{% endblock %}
 
 {% block extra_css %}
 <style>
-  .account-page {
-    background: var(--color-bg-alt);
-    min-height: 100vh;
-    padding: 40px 0 60px;
-  }
+  .acct { padding-bottom: var(--space-8); }
+  .acct-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 4px 0 var(--space-6); }
+  .acct-head h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.03em; }
+  .acct-head p { margin-top: 8px; color: var(--color-text-muted); font-size: 16px; }
+  .acct-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 40px; align-items: start; }
 
-  .account-container {
-    max-width: 1140px;
-    margin: 0 auto;
-    padding: 0 20px;
-  }
-
-  /* Page Header */
-  .account-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-bottom: 36px;
-    padding-bottom: 20px;
-    border-bottom: 2px solid var(--color-text);
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .account-title {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 700;
-    color: var(--color-text);
-    letter-spacing: 0.02em;
-    line-height: 1;
-  }
-
-  .account-username {
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  /* Grid */
-  .account-grid {
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 28px;
-    align-items: start;
-  }
-
-  /* ── Sidebar ── */
-  .sidebar { display: flex; flex-direction: column; gap: 16px; }
-
-  .sidebar-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-  }
-
-  /* Avatar card */
-  .avatar-card { text-align: center; position: relative; }
-
-  .avatar-card-top {
-    background: var(--color-panel-dark);
-    padding: 28px 20px 20px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .avatar-card-top::before {
-    content: '🎱';
-    position: absolute;
-    right: -8px; top: -8px;
-    font-size: 4rem;
-    opacity: 0.06;
-  }
-
-  .avatar-wrap {
-    position: relative;
-    width: 80px;
-    height: 80px;
-    margin: 0 auto 14px;
-    cursor: pointer;
-  }
-
-  .avatar-circle {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-success) 15%, transparent);
-    border: 2px solid color-mix(in srgb, var(--color-text) 15%, transparent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
+  /* Profile card */
+  .profile-card { position: sticky; top: calc(var(--header-h) + 24px); border-radius: 20px; border: 1px solid var(--ink-200); background: #fff; overflow: hidden; }
+  .profile-top { padding: 28px 24px 22px; text-align: center; background: linear-gradient(180deg, var(--ink-50) 0%, #fff 100%); border-bottom: 1px solid var(--ink-150); }
+  .avatar-wrap { position: relative; width: 88px; height: 88px; margin: 0 auto 14px; cursor: pointer; border-radius: 50%; }
+  .avatar-circle { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--ink-900); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 30px; font-weight: 600; box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--ink-200); }
   .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
-
-  .avatar-placeholder {
-    font-family: var(--font-display);
-    font-size: 1.8rem;
-    color: color-mix(in srgb, var(--color-text) 60%, transparent);
-  }
-
-  .avatar-overlay {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.2s;
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #fff;
-    font-weight: 600;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .avatar-wrap:hover .avatar-overlay { opacity: 1; }
-
-  .avatar-overlay-icon { font-size: 1rem; }
-
+  .avatar-edit { position: absolute; right: -2px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1px solid var(--ink-200); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center; color: var(--ink-700); }
+  .avatar-edit .icon { font-size: 14px; }
   #avatarInput { display: none; }
-
-  .avatar-upload-form {
-    display: none;
-    margin-top: 10px;
-  }
-
+  .avatar-upload-form { display: none; margin-top: 12px; }
   .avatar-upload-form.active { display: block; }
+  .avatar-filename { font-size: 12.5px; color: var(--color-text-subtle); margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .p-name { font-size: 18px; font-weight: 650; letter-spacing: -0.015em; }
+  .p-handle { font-size: 14px; color: var(--color-text-muted); margin-top: 2px; }
+  .p-since { margin-top: 10px; font-size: 13px; color: var(--color-text-subtle); }
 
-  .avatar-filename {
-    font-size: 0.65rem;
-    color: var(--color-text-muted);
-    margin-bottom: 8px;
-    word-break: break-all;
-  }
+  .p-sec { padding: 20px 24px; }
+  .p-sec + .p-sec { border-top: 1px solid var(--ink-150); }
+  .p-sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .p-sec-head h2 { font-family: var(--font-body); font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; }
+  .btn-edit-toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--color-accent); cursor: pointer; }
+  .info-row { padding: 8px 0; }
+  .info-label { display: block; font-size: 12.5px; color: var(--color-text-subtle); }
+  .info-value { display: block; font-size: 14.5px; font-weight: 500; color: var(--color-text); word-break: break-word; }
+  .info-value.empty { color: var(--ink-400); font-weight: 400; }
+  .profile-edit-form { display: none; }
+  .profile-edit-form.active { display: grid; gap: 12px; }
+  .profile-edit-form .field input { height: 42px; }
+  .p-links a { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 14.5px; color: var(--color-text-2); }
+  .p-links a:hover { color: var(--color-text); }
+  .p-links .icon { font-size: 18px; color: var(--ink-500); }
 
-  .btn-save-photo {
-    padding: 8px 16px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border: none;
-    border-radius: var(--radius);
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    cursor: pointer;
-    font-family: var(--font-body);
-    transition: background 0.2s;
-  }
+  /* Orders */
+  .orders-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+  .orders-head h2 { font-size: 22px; letter-spacing: -0.02em; }
+  .orders-head span { font-size: 14px; color: var(--color-text-muted); }
+  .order-card { border-radius: 18px; border: 1px solid var(--ink-200); background: #fff; overflow: hidden; transition: box-shadow var(--transition); }
+  .order-card + .order-card { margin-top: 16px; }
+  .order-card:hover { box-shadow: var(--shadow); }
+  .oc-head { display: grid; grid-template-columns: 1.1fr 1fr 1fr auto; gap: 16px; align-items: center; padding: 16px 22px; background: var(--ink-50); border-bottom: 1px solid var(--ink-150); }
+  .oc-k { font-size: 12.5px; color: var(--color-text-subtle); }
+  .oc-v { margin-top: 1px; font-size: 14.5px; font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .oc-items { padding: 14px 22px; }
+  .oc-item { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; font-size: 14.5px; color: var(--color-text-2); }
+  .oc-item .q { color: var(--color-text-subtle); margin-left: 4px; }
+  .oc-item span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .oc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-top: 1px solid var(--ink-150); }
+  .oc-total { font-size: 14px; color: var(--color-text-muted); }
+  .oc-total strong { margin-left: 6px; font-size: 16px; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .oc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-  .btn-save-photo:hover { background: var(--color-primary-hover); }
-
-  .avatar-name {
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    color: #fff;
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-
-  .avatar-handle {
-    font-size: 0.68rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  .avatar-card-bottom {
-    padding: 16px 20px;
-  }
-
-  .member-since {
-    font-size: 0.72rem;
-    color: var(--color-text-muted);
-    text-align: center;
-  }
-
-  .member-since span {
-    display: block;
-    font-size: 0.62rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 3px;
-  }
-
-  /* Info card */
-  .info-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 20px;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg-alt);
-  }
-
-  .info-card-title {
-    font-size: 0.68rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .btn-edit-toggle {
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-family: var(--font-body);
-    font-weight: 600;
-    padding: 0;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: color 0.2s;
-  }
-
-  .btn-edit-toggle:hover { color: var(--color-accent-hover); }
-
-  .info-card-body { padding: 16px 20px; }
-
-  .info-row {
-    display: flex;
-    flex-direction: column;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--color-bg-alt);
-  }
-
-  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
-
-  .info-label {
-    font-size: 0.58rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 3px;
-    font-weight: 600;
-  }
-
-  .info-value { font-size: 0.82rem; color: var(--color-text); font-weight: 500; }
-  .info-value.empty { color: var(--color-text-muted); font-style: normal; font-weight: 400; }
-
-  /* Edit form */
-  .profile-edit-form { display: none; padding: 16px 20px; }
-  .profile-edit-form.active { display: block; }
-
-  .edit-field { margin-bottom: 10px; }
-
-  .edit-label {
-    display: block;
-    font-size: 0.6rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 5px;
-    font-weight: 600;
-  }
-
-  .edit-input {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1.5px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-bg-alt);
-    font-family: var(--font-body);
-    font-size: 0.82rem;
-    color: var(--color-text);
-    outline: none;
-    transition: border-color 0.2s;
-    box-sizing: border-box;
-  }
-
-  .edit-input:focus { border-color: var(--color-primary); }
-
-  .btn-save-profile {
-    width: 100%;
-    padding: 11px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border: none;
-    border-radius: var(--radius);
-    font-family: var(--font-body);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.2s;
-    margin-top: 6px;
-  }
-
-  .btn-save-profile:hover { background: var(--color-primary-hover); }
-
-  /* ── Orders Column ── */
-  .orders-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-  }
-
-  .orders-title {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .orders-count-badge {
-    font-size: 0.68rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    background: var(--color-surface-2);
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-weight: 600;
-  }
-
-  /* Order Card */
-  .order-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 14px;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    overflow: hidden;
-  }
-
-  .order-card:hover {
-    border-color: var(--color-primary);
-    box-shadow: 0 4px 20px color-mix(in srgb, var(--color-success) 10%, transparent);
-  }
-
-  .order-card-header {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1.2fr;
-    gap: 12px;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg-alt);
-  }
-
-  .order-meta-label {
-    font-size: 0.58rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    font-weight: 600;
-    margin-bottom: 5px;
-  }
-
-  .order-meta-value {
-    font-size: 0.82rem;
-    color: var(--color-text);
-    font-weight: 600;
-  }
-
-  .order-meta-value.order-number {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    word-break: break-all;
-  }
-
-  /* Status badges */
-  .status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
-    font-size: 0.58rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 700;
-    border-radius: 20px;
-  }
-
-  .badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-
-  .status-paid       { background: color-mix(in srgb, var(--color-success) 14%, transparent); color: var(--color-success-text); border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent); }
-  .status-pending    { background: color-mix(in srgb, var(--color-warning) 14%, transparent); color: var(--color-warning-text); border: 1px solid color-mix(in srgb, var(--color-warning) 45%, transparent); }
-  .status-processing { background: color-mix(in srgb, var(--color-info) 14%, transparent); color: var(--color-info-text); border: 1px solid color-mix(in srgb, var(--color-info) 40%, transparent); }
-  .status-shipped    { background: color-mix(in srgb, var(--color-stripe) 14%, transparent); color: var(--color-text); border: 1px solid color-mix(in srgb, var(--color-stripe) 45%, transparent); }
-  .status-delivered  { background: color-mix(in srgb, var(--color-success) 20%, transparent); color: var(--color-success-text); border: 1px solid color-mix(in srgb, var(--color-success) 60%, transparent); }
-  .status-cancelled  { background: color-mix(in srgb, var(--color-danger) 12%, transparent); color: var(--color-danger-text); border: 1px solid color-mix(in srgb, var(--color-danger) 40%, transparent); }
-
-  .order-card-items { padding: 12px 20px; }
-
-  .order-item-preview {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--color-bg-alt);
-    font-size: 0.82rem;
-  }
-
-  .order-item-preview:last-child { border-bottom: none; }
-  .order-item-name  { color: var(--color-text); font-weight: 500; }
-  .order-item-qty   { font-size: 0.72rem; color: var(--color-text-muted); margin-left: 4px; }
-  .order-item-price { font-weight: 600; color: var(--color-text); }
-
-  .order-card-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 20px;
-    background: var(--color-bg-alt);
-    border-top: 1px solid var(--color-border);
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .order-total-block { display: flex; flex-direction: column; }
-  .order-total-label { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-text-muted); font-weight: 600; margin-bottom: 2px; }
-  .order-total-value { font-size: 1rem; font-weight: 700; color: var(--color-text); }
-
-  .footer-actions { display: flex; align-items: center; gap: 8px; }
-
-  .btn-complete-payment {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 14px;
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 700;
-    font-family: var(--font-body);
-    background: var(--color-stripe);
-    color: #fff;
-    border: none;
-    border-radius: var(--radius);
-    text-decoration: none;
-    transition: opacity 0.2s, transform 0.15s;
-    cursor: pointer;
-  }
-
-  .btn-complete-payment:hover { opacity: 0.85; transform: translateY(-1px); }
-
-  .btn-cancel-order {
-    padding: 7px 14px;
-    font-size: 0.65rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 700;
-    font-family: var(--font-body);
-    background: transparent;
-    color: var(--color-danger-text);
-    border: 1.5px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .btn-cancel-order:hover { background: color-mix(in srgb, var(--color-danger) 8%, transparent); border-color: var(--color-danger-text); }
-
-  /* Empty state */
-  .empty-orders {
-    text-align: center;
-    padding: 60px 20px;
-    background: var(--color-surface);
-    border: 1px dashed var(--color-border);
-    border-radius: var(--radius);
-  }
-
-  .empty-icon { font-size: 2.5rem; margin-bottom: 16px; opacity: 0.25; }
-
-  .empty-title {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--color-text);
-    margin-bottom: 8px;
-  }
-
-  .empty-text { font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 24px; }
-
-  .btn-shop {
-    display: inline-block;
-    padding: 13px 28px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border-radius: var(--radius);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: background 0.2s;
-  }
-
-  .btn-shop:hover { background: var(--color-primary); }
+  .orders-empty { padding: 64px 24px; text-align: center; border-radius: 20px; border: 1px dashed var(--ink-300); }
+  .orders-empty .ico { width: 60px; height: 60px; margin: 0 auto 18px; border-radius: 16px; background: var(--ink-100); color: var(--ink-600); display: flex; align-items: center; justify-content: center; }
+  .orders-empty .ico .icon { font-size: 26px; }
+  .orders-empty h3 { font-size: 20px; margin-bottom: 6px; }
+  .orders-empty p { color: var(--color-text-muted); margin-bottom: 22px; }
 
   /* Modal */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.5);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
+  .modal-overlay { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(10,12,16,.5); backdrop-filter: blur(3px); }
+  .modal-overlay.active { display: flex; animation: fadeIn .2s ease; }
+  .modal-box { width: 100%; max-width: 420px; padding: 28px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-lg); }
+  .modal-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--color-danger-soft); color: var(--color-danger); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+  .modal-icon .icon { font-size: 24px; }
+  .modal-title { font-size: 20px; letter-spacing: -0.02em; }
+  .modal-text { margin-top: 8px; font-size: 15px; color: var(--color-text-muted); line-height: 1.55; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .modal-actions .btn, .modal-actions form { flex: 1; }
+  .btn-confirm-danger { width: 100%; background: var(--color-danger); color: #fff; }
+  .btn-confirm-danger:hover { background: #B91C1C; }
 
-  .modal-overlay.active { display: flex; }
-
-  .modal-box {
-    background: var(--color-surface);
-    border-radius: var(--radius);
-    padding: 36px;
-    max-width: 400px;
-    width: 100%;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-    animation: scaleIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-  }
-
-  .modal-box::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: var(--color-danger-text);
-  }
-
-  .modal-icon { font-size: 2rem; margin-bottom: 14px; }
-  .modal-title { font-family: var(--font-display); font-size: 1.6rem; color: var(--color-text); margin-bottom: 8px; }
-  .modal-text { font-size: 0.82rem; color: var(--color-text-muted); line-height: 1.7; margin-bottom: 24px; }
-
-  .modal-actions { display: flex; gap: 10px; }
-
-  .modal-btn-keep {
-    flex: 1;
-    padding: 12px;
-    background: transparent;
-    color: var(--color-text);
-    border: 1.5px solid var(--color-border);
-    border-radius: var(--radius);
-    font-family: var(--font-body);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: border-color 0.2s;
-  }
-
-  .modal-btn-keep:hover { border-color: var(--color-text); }
-
-  .modal-btn-confirm {
-    flex: 1;
-    padding: 12px;
-    background: var(--color-danger-text);
-    color: #fff;
-    border: 1.5px solid var(--color-danger-text);
-    border-radius: var(--radius);
-    font-family: var(--font-body);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: opacity 0.2s;
-  }
-
-  .modal-btn-confirm:hover { opacity: 0.85; }
-
-  @keyframes scaleIn {
-    from { transform: scale(0.85); opacity: 0; }
-    to   { transform: scale(1);    opacity: 1; }
-  }
-
-  /* Responsive */
   @media (max-width: 960px) {
-    .account-grid { grid-template-columns: 1fr; }
-    .sidebar { order: -1; }
-    .sidebar-card { max-width: 400px; }
-    .avatar-card { display: grid; grid-template-columns: 1fr 1fr; }
-    .avatar-card-top { border-radius: var(--radius) 0 0 var(--radius); }
-    .avatar-card-bottom { display: flex; align-items: center; justify-content: center; }
+    .acct-grid { grid-template-columns: 1fr; }
+    .profile-card { position: static; }
   }
-
-  @media (max-width: 640px) {
-    .order-card-header { grid-template-columns: 1fr 1fr; }
-    .order-card-footer { flex-direction: column; align-items: flex-start; }
-    .footer-actions { width: 100%; justify-content: flex-end; }
-    .sidebar-card { max-width: 100%; }
-    .avatar-card { display: block; }
-    .avatar-card-top { border-radius: 0; }
-  }
-
-  @media (max-width: 480px) {
-    .order-card-header { grid-template-columns: 1fr; }
+  @media (max-width: 600px) {
+    .oc-head { grid-template-columns: 1fr 1fr; padding: 14px 16px; }
+    .oc-items, .oc-foot { padding-left: 16px; padding-right: 16px; }
+    .oc-foot { flex-direction: column; align-items: stretch; }
+    .oc-actions .btn { flex: 1; }
+    .acct-head .btn { display: none; }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<section class="account-page">
-  <div class="account-container">
+<section class="acct">
+  <div class="container">
 
-    <!-- Header -->
-    <div class="account-header">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'products:home' %}">Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">My account</span>
+    </nav>
+
+    <div class="acct-head">
       <div>
-        <h1 class="account-title">My Account</h1>
+        <h1>My account</h1>
+        <p>Hello {{ user.first_name|default:user.username }} — here are your orders and details.</p>
       </div>
-      <span class="account-username">@{{ user.username }}</span>
+      <a href="{% url 'products:list' %}" class="btn btn-secondary">Continue shopping</a>
     </div>
 
-    <div class="account-grid">
+    <div class="acct-grid">
 
-      <!-- ── Sidebar ── -->
-      <aside class="sidebar">
-
-        <!-- Avatar Card -->
-        <div class="sidebar-card avatar-card">
-          <div class="on-dark avatar-card-top">
-            <form method="POST" enctype="multipart/form-data"
-                  action="{% url 'accounts:profile' %}" id="avatarForm">
-              {% csrf_token %}
-
-              <div class="avatar-wrap"
-                   onclick="document.getElementById('avatarInput').click()"
-                   title="Click to change photo">
-                <div class="avatar-circle">
-                  {% if user.profile.avatar %}
-                    <img src="{{ user.profile.avatar.url }}" alt="{{ user.get_full_name }}" id="avatarPreview">
-                  {% else %}
-                    <span class="avatar-placeholder">
-                      {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
-                    </span>
-                  {% endif %}
-                </div>
-                <div class="avatar-overlay">
-                  <span class="avatar-overlay-icon">📷</span>
-                  <span style="font-size:0.55rem;letter-spacing:0.1em;">Change</span>
-                </div>
-              </div>
-
-              <input type="file" name="avatar" id="avatarInput" accept="image/*">
-
-              <div class="avatar-upload-form" id="avatarUploadForm">
-                <p class="avatar-filename" id="avatarFilename"></p>
-                <button type="submit" class="btn-save-photo">Save Photo</button>
-              </div>
-
-            </form>
-
-            <p class="avatar-name">{{ user.get_full_name|default:user.username }}</p>
-            <p class="avatar-handle">@{{ user.username }}</p>
-          </div>
-          <div class="avatar-card-bottom">
-            <p class="member-since">
-              <span>Member Since</span>
-              {{ user.date_joined|date:"F Y" }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Info Card -->
-        <div class="sidebar-card">
-          <div class="info-card-header">
-            <span class="info-card-title">Contact Info</span>
-            <button class="btn-edit-toggle" onclick="toggleEditForm()">Edit</button>
-          </div>
-
-          <!-- Static view -->
-          <div class="info-card-body" id="profileStaticView">
-            <div class="info-row">
-              <span class="info-label">Full Name</span>
-              <span class="info-value {% if not user.get_full_name %}empty{% endif %}">
-                {{ user.get_full_name|default:"Not set" }}
-              </span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">Email</span>
-              <span class="info-value">{{ user.email|default:"Not set" }}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-label">Username</span>
-              <span class="info-value">{{ user.username }}</span>
-            </div>
-          </div>
-
-          <!-- Edit form -->
-          <form class="profile-edit-form" id="profileEditForm"
-                method="POST" enctype="multipart/form-data"
-                action="{% url 'accounts:profile' %}">
+      <!-- Profile -->
+      <aside class="profile-card">
+        <div class="profile-top">
+          <form method="POST" enctype="multipart/form-data" action="{% url 'accounts:profile' %}" id="avatarForm">
             {% csrf_token %}
-            <div class="edit-field">
-              <label class="edit-label">First Name</label>
-              <input type="text" name="first_name" class="edit-input"
-                     value="{{ user.first_name }}" placeholder="First Name">
+            <div class="avatar-wrap" onclick="document.getElementById('avatarInput').click()" title="Change photo" role="button" tabindex="0" aria-label="Change profile photo">
+              <div class="avatar-circle">
+                {% if user.profile.avatar %}
+                  <img src="{{ user.profile.avatar.url }}" alt="" id="avatarPreview">
+                {% else %}
+                  {% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}
+                {% endif %}
+              </div>
+              <span class="avatar-edit" aria-hidden="true"><svg class="icon"><use href="#i-edit"/></svg></span>
             </div>
-            <div class="edit-field">
-              <label class="edit-label">Last Name</label>
-              <input type="text" name="last_name" class="edit-input"
-                     value="{{ user.last_name }}" placeholder="Last Name">
+            <input type="file" name="avatar" id="avatarInput" accept="image/*">
+            <div class="avatar-upload-form" id="avatarUploadForm">
+              <p class="avatar-filename" id="avatarFilename"></p>
+              <button type="submit" class="btn btn-dark btn-sm">Save photo</button>
             </div>
-            <div class="edit-field">
-              <label class="edit-label">Email</label>
-              <input type="email" name="email" class="edit-input"
-                     value="{{ user.email }}" placeholder="your@email.com">
-            </div>
-            <button type="submit" class="btn-save-profile">Save Changes</button>
           </form>
-
+          <p class="p-name">{{ user.get_full_name|default:user.username }}</p>
+          <p class="p-handle">{{ user.email|default:user.username }}</p>
+          <p class="p-since">Member since {{ user.date_joined|date:"F Y" }}</p>
         </div>
 
+        <div class="p-sec">
+          <div class="p-sec-head">
+            <h2>Personal details</h2>
+            <button class="btn-edit-toggle" type="button" onclick="toggleEditForm()">Edit</button>
+          </div>
+          <div id="profileStaticView">
+            <div class="info-row"><span class="info-label">Full name</span><span class="info-value {% if not user.get_full_name %}empty{% endif %}">{{ user.get_full_name|default:"Not added yet" }}</span></div>
+            <div class="info-row"><span class="info-label">Email</span><span class="info-value {% if not user.email %}empty{% endif %}">{{ user.email|default:"Not added yet" }}</span></div>
+            <div class="info-row"><span class="info-label">Username</span><span class="info-value">{{ user.username }}</span></div>
+          </div>
+          <form class="profile-edit-form" id="profileEditForm" method="POST" enctype="multipart/form-data" action="{% url 'accounts:profile' %}">
+            {% csrf_token %}
+            <div class="field"><label for="pfFirst">First name</label><input id="pfFirst" type="text" name="first_name" value="{{ user.first_name }}" autocomplete="given-name"></div>
+            <div class="field"><label for="pfLast">Last name</label><input id="pfLast" type="text" name="last_name" value="{{ user.last_name }}" autocomplete="family-name"></div>
+            <div class="field"><label for="pfEmail">Email</label><input id="pfEmail" type="email" name="email" value="{{ user.email }}" autocomplete="email"></div>
+            <button type="submit" class="btn btn-dark btn-block">Save changes</button>
+          </form>
+        </div>
+
+        <div class="p-sec p-links">
+          <a href="{% url 'cart:detail' %}"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> My cart</a>
+          <a href="{% url 'tournaments:list' %}"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg> Tournaments</a>
+          <a href="{% url 'accounts:logout' %}"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg> Sign out</a>
+        </div>
       </aside>
 
-      <!-- ── Orders ── -->
+      <!-- Orders -->
       <div>
-        <div class="orders-header">
-          <h2 class="orders-title">Order History</h2>
-          <span class="orders-count-badge">
-            {{ orders.count }} order{{ orders.count|pluralize }}
-          </span>
+        <div class="orders-head">
+          <h2>Orders</h2>
+          <span>{{ orders.count }} order{{ orders.count|pluralize }}</span>
         </div>
 
         {% if orders %}
           {% for order in orders %}
-          <div class="order-card">
-
-            <div class="order-card-header">
-              <div>
-                <p class="order-meta-label">Order Number</p>
-                <p class="order-meta-value order-number">{{ order.order_number }}</p>
-              </div>
-              <div>
-                <p class="order-meta-label">Date</p>
-                <p class="order-meta-value">{{ order.created_at|date:"M d, Y" }}</p>
-                <p style="font-size:0.65rem;color:var(--color-text-muted);margin-top:1px;">{{ order.created_at|time:"h:i A" }}</p>
-              </div>
-              <div>
-                <p class="order-meta-label">Status</p>
-                <span class="status-badge status-{{ order.status }}">
-                  <span class="badge-dot"></span>
-                  {{ order.get_status_display }}
-                </span>
-              </div>
-              <div style="text-align:right;">
-                <p class="order-meta-label">Amount</p>
-                <p class="order-meta-value">NPR {{ order.total }}</p>
-              </div>
+          <article class="order-card">
+            <div class="oc-head">
+              <div><div class="oc-k">Order</div><div class="oc-v mono">#{{ order.order_number|stringformat:"s"|slice:":8"|upper }}</div></div>
+              <div><div class="oc-k">Placed</div><div class="oc-v">{{ order.created_at|date:"M j, Y" }}</div></div>
+              <div><div class="oc-k">Total</div><div class="oc-v">NPR {{ order.total|npr }}</div></div>
+              <div><span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></div>
             </div>
-
-            <div class="order-card-items">
+            <div class="oc-items">
               {% for item in order.items.all %}
-              <div class="order-item-preview">
-                <span class="order-item-name">
-                  {{ item.product_name }}
-                  <span class="order-item-qty">× {{ item.quantity }}</span>
-                </span>
-                <span class="order-item-price">NPR {{ item.total_price }}</span>
-              </div>
+              <div class="oc-item"><span>{{ item.product_name }}<span class="q">× {{ item.quantity }}</span></span><span>NPR {{ item.total_price|npr }}</span></div>
               {% endfor %}
             </div>
-
-            <div class="order-card-footer">
-              <div class="order-total-block">
-                <span class="order-total-label">Total</span>
-                <span class="order-total-value">NPR {{ order.total }}</span>
-              </div>
-              <div class="footer-actions">
-                {% if order.payment_method == 'stripe' and not order.is_paid and order.status == 'pending' %}
-                <a href="{% url 'orders:payment_selection' order_number=order.order_number %}"
-                   class="btn-complete-payment">
-                  Complete Payment →
-                </a>
+            <div class="oc-foot">
+              <span class="oc-total">{% if order.payment_method == 'cod' %}Cash on delivery{% elif order.payment_method == 'esewa' %}eSewa{% elif order.payment_method == 'stripe' %}Card{% else %}Payment not chosen{% endif %}{% if order.is_paid %} · Paid{% endif %}</span>
+              <div class="oc-actions">
+                {% if not order.is_paid and order.status == 'pending' and order.payment_method != 'cod' %}
+                  <a href="{% url 'orders:payment_selection' order_number=order.order_number %}" class="btn btn-primary btn-sm">Complete payment</a>
                 {% endif %}
+                <a href="{% url 'orders:detail' order_number=order.order_number %}" class="btn btn-secondary btn-sm">View details</a>
                 {% if order.can_be_cancelled %}
-                <button class="btn-cancel-order"
-                        onclick="openCancelModal('{{ order.order_number }}')">
-                  Cancel
-                </button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="openCancelModal('{{ order.order_number }}')">Cancel</button>
                 {% endif %}
               </div>
             </div>
-
-          </div>
+          </article>
           {% endfor %}
-
-          <div style="margin-top:20px;">
-            <a href="{% url 'products:list' %}" class="btn-shop">
-              Continue Shopping
-            </a>
-          </div>
-
         {% else %}
-          <div class="empty-orders">
-            <div class="empty-icon">◎</div>
-            <h3 class="empty-title">No orders yet</h3>
-            <p class="empty-text">You haven't placed any orders. Start shopping!</p>
-            <a href="{% url 'products:list' %}" class="btn-shop">Browse Products</a>
+          <div class="orders-empty">
+            <div class="ico"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></div>
+            <h3>No orders yet</h3>
+            <p>When you place an order, it will show up here.</p>
+            <a href="{% url 'products:list' %}" class="btn btn-primary">Start shopping</a>
           </div>
         {% endif %}
-
       </div>
     </div>
-
   </div>
 </section>
 
-<!-- Cancel Modal -->
-<div class="modal-overlay" id="cancelModal">
+<!-- Cancel modal -->
+<div class="modal-overlay" id="cancelModal" role="dialog" aria-modal="true" aria-labelledby="cancelTitle">
   <div class="modal-box">
-    <div class="modal-icon">⚠️</div>
-    <h2 class="modal-title">Cancel Order?</h2>
-    <p class="modal-text">Are you sure you want to cancel this order? This action cannot be undone.</p>
+    <div class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-x-circle"/></svg></div>
+    <h2 class="modal-title" id="cancelTitle">Cancel this order?</h2>
+    <p class="modal-text">This can't be undone.</p>
     <div class="modal-actions">
-      <button class="modal-btn-keep" onclick="closeCancelModal()">Keep Order</button>
-      <form id="cancelForm" method="POST" action="" style="flex:1;display:contents;">
+      <button type="button" class="btn btn-secondary" onclick="closeCancelModal()">Keep order</button>
+      <form id="cancelForm" method="POST" action="">
         {% csrf_token %}
-        <button type="submit" class="modal-btn-confirm" style="flex:1;">Yes, Cancel</button>
+        <button type="submit" class="btn btn-confirm-danger">Yes, cancel</button>
       </form>
     </div>
   </div>
 </div>
 
 <script>
-  // Avatar upload
-  document.getElementById('avatarInput').addEventListener('change', function() {
+  document.getElementById('avatarInput').addEventListener('change', function () {
     if (this.files && this.files[0]) {
       const file = this.files[0];
       document.getElementById('avatarFilename').textContent = file.name;
       document.getElementById('avatarUploadForm').classList.add('active');
       const reader = new FileReader();
       reader.onload = e => {
-        const circle = document.querySelector('.avatar-circle');
-        circle.innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+        document.querySelector('.avatar-circle').innerHTML = `<img src="${e.target.result}" alt="">`;
       };
       reader.readAsDataURL(file);
     }
   });
-
-  // Edit toggle
+  document.querySelector('.avatar-wrap').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('avatarInput').click(); }
+  });
   function toggleEditForm() {
     const staticView = document.getElementById('profileStaticView');
     const editForm = document.getElementById('profileEditForm');
@@ -869,19 +256,13 @@
     staticView.style.display = isEditing ? 'block' : 'none';
     btn.textContent = isEditing ? 'Edit' : 'Cancel';
   }
-
-  // Cancel modal
   function openCancelModal(orderNumber) {
     document.getElementById('cancelForm').action = `/orders/cancel/${orderNumber}/`;
     document.getElementById('cancelModal').classList.add('active');
   }
-
-  function closeCancelModal() {
-    document.getElementById('cancelModal').classList.remove('active');
-  }
-
-  document.getElementById('cancelModal').addEventListener('click', function(e) {
-    if (e.target === this) closeCancelModal();
-  });
+  function closeCancelModal() { document.getElementById('cancelModal').classList.remove('active'); }
+  document.getElementById('cancelModal').addEventListener('click', function (e) { if (e.target === this) closeCancelModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCancelModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCancelModal(); });
 </script>
 {% endblock %}

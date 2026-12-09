@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<h1>Send WhatsApp text to {{ queryset|length }} people</h1>
+<p>Free-form texts are only delivered to people who messaged your WhatsApp number in the last 24 hours.
+   For everyone else, use "Send payment link" (an approved template).</p>
+<ul>{% for r in queryset %}<li>{{ r }}</li>{% endfor %}</ul>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  {% for r in queryset %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ r.pk }}">{% endfor %}
+  <input type="hidden" name="action" value="action_send_custom">
+  <input type="hidden" name="apply" value="1">
+  <input type="submit" value="Send">
+</form>
+{% endblock %}

@@ -1,502 +1,73 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static npr %}
 
-{% block title %}Order Confirmed — Snooker Nepal{% endblock %}
-
-{% block extra_css %}
-<style>
-  .success-page {
-    background: var(--color-bg-alt);
-    min-height: 100vh;
-    padding: 40px 0 60px;
-  }
-
-  .success-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 0 20px;
-  }
-
-  /* Banner */
-  .success-banner {
-    text-align: center;
-    padding: 0 0 40px;
-    animation: fadeSlideUp 0.6s ease both;
-  }
-
-  .success-icon-ring {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    border: 2.5px solid var(--color-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 20px;
-    font-size: 1.8rem;
-    animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    background: color-mix(in srgb, var(--color-success) 6%, transparent);
-  }
-
-  .success-icon-ring.stripe-ring {
-    border-color: var(--color-stripe);
-    background: color-mix(in srgb, var(--color-stripe) 6%, transparent);
-  }
-
-  .success-icon-ring.cod-ring {
-    border-color: var(--color-text);
-    background: color-mix(in srgb, var(--color-text) 5%, transparent);
-  }
-
-  .success-title {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 700;
-    color: var(--color-text);
-    letter-spacing: 0.02em;
-    margin-bottom: 8px;
-    animation: fadeSlideUp 0.6s ease 0.1s both;
-  }
-
-  .success-subtitle {
-    font-size: 0.78rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    animation: fadeSlideUp 0.6s ease 0.2s both;
-  }
-
-  /* Main card */
-  .success-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    animation: fadeSlideUp 0.6s ease 0.25s both;
-  }
-
-  .success-card-bar {
-    height: 4px;
-  }
-
-  .bar-green  { background: var(--color-primary); }
-  .bar-stripe { background: var(--color-stripe); }
-  .bar-dark   { background: var(--color-primary); }
-
-  /* Card header */
-  .card-header {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 16px;
-    padding: 24px 28px;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg-alt);
-  }
-
-  .meta-block {}
-
-  .meta-label {
-    font-size: 0.65rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-
-  .meta-value {
-    font-size: 0.875rem;
-    color: var(--color-text);
-    font-weight: 600;
-    word-break: break-all;
-    line-height: 1.4;
-  }
-
-  .meta-value.mono {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-  }
-
-  .payment-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 700;
-    border-radius: 20px;
-    margin-top: 2px;
-  }
-
-  .badge-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .badge-esewa  { background: color-mix(in srgb, var(--color-success) 14%, transparent); color: var(--color-success-text); border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent); }
-  .badge-stripe { background: color-mix(in srgb, var(--color-stripe) 14%, transparent); color: var(--color-text); border: 1px solid color-mix(in srgb, var(--color-stripe) 45%, transparent); }
-  .badge-cod    { background: var(--color-bg-alt); color: var(--color-text); border: 1px solid var(--color-border); }
-
-  /* Sections */
-  .card-section {
-    padding: 24px 28px;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .card-section:last-child { border-bottom: none; }
-
-  .section-title {
-    font-size: 0.68rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    font-weight: 700;
-    margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .section-title::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-  }
-
-  /* Items */
-  .order-item-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--color-bg-alt);
-    gap: 12px;
-  }
-
-  .order-item-row:last-child { border-bottom: none; }
-
-  .order-item-left {}
-  .order-item-name { font-size: 0.875rem; font-weight: 600; color: var(--color-text); }
-  .order-item-variant { font-size: 0.75rem; color: var(--color-text-muted); margin-top: 2px; }
-  .order-item-qty { font-size: 0.75rem; color: var(--color-text-muted); }
-
-  .order-item-price {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--color-text);
-    white-space: nowrap;
-  }
-
-  /* Totals */
-  .totals-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.85rem;
-    color: var(--color-text-muted);
-    margin-bottom: 8px;
-  }
-
-  .totals-free { color: var(--color-accent); font-weight: 600; }
-
-  .totals-final {
-    display: flex;
-    justify-content: space-between;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: var(--color-text);
-    padding-top: 12px;
-    border-top: 2px solid var(--color-text);
-    margin-top: 8px;
-  }
-
-  /* Address */
-  .address-text {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-    line-height: 2;
-  }
-
-  .address-text strong { color: var(--color-text); font-weight: 600; }
-
-  /* COD Notice */
-  .cod-notice {
-    margin: 0 28px 20px;
-    padding: 14px 18px;
-    background: color-mix(in srgb, var(--color-warning) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-warning) 35%, transparent);
-    border-left: 3px solid var(--color-warning);
-    border-radius: var(--radius);
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-    line-height: 1.7;
-  }
-
-  .cod-notice-title {
-    font-size: 0.68rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--color-warning-text);
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-
-  /* Actions */
-  .success-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 24px 28px;
-    border-top: 1px solid var(--color-border);
-    background: var(--color-bg-alt);
-  }
-
-  .btn-primary {
-    padding: 14px 20px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border: none;
-    border-radius: var(--radius);
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: none;
-    text-align: center;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn-primary:hover {
-    background: var(--color-primary);
-    transform: translateY(-1px);
-  }
-
-  .btn-secondary {
-    padding: 14px 20px;
-    background: transparent;
-    color: var(--color-text);
-    border: 1.5px solid var(--color-border);
-    border-radius: var(--radius);
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: none;
-    text-align: center;
-    transition: border-color 0.2s, transform 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn-secondary:hover {
-    border-color: var(--color-primary);
-    color: var(--color-accent);
-    transform: translateY(-1px);
-  }
-
-  .btn-retry-stripe {
-    grid-column: 1 / -1;
-    padding: 14px 20px;
-    background: var(--color-stripe);
-    color: #fff;
-    border: none;
-    border-radius: var(--radius);
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    text-decoration: none;
-    text-align: center;
-    transition: opacity 0.2s, transform 0.15s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn-retry-stripe:hover { opacity: 0.88; transform: translateY(-1px); }
-
-  /* Animations */
-  @keyframes scaleIn {
-    from { transform: scale(0.7); opacity: 0; }
-    to   { transform: scale(1);   opacity: 1; }
-  }
-
-  @keyframes fadeSlideUp {
-    from { transform: translateY(20px); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
-  }
-
-  @media (max-width: 640px) {
-    .card-header { grid-template-columns: 1fr 1fr; }
-    .success-actions { grid-template-columns: 1fr; }
-    .card-section, .cod-notice { padding-left: 16px; padding-right: 16px; }
-    .success-actions { padding: 16px; }
-    .cod-notice { margin: 0 0 16px; }
-  }
-
-  @media (max-width: 420px) {
-    .card-header { grid-template-columns: 1fr; }
-  }
-</style>
-{% endblock %}
+{% block title %}{% if order.payment_method == 'cod' %}Order placed{% else %}Payment successful{% endif %} — Snooker Nepal{% endblock %}
 
 {% block content %}
-<section class="success-page">
-  <div class="success-container">
+<section class="container">
+  <div class="result">
 
-    <!-- Banner -->
-    <div class="success-banner">
-      {% if order.payment_method == 'stripe' %}
-        <div class="success-icon-ring stripe-ring">✓</div>
-        <h1 class="success-title">Payment Successful</h1>
-        <p class="success-subtitle">Paid via Stripe · Order Confirmed</p>
-      {% elif order.payment_method == 'esewa' %}
-        <div class="success-icon-ring">✓</div>
-        <h1 class="success-title">Payment Successful</h1>
-        <p class="success-subtitle">Paid via eSewa · Order Confirmed</p>
-      {% else %}
-        <div class="success-icon-ring cod-ring">◎</div>
-        <h1 class="success-title">Order Placed</h1>
-        <p class="success-subtitle">Cash on Delivery · Pay When Delivered</p>
-      {% endif %}
-    </div>
+    {% if not order.is_paid and order.payment_method == 'stripe' %}
+      <div class="result-icon wait"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></div>
+      <h1>Payment not completed</h1>
+      <p class="result-lead">Your order is saved, but the card payment didn't go through. You can try again or choose a different payment method.</p>
+    {% elif order.payment_method == 'cod' %}
+      <div class="result-icon ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
+      <h1>Thank you — your order is placed</h1>
+      <p class="result-lead">Please keep <strong>NPR {{ order.total|npr }}</strong> ready. Our delivery team will collect payment at your door.</p>
+    {% else %}
+      <div class="result-icon ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
+      <h1>Payment successful</h1>
+      <p class="result-lead">Thank you{% if order.first_name %}, {{ order.first_name }}{% endif %}. Your order is confirmed and we'll start preparing it right away.</p>
+    {% endif %}
 
-    <!-- Main Card -->
-    <div class="success-card">
-      <div class="success-card-bar
-        {% if order.payment_method == 'stripe' %}bar-stripe
-        {% elif order.payment_method == 'esewa' %}bar-green
-        {% else %}bar-dark{% endif %}">
+    <div class="result-card">
+      <div class="result-card-sec">
+        <dl class="kv">
+          <div><dt>Order number</dt><dd class="mono">{{ order.order_number|stringformat:"s"|slice:":8"|upper }}</dd></div>
+          <div><dt>Date</dt><dd>{{ order.created_at|date:"M j, Y" }}</dd></div>
+          <div><dt>Payment</dt><dd>{% if order.payment_method == 'stripe' %}Card (Stripe){% elif order.payment_method == 'esewa' %}eSewa{% else %}Cash on delivery{% endif %}</dd></div>
+        </dl>
       </div>
 
-      <!-- Header: order meta -->
-      <div class="card-header">
-        <div class="meta-block">
-          <p class="meta-label">Order Number</p>
-          <p class="meta-value mono">{{ order.order_number }}</p>
-        </div>
-        <div class="meta-block">
-          <p class="meta-label">Order Date</p>
-          <p class="meta-value">{{ order.created_at|date:"M d, Y" }}</p>
-          <p style="font-size:0.72rem;color:var(--color-text-muted);margin-top:2px;">{{ order.created_at|time:"h:i A" }}</p>
-        </div>
-        <div class="meta-block">
-          <p class="meta-label">Payment</p>
-          {% if order.payment_method == 'stripe' %}
-            <span class="payment-badge badge-stripe"><span class="badge-dot"></span> Paid via Stripe</span>
-          {% elif order.payment_method == 'esewa' %}
-            <span class="payment-badge badge-esewa"><span class="badge-dot"></span> Paid via eSewa</span>
-          {% else %}
-            <span class="payment-badge badge-cod"><span class="badge-dot"></span> Cash on Delivery</span>
-          {% endif %}
-        </div>
-      </div>
-
-      <!-- Items -->
-      <div class="card-section">
-        <p class="section-title">Items Ordered</p>
+      <div class="result-card-sec">
+        <p class="result-card-title">Items</p>
         {% for item in order.items.all %}
-        <div class="order-item-row">
-          <div class="order-item-left">
-            <p class="order-item-name">{{ item.product_name }}</p>
-            {% if item.variant_name %}
-            <p class="order-item-variant">{{ item.variant_name }}</p>
-            {% endif %}
-            <p class="order-item-qty">Qty: {{ item.quantity }}</p>
-          </div>
-          <p class="order-item-price">NPR {{ item.total_price }}</p>
+        <div class="sum-line" style="color:var(--color-text)">
+          <span>{{ item.product_name }}{% if item.variant_name %} · {{ item.variant_name }}{% endif %} <span style="color:var(--color-text-subtle)">× {{ item.quantity }}</span></span>
+          <span>NPR {{ item.total_price|npr }}</span>
         </div>
         {% endfor %}
-      </div>
-
-      <!-- Totals -->
-      <div class="card-section">
-        <p class="section-title">Order Total</p>
-        <div class="totals-row">
-          <span>Subtotal</span>
-          <span>NPR {{ order.subtotal }}</span>
-        </div>
-        <div class="totals-row">
-          <span>Shipping</span>
-          <span class="totals-free">Free</span>
-        </div>
-        <div class="totals-row">
-          <span>Tax</span>
-          <span>NPR {{ order.tax }}</span>
-        </div>
-        <div class="totals-final">
-          <span>Total</span>
-          <span>NPR {{ order.total }}</span>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--ink-150)">
+          <div class="sum-line"><span>Subtotal</span><span>NPR {{ order.subtotal|npr }}</span></div>
+          <div class="sum-line"><span>Delivery</span><span class="free">Free</span></div>
+          {% if order.tax %}<div class="sum-line"><span>Tax</span><span>NPR {{ order.tax|npr }}</span></div>{% endif %}
+          <div class="sum-grand"><span>Total</span><strong>NPR {{ order.total|npr }}</strong></div>
         </div>
       </div>
 
-      <!-- Address -->
-      <div class="card-section">
-        <p class="section-title">Delivery Address</p>
-        <div class="address-text">
-          <strong>{{ order.full_name }}</strong><br>
+      <div class="result-card-sec">
+        <p class="result-card-title">Delivering to</p>
+        <p style="font-size:15px;line-height:1.6;color:var(--color-text-2)">
+          <strong style="color:var(--color-text)">{{ order.full_name }}</strong><br>
           {{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}<br>
-          {{ order.city }}, {{ order.state_province }} {{ order.postal_code }}<br>
-          {{ order.country }}<br>
-          <span style="margin-top:6px;display:inline-block;">{{ order.email }} &nbsp;·&nbsp; {{ order.phone }}</span>
-        </div>
+          {{ order.city }}{% if order.state_province %}, {{ order.state_province }}{% endif %} {{ order.postal_code }}, {{ order.country }}<br>
+          <span style="color:var(--color-text-subtle)">{{ order.email }} · {{ order.phone }}</span>
+        </p>
       </div>
-
-      <!-- COD Notice -->
-      {% if order.payment_method == 'cod' %}
-      <div class="cod-notice">
-        <p class="cod-notice-title">⚠ Cash on Delivery</p>
-        Please have <strong>NPR {{ order.total }}</strong> ready when your order arrives. Our delivery team will collect payment at your doorstep.
-      </div>
-      {% endif %}
-
-      <!-- Unpaid stripe notice -->
-      {% if not order.is_paid and order.payment_method == 'stripe' %}
-      <div class="cod-notice" style="border-left-color:var(--color-stripe);background:color-mix(in srgb, var(--color-stripe) 8%, transparent);border-color:color-mix(in srgb, var(--color-stripe) 40%, transparent);">
-        <p class="cod-notice-title" style="color:var(--color-text);">⏳ Payment Incomplete</p>
-        Your order is saved but payment was not completed. Retry below or change payment method.
-      </div>
-      {% endif %}
-
-      <!-- Actions -->
-      <div class="success-actions">
-        {% if not order.is_paid and order.payment_method == 'stripe' %}
-          <a href="{% url 'orders:stripe_checkout' order_number=order.order_number %}"
-             class="btn-retry-stripe">
-            Retry Stripe Payment
-          </a>
-          <a href="{% url 'orders:payment_selection' order_number=order.order_number %}"
-             class="btn-secondary" style="grid-column:1/-1;">
-            Choose Different Payment
-          </a>
-        {% endif %}
-        <a href="{% url 'products:home' %}" class="btn-primary">
-          Continue Shopping
-        </a>
-        {% if user.is_authenticated %}
-        <a href="{% url 'orders:list' %}" class="btn-secondary">
-          View All Orders
-        </a>
-        {% endif %}
-      </div>
-
     </div>
 
+    <div class="result-actions">
+      {% if not order.is_paid and order.payment_method == 'stripe' %}
+        <a href="{% url 'orders:stripe_checkout' order_number=order.order_number %}" class="btn btn-primary btn-lg">Retry card payment</a>
+        <a href="{% url 'orders:payment_selection' order_number=order.order_number %}" class="btn btn-secondary btn-lg">Choose another method</a>
+      {% else %}
+        <a href="{% url 'products:list' %}" class="btn btn-primary btn-lg">Continue shopping</a>
+        {% if user.is_authenticated %}<a href="{% url 'orders:list' %}" class="btn btn-secondary btn-lg">View my orders</a>{% endif %}
+      {% endif %}
+    </div>
+
+    <p style="margin-top:24px;font-size:13px;color:var(--color-text-subtle)">Full order reference: <span class="mono">{{ order.order_number }}</span></p>
   </div>
 </section>
 {% endblock %}

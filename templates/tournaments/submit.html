@@ -5,614 +5,212 @@
 
 {% block extra_css %}
 <style>
-    .sub-wrap { padding: 48px 0 80px; }
-
-    .sub-hero {
-        background: var(--color-bg-alt);
-        border-bottom: 1px solid var(--color-border);
-        padding: 48px 0 36px;
-        margin-bottom: 40px;
-    }
-    .sub-hero-label {
-        font-size: 10px; font-weight: 700; letter-spacing: 0.22em;
-        text-transform: uppercase; color: var(--color-accent); margin-bottom: 10px;
-    }
-    .sub-hero-title {
-        font-family: var(--font-display);
-        font-size: clamp(26px, 4vw, 40px);
-        font-weight: 600; color: var(--color-text);
-        line-height: 1.1; margin-bottom: 10px;
-    }
-    .sub-hero-title em { font-style: normal; color: var(--color-accent-hover); }
-    .sub-hero-sub { font-size: 13.5px; color: var(--color-text-muted); }
-
-    /* Layout */
-    .sub-layout {
-        display: grid;
-        grid-template-columns: 1fr 300px;
-        gap: 32px;
-        align-items: start;
-    }
-
-    /* Form card */
-    .sub-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-    }
-    .sub-card-accent {
-        height: 3px;
-        background: var(--color-brand-red);
-    }
-    .sub-card-body { padding: 32px; }
-
-    /* Section dividers inside form */
-    .sub-section {
-        margin-bottom: 28px;
-        padding-bottom: 28px;
-        border-bottom: 1px solid var(--color-border);
-    }
-    .sub-section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-    .sub-section-title {
-        font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
-        text-transform: uppercase; color: var(--color-accent);
-        margin-bottom: 18px;
-        display: flex; align-items: center; gap: 8px;
-    }
-    .sub-section-title::after {
-        content: ''; flex: 1; height: 1px; background: var(--color-border);
-    }
-
-    /* Two column grid for some fields */
-    .sub-grid-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-    }
-
-    /* Form fields */
-    .sub-field { margin-bottom: 16px; }
-    .sub-label {
-        display: block; font-size: 11px; font-weight: 600;
-        letter-spacing: 0.1em; text-transform: uppercase;
-        color: var(--color-text-muted); margin-bottom: 7px;
-    }
-    .sub-label .optional {
-        font-size: 10px; font-weight: 400; letter-spacing: 0;
-        text-transform: none; color: var(--color-text-muted); margin-left: 4px;
-    }
-    .sub-label .required {
-        color: var(--color-accent); margin-left: 2px;
-    }
-
-    .sub-input,
-    .sub-select,
-    .sub-textarea {
-        width: 100%;
-        padding: 11px 14px;
-        background: var(--color-bg-alt);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        color: var(--color-text);
-        font-family: var(--font-body);
-        font-size: 14px;
-        outline: none;
-        transition: border-color var(--transition), box-shadow var(--transition);
-        box-sizing: border-box;
-        -webkit-appearance: none;
-    }
-    .sub-select {
-        cursor: pointer;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23888888' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 14px center;
-        padding-right: 36px;
-    }
-    .sub-textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
-
-    .sub-input:focus,
-    .sub-select:focus,
-    .sub-textarea:focus {
-        border-color: var(--color-accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
-        background: var(--color-bg-alt);
-    }
-    .sub-input:hover,
-    .sub-select:hover,
-    .sub-textarea:hover {
-        border-color: var(--color-border-strong);
-    }
-
-    /* Autofill fix */
-    .sub-input:-webkit-autofill,
-    .sub-input:-webkit-autofill:focus {
-        -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
-        -webkit-text-fill-color: var(--color-text) !important;
-    }
-
-    /* File upload */
-    .sub-file-label {
-        display: flex; align-items: center; justify-content: center;
-        flex-direction: column; gap: 8px;
-        width: 100%; padding: 24px 16px;
-        background: var(--color-bg-alt);
-        border: 1px dashed color-mix(in srgb, var(--color-text) 18%, transparent);
-        border-radius: var(--radius);
-        cursor: pointer; text-align: center;
-        color: var(--color-text-muted); font-size: 13px;
-        transition: border-color var(--transition), background var(--transition);
-    }
-    .sub-file-label:hover {
-        border-color: var(--color-accent);
-        background: color-mix(in srgb, var(--color-primary) 4%, transparent);
-        color: var(--color-text);
-    }
-    .sub-file-label input[type="file"] { display: none; }
-    .sub-file-icon { font-size: 24px; }
-    .sub-file-hint { font-size: 11px; color: var(--color-text-muted); margin-top: 2px; }
-    .sub-file-chosen { font-size: 12px; color: var(--color-accent); margin-top: 6px; }
-
-    /* Django errors */
-    .errorlist { list-style: none; margin-top: 5px; }
-    .errorlist li {
-        font-size: 12px; color: var(--color-danger-text);
-        display: flex; align-items: center; gap: 4px;
-    }
-    .errorlist li::before { content: '✕'; font-size: 10px; }
-
-    /* Submit button */
-    .sub-submit {
-        width: 100%; padding: 14px 24px;
-        background: var(--color-primary); color: var(--color-on-primary);
-        border: none; border-radius: var(--radius);
-        font-family: var(--font-body);
-        font-size: 14px; font-weight: 700;
-        letter-spacing: 0.05em; text-transform: uppercase;
-        cursor: pointer; margin-top: 24px;
-        display: flex; align-items: center; justify-content: center; gap: 10px;
-        transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
-    }
-    .sub-submit:hover {
-        background: var(--color-primary-hover);
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-hover);
-    }
-    .sub-submit:active { transform: translateY(0); }
-
-    /* Sidebar info card */
-    .sub-info-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        padding: 24px;
-        position: sticky;
-        top: calc(var(--nav-h) + 20px);
-    }
-    .sub-info-title {
-        font-size: 13px; font-weight: 600; color: var(--color-text);
-        margin-bottom: 16px;
-        display: flex; align-items: center; gap: 8px;
-    }
-    .sub-info-item {
-        display: flex; gap: 10px;
-        margin-bottom: 14px;
-        font-size: 13px; color: var(--color-text-muted);
-        line-height: 1.5;
-    }
-    .sub-info-item-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
-
-    .sub-info-divider { border: none; border-top: 1px solid var(--color-border); margin: 16px 0; }
-
-    .sub-info-note {
-        font-size: 12px; color: var(--color-text-muted);
-        line-height: 1.6; font-style: normal;
-    }
-
-    /* Back link */
-    .sub-back {
-        display: inline-flex; align-items: center; gap: 6px;
-        font-size: 13px; color: var(--color-text-muted);
-        margin-bottom: 24px;
-        transition: color var(--transition);
-    }
-    .sub-back:hover { color: var(--color-accent); }
-
-    @media (max-width: 900px) {
-        .sub-layout { grid-template-columns: 1fr; }
-        .sub-info-card { position: static; }
-    }
-    @media (max-width: 560px) {
-        .sub-grid-2 { grid-template-columns: 1fr; }
-        .sub-card-body { padding: 20px 16px; }
-    }
-
-
-    /* Coming Soon toggle */
-    .coming-soon-toggle {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        cursor: pointer;
-        user-select: none;
-    }
-    .coming-soon-toggle input[type="checkbox"] { display: none; }
-
-    .cs-box {
-        width: 20px; height: 20px;
-        border: 2px solid var(--color-border-strong);
-        border-radius: var(--radius-sm);
-        background: var(--color-bg-alt);
-        flex-shrink: 0;
-        display: flex; align-items: center; justify-content: center;
-        transition: background var(--transition), border-color var(--transition);
-        margin-top: 2px;
-    }
-    .cs-box svg { opacity: 0; transition: opacity 0.15s; color: var(--color-bg); }
-
-    .coming-soon-toggle input:checked ~ .cs-box {
-        background: var(--color-primary);
-        border-color: var(--color-accent);
-    }
-    .coming-soon-toggle input:checked ~ .cs-box svg { opacity: 1; }
-
-    .cs-text { display: flex; flex-direction: column; gap: 2px; }
-    .cs-text strong { font-size: 14px; color: var(--color-text); }
-    .cs-text span { font-size: 12px; color: var(--color-text-muted); }
+    .sub-toggle { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid var(--ink-200); border-radius: 14px; cursor: pointer; transition: border-color var(--transition), background var(--transition); }
+    .sub-toggle:hover { border-color: var(--ink-300); }
+    .sub-toggle input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ink-900); flex-shrink: 0; }
+    .sub-toggle strong { display: block; font-size: 15px; font-weight: 600; color: var(--color-text); }
+    .sub-toggle span { font-size: 14px; color: var(--color-text-muted); }
+    .sub-toggle:has(input:checked) { border-color: var(--ink-900); background: var(--ink-50); }
+    .sub-soon { margin-top: 16px; display: none; }
+    .sub-file { display: flex; align-items: center; gap: 16px; padding: 20px; border: 1.5px dashed var(--ink-300); border-radius: 14px; cursor: pointer; transition: border-color var(--transition), background var(--transition); }
+    .sub-file:hover { border-color: var(--ink-500); background: var(--ink-50); }
+    .sub-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .sub-file-ico { width: 48px; height: 48px; border-radius: 12px; background: var(--ink-100); color: var(--ink-700); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sub-file-ico .icon { font-size: 22px; }
+    .sub-file strong { display: block; font-size: 15px; font-weight: 600; color: var(--color-text); word-break: break-all; }
+    .sub-file small { font-size: 13.5px; color: var(--color-text-muted); }
+    .sub-file.has-file { border-style: solid; border-color: var(--color-success); background: var(--color-success-soft); }
+    .sub-file.has-file .sub-file-ico { background: #fff; color: var(--color-success); }
+    .sub-actions { margin-top: 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .sub-actions p { font-size: 13.5px; color: var(--color-text-subtle); }
+    .sub-how { list-style: none; display: grid; gap: 18px; counter-reset: s; }
+    .sub-how li { counter-increment: s; display: flex; gap: 14px; font-size: 14.5px; line-height: 1.55; color: var(--color-text-2); }
+    .sub-how li::before { content: counter(s); width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: #fff; border: 1px solid var(--ink-200); color: var(--ink-800); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+    .sub-how strong { display: block; color: var(--color-text); }
+    .sub-aside-foot { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--ink-200); font-size: 13.5px; line-height: 1.6; color: var(--color-text-muted); }
+    .sub-aside-foot a { color: var(--color-text); font-weight: 600; }
+    @media (max-width: 960px) { .flow-grid { grid-template-columns: 1fr; } .sum-card { position: static; } }
+    @media (max-width: 600px) { .fields { grid-template-columns: 1fr; } .co-card { padding: 20px; } .sub-actions .btn { width: 100%; } }
 </style>
 {% endblock %}
 
 {% block content %}
-
-<!-- Hero -->
-<div class="sub-hero">
-    <div class="container">
-        <p class="sub-hero-label">🏆 Add to Calendar</p>
-        <h1 class="sub-hero-title">Submit a <em>Tournament</em></h1>
-        <p class="sub-hero-sub">Fill in the details below. Your tournament will appear on the calendar after review.</p>
-    </div>
-</div>
-
-<div class="sub-wrap">
-    <div class="container">
-
-        <a href="{% url 'tournaments:list' %}" class="sub-back">← Back to Calendar</a>
-
-        <div class="sub-layout">
-
-            <!-- LEFT: Form -->
-            <div>
-                <div class="sub-card">
-                    <div class="sub-card-accent"></div>
-                    <div class="sub-card-body">
-
-                        <form method="post" enctype="multipart/form-data" novalidate id="submitForm">
-                            {% csrf_token %}
-
-                            <!-- SECTION 1: Basic Info -->
-                            <div class="sub-section">
-                                <p class="sub-section-title">Basic Info</p>
-
-                                <div class="sub-field">
-                                    <label class="sub-label" for="id_name">
-                                        Tournament Name <span class="required">*</span>
-                                    </label>
-                                    <input type="text" name="name" id="id_name"
-                                        class="sub-input"
-                                        placeholder="e.g. Kathmandu Open 2025"
-                                        value="{{ form.name.value|default:'' }}" required>
-                                    {{ form.name.errors }}
-                                </div>
-
-                                <div class="sub-grid-2">
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_format">Format <span class="required">*</span></label>
-                                        <select name="format" id="id_format" class="sub-select">
-                                            {% for val, label in form.fields.format.choices %}
-                                                <option value="{{ val }}" {% if form.format.value == val %}selected{% endif %}>{{ label }}</option>
-                                            {% endfor %}
-                                        </select>
-                                        {{ form.format.errors }}
-                                    </div>
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_category">Category <span class="required">*</span></label>
-                                        <select name="category" id="id_category" class="sub-select">
-                                            {% for val, label in form.fields.category.choices %}
-                                                <option value="{{ val }}" {% if form.category.value == val %}selected{% endif %}>{{ label }}</option>
-                                            {% endfor %}
-                                        </select>
-                                        {{ form.category.errors }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- SECTION 2: Location -->
-                            <div class="sub-section">
-                                <p class="sub-section-title">Location</p>
-
-                                <div class="sub-grid-2">
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_city">City <span class="required">*</span></label>
-                                        <input type="text" name="city" id="id_city"
-                                            class="sub-input"
-                                            placeholder="e.g. Kathmandu"
-                                            value="{{ form.city.value|default:'' }}" required>
-                                        {{ form.city.errors }}
-                                    </div>
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_venue_name">Venue Name <span class="required">*</span></label>
-                                        <input type="text" name="venue_name" id="id_venue_name"
-                                            class="sub-input"
-                                            placeholder="e.g. City Snooker Club"
-                                            value="{{ form.venue_name.value|default:'' }}" required>
-                                        {{ form.venue_name.errors }}
-                                    </div>
-                                </div>
-
-                                <div class="sub-field">
-                                    <label class="sub-label" for="id_venue_map_link">
-                                        Google Maps Link <span class="optional">(optional)</span>
-                                    </label>
-                                    <input type="url" name="venue_map_link" id="id_venue_map_link"
-                                        class="sub-input"
-                                        placeholder="https://maps.google.com/..."
-                                        value="{{ form.venue_map_link.value|default:'' }}">
-                                    {{ form.venue_map_link.errors }}
-                                </div>
-                            </div>
-
-                            <!-- SECTION 3: Dates -->
-                            
-                            <div class="sub-section">
-                                <p class="sub-section-title">Dates</p>
-
-                                <!-- Coming Soon toggle -->
-                                <div class="sub-field" style="margin-bottom: 20px;">
-                                    <label class="coming-soon-toggle" id="comingSoonLabel">
-                                        <input type="checkbox" name="is_coming_soon" id="id_coming_soon"
-                                            {% if form.is_coming_soon.value %}checked{% endif %}
-                                            onchange="toggleDates(this)">
-                                        <span class="cs-box">
-                                            <svg width="12" height="12" fill="none" stroke="currentColor"
-                                                stroke-width="3" viewBox="0 0 24 24">
-                                                <polyline points="20 6 9 17 4 12"/>
-                                            </svg>
-                                        </span>
-                                        <span class="cs-text">
-                                            <strong>Dates not confirmed yet</strong>
-                                            <span>Show this tournament as "Coming Soon"</span>
-                                        </span>
-                                    </label>
-                                </div>
-
-                                <!-- Date fields (hidden when coming soon is checked) -->
-                                <div id="dateFields">
-                                    <div class="sub-grid-2">
-                                        <div class="sub-field">
-                                            <label class="sub-label" for="id_start_date">
-                                                Start Date <span class="required">*</span>
-                                            </label>
-                                            <input type="date" name="start_date" id="id_start_date"
-                                                class="sub-input"
-                                                value="{{ form.start_date.value|default:'' }}">
-                                            {{ form.start_date.errors }}
-                                        </div>
-                                        <div class="sub-field">
-                                            <label class="sub-label" for="id_end_date">
-                                                End Date <span class="required">*</span>
-                                            </label>
-                                            <input type="date" name="end_date" id="id_end_date"
-                                                class="sub-input"
-                                                value="{{ form.end_date.value|default:'' }}">
-                                            {{ form.end_date.errors }}
-                                        </div>
-                                    </div>
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_registration_deadline">
-                                            Registration Deadline <span class="required">*</span>
-                                        </label>
-                                        <input type="date" name="registration_deadline"
-                                            id="id_registration_deadline"
-                                            class="sub-input"
-                                            value="{{ form.registration_deadline.value|default:'' }}">
-                                        {{ form.registration_deadline.errors }}
-                                    </div>
-                                </div>
-
-                                <!-- Coming soon message shown when checked -->
-                                <div id="comingSoonMsg" style="display:none;">
-                                    <div style="
-                                        background: color-mix(in srgb, var(--color-primary) 8%, transparent);
-                                        border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
-                                        border-radius: var(--radius);
-                                        padding: 14px 16px;
-                                        font-size: 13px;
-                                        color: var(--color-accent-hover);
-                                        line-height: 1.6;
-                                    ">
-                                        📅 This tournament will be listed as <strong>Coming Soon</strong>.
-                                        You can edit it later to add the exact dates once confirmed.
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- SECTION 4: Details -->
-                            <div class="sub-section">
-                                <p class="sub-section-title">Details</p>
-
-                                <div class="sub-grid-2">
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_entry_fee">
-                                            Entry Fee (NPR) <span class="optional">(0 = Free)</span>
-                                        </label>
-                                        <input type="number" name="entry_fee" id="id_entry_fee"
-                                            class="sub-input"
-                                            placeholder="0" min="0"
-                                            value="{{ form.entry_fee.value|default:'0' }}">
-                                        {{ form.entry_fee.errors }}
-                                    </div>
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_prize_money">
-                                            Prize Money (NPR) <span class="optional">(optional)</span>
-                                        </label>
-                                        <input type="number" name="prize_money" id="id_prize_money"
-                                            class="sub-input"
-                                            placeholder="0" min="0"
-                                            value="{{ form.prize_money.value|default:'0' }}">
-                                        {{ form.prize_money.errors }}
-                                    </div>
-                                </div>
-
-                                <div class="sub-grid-2">
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_max_players">Max Players <span class="required">*</span></label>
-                                        <input type="number" name="max_players" id="id_max_players"
-                                            class="sub-input"
-                                            placeholder="32" min="2"
-                                            value="{{ form.max_players.value|default:'32' }}" required>
-                                        {{ form.max_players.errors }}
-                                    </div>
-                                    <div class="sub-field">
-                                        <label class="sub-label" for="id_contact_phone">
-                                            WhatsApp Number <span class="required">*</span>
-                                        </label>
-                                        <input type="tel" name="contact_phone" id="id_contact_phone"
-                                            class="sub-input"
-                                            placeholder="e.g. 9841XXXXXX"
-                                            value="{{ form.contact_phone.value|default:'' }}" required>
-                                        {{ form.contact_phone.errors }}
-                                    </div>
-                                </div>
-
-                                <div class="sub-field">
-                                    <label class="sub-label" for="id_description">
-                                        Description <span class="optional">(optional)</span>
-                                    </label>
-                                    <textarea name="description" id="id_description"
-                                        class="sub-textarea"
-                                        placeholder="Any extra details — rules, format, special conditions...">{{ form.description.value|default:'' }}</textarea>
-                                    {{ form.description.errors }}
-                                </div>
-                            </div>
-
-                            <!-- SECTION 5: Poster -->
-                            <div class="sub-section">
-                                <p class="sub-section-title">Tournament Poster</p>
-                                <div class="sub-field">
-                                    <label class="sub-file-label" id="posterLabel">
-                                        <input type="file" name="poster" id="id_poster"
-                                            accept="image/*"
-                                            onchange="updatePosterName(this)">
-                                        <span class="sub-file-icon">🖼️</span>
-                                        <span>Tap to upload a poster image</span>
-                                        <span class="sub-file-hint">JPG, PNG — shown on the calendar card</span>
-                                    </label>
-                                    <p class="sub-file-chosen" id="posterName"></p>
-                                    {{ form.poster.errors }}
-                                </div>
-                            </div>
-
-                            <!-- Submit -->
-                            <button type="submit" class="sub-submit" id="subBtn">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/>
-                                </svg>
-                                Submit Tournament for Review
-                            </button>
-
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <!-- RIGHT: Info sidebar -->
-            <div>
-                <div class="sub-info-card">
-                    <p class="sub-info-title">📋 How it works</p>
-
-                    <div class="sub-info-item">
-                        <span class="sub-info-item-icon">1️⃣</span>
-                        <span>Fill in your tournament details and submit the form.</span>
-                    </div>
-                    <div class="sub-info-item">
-                        <span class="sub-info-item-icon">2️⃣</span>
-                        <span>The Snooker Nepal team reviews your submission — usually within 24 hours.</span>
-                    </div>
-                    <div class="sub-info-item">
-                        <span class="sub-info-item-icon">3️⃣</span>
-                        <span>Once approved, your tournament appears live on the calendar for players to register.</span>
-                    </div>
-
-                    <hr class="sub-info-divider">
-
-                    <div class="sub-info-item">
-                        <span class="sub-info-item-icon">💬</span>
-                        <span>Questions? WhatsApp us at <strong style="color:var(--color-text);">+977 98XXXXXXXX</strong></span>
-                    </div>
-
-                    <hr class="sub-info-divider">
-
-                    <p class="sub-info-note">
-                        Tournaments that are incomplete, duplicate, or not snooker-related will not be approved.
-                    </p>
-                </div>
-            </div>
-
+<section class="flow">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'products:home' %}">Home</a><span class="breadcrumb-sep">/</span>
+        <a href="{% url 'tournaments:list' %}">Tournaments</a><span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current">Submit a tournament</span>
+    </nav>
+    <div class="flow-head">
+        <div>
+            <h1>Submit a tournament</h1>
+            <p>Add your event to the calendar. It goes live after a quick review.</p>
         </div>
     </div>
-</div>
 
+    <form method="post" enctype="multipart/form-data" novalidate id="submitForm">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="reg-alert" role="alert" style="margin-bottom:20px">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="flow-grid">
+        <div>
+          <div class="co-card">
+            <h2 class="co-card-title"><span class="n">1</span> The event</h2>
+            <div class="fields">
+                <div class="field full{% if form.name.errors %} has-error{% endif %}">
+                    <label for="id_name">Tournament name</label>
+                    <input type="text" name="name" id="id_name" placeholder="e.g. Kathmandu Open 2026" value="{{ form.name.value|default:'' }}" required>
+                    {{ form.name.errors }}
+                </div>
+                <div class="field{% if form.format.errors %} has-error{% endif %}">
+                    <label for="id_format">Format</label>
+                    <select name="format" id="id_format">
+                        {% for val, label in form.fields.format.choices %}<option value="{{ val }}" {% if form.format.value == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                    {{ form.format.errors }}
+                </div>
+                <div class="field{% if form.category.errors %} has-error{% endif %}">
+                    <label for="id_category">Category</label>
+                    <select name="category" id="id_category">
+                        {% for val, label in form.fields.category.choices %}<option value="{{ val }}" {% if form.category.value == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                    {{ form.category.errors }}
+                </div>
+            </div>
+          </div>
+
+          <div class="co-card">
+            <h2 class="co-card-title"><span class="n">2</span> Location</h2>
+            <div class="fields">
+                <div class="field{% if form.city.errors %} has-error{% endif %}">
+                    <label for="id_city">City</label>
+                    <input type="text" name="city" id="id_city" placeholder="e.g. Kathmandu" value="{{ form.city.value|default:'' }}" required>
+                    {{ form.city.errors }}
+                </div>
+                <div class="field{% if form.venue_name.errors %} has-error{% endif %}">
+                    <label for="id_venue_name">Venue</label>
+                    <input type="text" name="venue_name" id="id_venue_name" placeholder="e.g. City Snooker Club" value="{{ form.venue_name.value|default:'' }}" required>
+                    {{ form.venue_name.errors }}
+                </div>
+                <div class="field full{% if form.venue_map_link.errors %} has-error{% endif %}">
+                    <label for="id_venue_map_link">Google Maps link <span class="opt">Optional</span></label>
+                    <input type="url" name="venue_map_link" id="id_venue_map_link" placeholder="https://maps.google.com/…" value="{{ form.venue_map_link.value|default:'' }}">
+                    {{ form.venue_map_link.errors }}
+                </div>
+            </div>
+          </div>
+
+          <div class="co-card">
+            <h2 class="co-card-title"><span class="n">3</span> Dates</h2>
+            <label class="sub-toggle">
+                <input type="checkbox" name="is_coming_soon" id="id_coming_soon" {% if form.is_coming_soon.value %}checked{% endif %} onchange="toggleDates(this)">
+                <div><strong>Dates aren't confirmed yet</strong><span>List the tournament as "Coming soon" for now.</span></div>
+            </label>
+            <div class="fields" id="dateFields" style="margin-top:20px">
+                <div class="field{% if form.start_date.errors %} has-error{% endif %}">
+                    <label for="id_start_date">Start date</label>
+                    <input type="date" name="start_date" id="id_start_date" placeholder="" value="{{ form.start_date.value|default:'' }}">
+                    {{ form.start_date.errors }}
+                </div>
+                <div class="field{% if form.end_date.errors %} has-error{% endif %}">
+                    <label for="id_end_date">End date</label>
+                    <input type="date" name="end_date" id="id_end_date" placeholder="" value="{{ form.end_date.value|default:'' }}">
+                    {{ form.end_date.errors }}
+                </div>
+                <div class="field full{% if form.registration_deadline.errors %} has-error{% endif %}">
+                    <label for="id_registration_deadline">Registration deadline</label>
+                    <input type="date" name="registration_deadline" id="id_registration_deadline" placeholder="" value="{{ form.registration_deadline.value|default:'' }}">
+                    {{ form.registration_deadline.errors }}
+                </div>
+            </div>
+            <div class="auth-note sub-soon" id="comingSoonMsg">
+                <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+                <span>Your tournament will be listed as <strong>Coming soon</strong>. You can add the exact dates once they're confirmed.</span>
+            </div>
+          </div>
+
+          <div class="co-card">
+            <h2 class="co-card-title"><span class="n">4</span> Entry &amp; contact</h2>
+            <div class="fields">
+                <div class="field{% if form.entry_fee.errors %} has-error{% endif %}">
+                    <label for="id_entry_fee">Entry fee (NPR) <span class="opt">0 = free</span></label>
+                    <input type="number" name="entry_fee" id="id_entry_fee" placeholder="0" value="{{ form.entry_fee.value|default:'0' }}" min="0" inputmode="numeric">
+                    {{ form.entry_fee.errors }}
+                </div>
+                <div class="field{% if form.prize_money.errors %} has-error{% endif %}">
+                    <label for="id_prize_money">Prize pool (NPR) <span class="opt">Optional</span></label>
+                    <input type="number" name="prize_money" id="id_prize_money" placeholder="0" value="{{ form.prize_money.value|default:'0' }}" min="0" inputmode="numeric">
+                    {{ form.prize_money.errors }}
+                </div>
+                <div class="field{% if form.max_players.errors %} has-error{% endif %}">
+                    <label for="id_max_players">Max players</label>
+                    <input type="number" name="max_players" id="id_max_players" placeholder="32" value="{{ form.max_players.value|default:'32' }}" required min="2" inputmode="numeric">
+                    {{ form.max_players.errors }}
+                </div>
+                <div class="field{% if form.contact_phone.errors %} has-error{% endif %}">
+                    <label for="id_contact_phone">Organiser WhatsApp</label>
+                    <input type="tel" name="contact_phone" id="id_contact_phone" placeholder="98XXXXXXXX" value="{{ form.contact_phone.value|default:'' }}" required inputmode="tel">
+                    {{ form.contact_phone.errors }}
+                </div>
+                <div class="field full{% if form.description.errors %} has-error{% endif %}">
+                    <label for="id_description">Description <span class="opt">Optional</span></label>
+                    <textarea name="description" id="id_description" rows="4" placeholder="Rules, format, frame counts, dress code…">{{ form.description.value|default:'' }}</textarea>
+                    {{ form.description.errors }}
+                </div>
+            </div>
+          </div>
+
+          <div class="co-card">
+            <h2 class="co-card-title"><span class="n">5</span> Poster <span class="opt" style="font-size:14px;font-weight:400;color:var(--color-text-subtle)">Optional</span></h2>
+            <label class="sub-file" id="posterLabel">
+                <input type="file" name="poster" id="id_poster" accept="image/*" onchange="updatePosterName(this)">
+                <span class="sub-file-ico"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg></span>
+                <span><strong id="posterName">Upload a poster image</strong><small>JPG or PNG — shown on the calendar and tournament page</small></span>
+            </label>
+            {% if form.poster.errors %}<div class="field has-error" style="margin-top:8px">{{ form.poster.errors }}</div>{% endif %}
+          </div>
+
+          <div class="sub-actions">
+              <button type="submit" class="btn btn-primary btn-lg" id="subBtn">Submit for review</button>
+              <p>Fields without "Optional" are required.</p>
+          </div>
+        </div>
+
+        <aside>
+          <div class="sum-card">
+            <h2>How it works</h2>
+            <ol class="sub-how">
+                <li><div><strong>Submit the details</strong>Fill in this form — it takes a few minutes.</div></li>
+                <li><div><strong>We review it</strong>The Snooker Nepal team checks your submission, usually within 24 hours.</div></li>
+                <li><div><strong>Players register</strong>Once approved, it appears on the calendar and players can sign up.</div></li>
+            </ol>
+            <p class="sub-aside-foot">Incomplete, duplicate or non-snooker events won't be approved. Questions? Email <a href="mailto:info@snookernepal.com">info@snookernepal.com</a>.</p>
+          </div>
+        </aside>
+      </div>
+    </form>
+  </div>
+</section>
 {% endblock %}
 
 {% block extra_js %}
 <script>
     function updatePosterName(input) {
-        const name  = document.getElementById('posterName');
         const label = document.getElementById('posterLabel');
         if (input.files && input.files[0]) {
-            name.textContent  = '✓ ' + input.files[0].name;
-            label.style.borderColor = 'var(--color-accent)';
-            label.style.color       = 'var(--color-accent-hover)';
+            document.getElementById('posterName').textContent = input.files[0].name;
+            label.classList.add('has-file');
         }
     }
-
-    // Prevent double submit
     const form = document.getElementById('submitForm');
     const btn  = document.getElementById('subBtn');
-    if (form && btn) {
-        form.addEventListener('submit', () => {
-            btn.disabled    = true;
-            btn.textContent = '⏳ Submitting...';
-        });
+    if (form && btn) form.addEventListener('submit', () => { btn.disabled = true; btn.textContent = 'Submitting…'; });
+    window.addEventListener('pageshow', () => { if (btn) { btn.disabled = false; btn.textContent = 'Submit for review'; } });
+
+    function toggleDates(cb) {
+        document.getElementById('dateFields').style.display = cb.checked ? 'none' : '';
+        document.getElementById('comingSoonMsg').style.display = cb.checked ? 'flex' : 'none';
     }
-
-    // Focus styling
-    document.querySelectorAll('.sub-input, .sub-select, .sub-textarea').forEach(el => {
-        el.addEventListener('focus', () => {
-            el.style.borderColor = 'var(--color-accent)';
-            el.style.boxShadow   = '0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent)';
-            el.style.background  = 'var(--color-bg-alt)';
-        });
-        el.addEventListener('blur', () => {
-            el.style.borderColor = 'var(--color-border)';
-            el.style.boxShadow   = 'none';
-            el.style.background  = 'var(--color-bg-alt)';
-        });
-    });
-
-    function toggleDates(checkbox) {
-        const dateFields    = document.getElementById('dateFields');
-        const comingSoonMsg = document.getElementById('comingSoonMsg');
-        if (checkbox.checked) {
-            dateFields.style.display    = 'none';
-            comingSoonMsg.style.display = 'block';
-        } else {
-            dateFields.style.display    = 'block';
-            comingSoonMsg.style.display = 'none';
-        }
-    }
-
-    // Run on page load in case form is reloaded with coming_soon already checked
     const cs = document.getElementById('id_coming_soon');
     if (cs && cs.checked) toggleDates(cs);
 </script>

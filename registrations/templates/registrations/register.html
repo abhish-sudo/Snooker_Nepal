@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Register — Snooker Nepal{% endblock %}
+{% block meta_description %}Register with Snooker Nepal using just your name and WhatsApp number.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wr-wrap { display: flex; justify-content: center; padding: 64px 20px 96px; }
+    .wr-card { width: 100%; max-width: 460px; background: #fff; border: 1px solid var(--ink-200); border-radius: 24px; box-shadow: var(--shadow); }
+    .wr-body { padding: 36px 32px 32px; }
+    .wr-ico { width: 52px; height: 52px; border-radius: 14px; background: #E9F9EE; color: #1FA855; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+    .wr-ico .icon { font-size: 26px; }
+    .wr-title { font-size: 30px; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 8px; }
+    .wr-sub { color: var(--color-text-muted); font-size: 15.5px; line-height: 1.6; margin: 0 0 26px; }
+    @media (max-width: 480px) { .wr-wrap { padding: 28px 14px 64px; } .wr-body { padding: 26px 20px 22px; } .wr-title { font-size: 26px; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wr-wrap">
+    <div class="wr-card">
+        <div class="wr-body">
+            <div class="wr-ico"><svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg></div>
+            <h1 class="wr-title">Register with us</h1>
+            <p class="wr-sub">Just your name and WhatsApp number. We'll send payment details and updates on WhatsApp.</p>
+
+            <form method="post" novalidate class="reg-form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="reg-alert">{{ form.non_field_errors }}</div>{% endif %}
+
+                <div class="reg-field{% if form.name.errors %} has-error{% endif %}">
+                    <label class="reg-label" for="{{ form.name.id_for_label }}">{{ form.name.label }} <span class="reg-np">पूरा नाम</span></label>
+                    <input class="reg-input" type="text" name="{{ form.name.html_name }}" id="{{ form.name.id_for_label }}"
+                           value="{{ form.name.value|default:'' }}" placeholder="Your name"
+                           autocomplete="name" autocapitalize="words" maxlength="100" required>
+                    {{ form.name.errors }}
+                </div>
+
+                <div class="reg-field{% if form.whatsapp_number.errors %} has-error{% endif %}">
+                    <label class="reg-label" for="{{ form.whatsapp_number.id_for_label }}">{{ form.whatsapp_number.label }} <span class="reg-np">ह्वाट्सएप नम्बर</span></label>
+                    <div class="reg-phone">
+                        <span class="reg-phone-cc" aria-hidden="true">+977</span>
+                        <input class="reg-input" type="tel" name="{{ form.whatsapp_number.html_name }}" id="{{ form.whatsapp_number.id_for_label }}"
+                               value="{{ form.whatsapp_number.value|default:'' }}" placeholder="98XXXXXXXX"
+                               inputmode="tel" autocomplete="tel" maxlength="20" required
+                               aria-describedby="wr_phone_hint">
+                    </div>
+                    <p class="reg-hint" id="wr_phone_hint">Nepali number, e.g. 98XXXXXXXX</p>
+                    {{ form.whatsapp_number.errors }}
+                </div>
+
+                <button type="submit" class="reg-submit">Register <span class="reg-np">दर्ता गर्नुहोस्</span></button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

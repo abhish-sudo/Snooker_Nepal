@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static npr %}
+
+{% block title %}Order #{{ order.order_number|stringformat:"s"|slice:":8"|upper }} — Snooker Nepal{% endblock %}
+
+{% block extra_css %}
+<style>
+  .od { padding-bottom: var(--space-8); }
+  .od-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 4px 0 var(--space-6); }
+  .od-head h1 { font-size: clamp(28px, 3.6vw, 40px); letter-spacing: -0.03em; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .od-head p { margin-top: 8px; color: var(--color-text-muted); }
+  .od-item { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--ink-150); }
+  .od-item:last-child { border-bottom: 0; }
+  .od-item-name { font-weight: 600; }
+  .od-item-sub { font-size: 13.5px; color: var(--color-text-subtle); margin-top: 2px; }
+  .od-item-price { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .od-addr { font-size: 15px; line-height: 1.65; color: var(--color-text-2); }
+  .od-addr strong { color: var(--color-text); }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="od">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'products:home' %}">Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <a href="{% url 'orders:list' %}">My account</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">Order #{{ order.order_number|stringformat:"s"|slice:":8"|upper }}</span>
+    </nav>
+
+    <div class="od-head">
+      <div>
+        <h1>Order #{{ order.order_number|stringformat:"s"|slice:":8"|upper }} <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span></h1>
+        <p>Placed on {{ order.created_at|date:"F j, Y" }} at {{ order.created_at|time:"g:i A" }}</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        {% if not order.is_paid and order.status == 'pending' and order.payment_method != 'cod' %}
+          <a href="{% url 'orders:payment_selection' order_number=order.order_number %}" class="btn btn-primary">Complete payment</a>
+        {% endif %}
+        <a href="{% url 'orders:list' %}" class="btn btn-secondary"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> All orders</a>
+      </div>
+    </div>
+
+    <div class="flow-grid">
+      <div>
+        <div class="co-card">
+          <h2 class="co-card-title">Items</h2>
+          {% for item in order.items.all %}
+          <div class="od-item">
+            <div>
+              <div class="od-item-name">{{ item.product_name }}</div>
+              <div class="od-item-sub">{% if item.variant_name %}{{ item.variant_name }} · {% endif %}Qty {{ item.quantity }} · NPR {{ item.price|npr }} each</div>
+            </div>
+            <div class="od-item-price">NPR {{ item.total_price|npr }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="co-card">
+          <h2 class="co-card-title">Delivery address</h2>
+          <p class="od-addr">
+            <strong>{{ order.full_name }}</strong><br>
+            {{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}<br>
+            {{ order.city }}{% if order.state_province %}, {{ order.state_province }}{% endif %} {{ order.postal_code }}, {{ order.country }}<br>
+            {{ order.email }} · {{ order.phone }}
+          </p>
+          {% if order.notes %}<p class="od-addr" style="margin-top:12px"><strong>Notes:</strong> {{ order.notes }}</p>{% endif %}
+        </div>
+      </div>
+
+      <aside class="sum-card" aria-label="Payment summary">
+        <h2>Summary</h2>
+        <div class="sum-line"><span>Subtotal</span><span>NPR {{ order.subtotal|npr }}</span></div>
+        <div class="sum-line"><span>Delivery</span><span class="free">Free</span></div>
+        {% if order.tax %}<div class="sum-line"><span>Tax</span><span>NPR {{ order.tax|npr }}</span></div>{% endif %}
+        <div class="sum-grand"><span>Total</span><strong>NPR {{ order.total|npr }}</strong></div>
+        <div class="deliver-to" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--ink-200);font-size:14px;color:var(--color-text-2)">
+          <strong style="display:block;font-size:13px;color:var(--color-text-subtle);font-weight:600;margin-bottom:4px">Payment</strong>
+          {% if order.payment_method == 'cod' %}Cash on delivery{% elif order.payment_method == 'esewa' %}eSewa{% elif order.payment_method == 'stripe' %}Card (Stripe){% else %}Not chosen yet{% endif %}
+          · {% if order.is_paid %}<span style="color:var(--color-success-text);font-weight:600">Paid</span>{% else %}Unpaid{% endif %}
+        </div>
+        <p class="sum-secure" style="justify-content:flex-start">Reference: <span class="mono">{{ order.order_number }}</span></p>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

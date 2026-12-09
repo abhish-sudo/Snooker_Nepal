@@ -1,572 +1,125 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static npr %}
 
 {% block title %}Checkout — Snooker Nepal{% endblock %}
 
-{% block extra_css %}
-<style>
-  /* ── Variables ── */
-  /* ── Page Layout ── */
-  .checkout-page {
-    background: var(--color-bg-alt);
-    min-height: 100vh;
-    padding: 40px 0 60px;
-  }
-
-  .checkout-container {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 20px;
-  }
-
-  .checkout-heading {
-    font-family: var(--font-display);
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
-    font-weight: 600;
-    color: var(--color-text);
-    margin-bottom: 8px;
-    letter-spacing: 0.02em;
-  }
-
-  .checkout-subheading {
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-bottom: 36px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .checkout-subheading::before {
-    content: '';
-    display: inline-block;
-    width: 24px;
-    height: 2px;
-    background: var(--color-primary);
-  }
-
-  /* ── Grid ── */
-  .checkout-grid {
-    display: grid;
-    grid-template-columns: 1fr 400px;
-    gap: 28px;
-    align-items: start;
-  }
-
-  /* ── Card ── */
-  .form-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 20px;
-    overflow: hidden;
-  }
-
-  .form-card-header {
-    padding: 18px 24px;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg-alt);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .card-header-icon {
-    width: 32px;
-    height: 32px;
-    background: var(--color-primary);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--color-on-primary);
-    font-size: 0.75rem;
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
-  .form-card-title {
-    font-size: 0.72rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .form-card-body {
-    padding: 24px;
-  }
-
-  /* ── Form Fields ── */
-  .field-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-bottom: 14px;
-  }
-
-  .field-row-full {
-    margin-bottom: 14px;
-  }
-
-  .field-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .form-input {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1.5px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-bg-alt);
-    font-family: var(--font-body);
-    font-size: 0.875rem;
-    color: var(--color-text);
-    outline: none;
-    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-    box-sizing: border-box;
-  }
-
-  .form-input:focus {
-    border-color: var(--color-primary);
-    background: var(--color-surface);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 10%, transparent);
-  }
-
-  .form-input::placeholder {
-    color: var(--color-text-muted);
-    font-size: 0.82rem;
-  }
-
-  textarea.form-input {
-    resize: none;
-    line-height: 1.6;
-  }
-
-  .errorlist {
-    list-style: none;
-    padding: 4px 0 0;
-    margin: 0;
-    font-size: 0.72rem;
-    color: var(--color-danger-text);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .errorlist li::before { content: '⚠ '; }
-
-  /* ── Order Summary ── */
-  .summary-card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    position: sticky;
-    top: 24px;
-    overflow: hidden;
-  }
-
-  .summary-top {
-    background: var(--color-panel-dark);
-    padding: 20px 24px;
-  }
-
-  .summary-title {
-    font-size: 0.72rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    font-weight: 700;
-    color: color-mix(in srgb, var(--color-text) 60%, transparent);
-    margin-bottom: 4px;
-  }
-
-  .summary-count {
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    color: #fff;
-    font-weight: 700;
-  }
-
-  .summary-body {
-    padding: 20px 24px;
-  }
-
-  .summary-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--color-border);
-    gap: 12px;
-  }
-
-  .summary-item:last-child { border-bottom: none; }
-
-  .summary-item-name {
-    font-size: 0.85rem;
-    color: var(--color-text);
-    font-weight: 500;
-    flex: 1;
-    line-height: 1.4;
-  }
-
-  .summary-item-qty {
-    font-size: 0.72rem;
-    color: var(--color-text-muted);
-    margin-top: 2px;
-  }
-
-  .summary-item-price {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-text);
-    white-space: nowrap;
-  }
-
-  .summary-divider {
-    border: none;
-    border-top: 1px solid var(--color-border);
-    margin: 16px 0 12px;
-  }
-
-  .summary-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.82rem;
-    color: var(--color-text-muted);
-    margin-bottom: 8px;
-  }
-
-  .summary-free {
-    color: var(--color-accent);
-    font-weight: 600;
-  }
-
-  .summary-total {
-    display: flex;
-    justify-content: space-between;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--color-text);
-    padding-top: 12px;
-    border-top: 2px solid var(--color-text);
-    margin-top: 8px;
-  }
-
-  /* ── Submit Button ── */
-  .summary-footer {
-    padding: 0 24px 24px;
-  }
-
-  .btn-checkout {
-    width: 100%;
-    padding: 15px 20px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    border: none;
-    border-radius: var(--radius);
-    font-family: var(--font-body);
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--color-success) 30%, transparent);
-  }
-
-  .btn-checkout:hover {
-    background: var(--color-primary-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-success) 40%, transparent);
-  }
-
-  .btn-checkout:active { transform: translateY(0); }
-
-  .btn-checkout svg {
-    width: 16px;
-    height: 16px;
-    transition: transform 0.2s;
-  }
-
-  .btn-checkout:hover svg { transform: translateX(3px); }
-
-  .secure-note {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-size: 0.68rem;
-    color: var(--color-text-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-top: 12px;
-  }
-
-  .secure-note svg { width: 11px; height: 11px; color: var(--color-accent); }
-
-  /* ── Breadcrumb ── */
-  .checkout-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.72rem;
-    color: var(--color-text-muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 28px;
-  }
-
-  .checkout-breadcrumb span { color: var(--color-accent); font-weight: 600; }
-  .checkout-breadcrumb a { color: var(--color-text-muted); text-decoration: none; }
-  .checkout-breadcrumb a:hover { color: var(--color-text); }
-
-  /* ── Step Indicators ── */
-  .checkout-steps {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    margin-bottom: 36px;
-  }
-
-  .step {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-
-  .step-num {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.72rem;
-    font-weight: 700;
-  }
-
-  .step.active .step-num { background: var(--color-primary); color: var(--color-on-primary); }
-  .step.active .step-label { color: var(--color-text); }
-  .step.inactive .step-num { background: var(--color-border); color: var(--color-text-muted); }
-  .step.inactive .step-label { color: var(--color-text-muted); }
-
-  .step-connector {
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-    margin: 0 12px;
-    max-width: 60px;
-  }
-
-  /* ── Responsive ── */
-  @media (max-width: 900px) {
-    .checkout-grid {
-      grid-template-columns: 1fr;
-    }
-    .summary-card {
-      position: static;
-      order: -1;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .field-row { grid-template-columns: 1fr; }
-    .checkout-page { padding: 24px 0 40px; }
-    .form-card-body { padding: 16px; }
-    .summary-body { padding: 16px; }
-    .summary-footer { padding: 0 16px 16px; }
-  }
-</style>
-{% endblock %}
-
 {% block content %}
-<section class="checkout-page">
-  <div class="checkout-container">
+<section class="flow">
+  <div class="container">
 
-    <!-- Breadcrumb -->
-    <nav class="checkout-breadcrumb">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="{% url 'products:home' %}">Home</a>
-      <span>›</span>
+      <span class="breadcrumb-sep">/</span>
       <a href="{% url 'cart:detail' %}">Cart</a>
-      <span>›</span>
-      <span>Checkout</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">Checkout</span>
     </nav>
 
-    <h1 class="checkout-heading">Checkout</h1>
-    <p class="checkout-subheading">Shipping Details</p>
-
-    <!-- Steps -->
-    <div class="checkout-steps">
-      <div class="step active">
-        <div class="step-num">1</div>
-        <span class="step-label">Details</span>
+    <div class="flow-head">
+      <div>
+        <h1>Checkout</h1>
+        <p>Where should we deliver your order?</p>
       </div>
-      <div class="step-connector"></div>
-      <div class="step inactive">
-        <div class="step-num">2</div>
-        <span class="step-label">Payment</span>
-      </div>
-      <div class="step-connector"></div>
-      <div class="step inactive">
-        <div class="step-num">3</div>
-        <span class="step-label">Confirmation</span>
-      </div>
+      <ol class="steps" aria-label="Checkout progress">
+        <li class="step is-current"><span class="step-num">1</span><span class="step-label">Details</span></li>
+        <li class="step-line" aria-hidden="true"></li>
+        <li class="step"><span class="step-num">2</span><span class="step-label">Payment</span></li>
+        <li class="step-line" aria-hidden="true"></li>
+        <li class="step"><span class="step-num">3</span><span class="step-label">Confirmation</span></li>
+      </ol>
     </div>
 
-    <form method="POST" id="checkoutForm">
+    <form method="POST" id="checkoutForm" novalidate>
       {% csrf_token %}
-      <div class="checkout-grid">
+      {% if form.non_field_errors %}<div class="reg-alert" role="alert" style="margin-bottom:20px">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="flow-grid">
 
-        <!-- LEFT: Form -->
         <div>
-
-          <!-- Contact -->
-          <div class="form-card">
-            <div class="form-card-header">
-              <div class="card-header-icon">1</div>
-              <span class="form-card-title">Contact Information</span>
-            </div>
-            <div class="form-card-body">
-              <div class="field-row">
-                <div class="field-group">
-                  {{ form.first_name }}
-                  {{ form.first_name.errors }}
-                </div>
-                <div class="field-group">
-                  {{ form.last_name }}
-                  {{ form.last_name.errors }}
-                </div>
+          <div class="co-card">
+            <h2 class="co-card-title"><span class="n">1</span> Contact</h2>
+            <div class="fields">
+              <div class="field{% if form.first_name.errors %} has-error{% endif %}">
+                <label for="{{ form.first_name.id_for_label }}">First name</label>
+                {{ form.first_name }}{{ form.first_name.errors }}
               </div>
-              <div class="field-row">
-                <div class="field-group">
-                  {{ form.email }}
-                  {{ form.email.errors }}
-                </div>
-                <div class="field-group">
-                  {{ form.phone }}
-                  {{ form.phone.errors }}
-                </div>
+              <div class="field{% if form.last_name.errors %} has-error{% endif %}">
+                <label for="{{ form.last_name.id_for_label }}">Last name</label>
+                {{ form.last_name }}{{ form.last_name.errors }}
+              </div>
+              <div class="field{% if form.email.errors %} has-error{% endif %}">
+                <label for="{{ form.email.id_for_label }}">Email</label>
+                {{ form.email }}{{ form.email.errors }}
+              </div>
+              <div class="field{% if form.phone.errors %} has-error{% endif %}">
+                <label for="{{ form.phone.id_for_label }}">Phone</label>
+                {{ form.phone }}{{ form.phone.errors }}
               </div>
             </div>
           </div>
 
-          <!-- Address -->
-          <div class="form-card">
-            <div class="form-card-header">
-              <div class="card-header-icon">2</div>
-              <span class="form-card-title">Delivery Address</span>
-            </div>
-            <div class="form-card-body">
-              <div class="field-row-full field-group">
-                {{ form.address_line1 }}
-                {{ form.address_line1.errors }}
+          <div class="co-card">
+            <h2 class="co-card-title"><span class="n">2</span> Delivery address</h2>
+            <div class="fields">
+              <div class="field full{% if form.address_line1.errors %} has-error{% endif %}">
+                <label for="{{ form.address_line1.id_for_label }}">Address</label>
+                {{ form.address_line1 }}{{ form.address_line1.errors }}
               </div>
-              <div class="field-row-full field-group">
+              <div class="field full">
+                <label for="{{ form.address_line2.id_for_label }}">Apartment, floor or landmark <span class="opt">(optional)</span></label>
                 {{ form.address_line2 }}
               </div>
-              <div class="field-row">
-                <div class="field-group">
-                  {{ form.city }}
-                  {{ form.city.errors }}
-                </div>
-                <div class="field-group">
-                  {{ form.state_province }}
-                  {{ form.state_province.errors }}
-                </div>
+              <div class="field{% if form.city.errors %} has-error{% endif %}">
+                <label for="{{ form.city.id_for_label }}">City</label>
+                {{ form.city }}{{ form.city.errors }}
               </div>
-              <div class="field-row">
-                <div class="field-group">
-                  {{ form.postal_code }}
-                  {{ form.postal_code.errors }}
-                </div>
-                <div class="field-group">
-                  {{ form.country }}
-                  {{ form.country.errors }}
-                </div>
+              <div class="field{% if form.state_province.errors %} has-error{% endif %}">
+                <label for="{{ form.state_province.id_for_label }}">Province</label>
+                {{ form.state_province }}{{ form.state_province.errors }}
               </div>
-              <div class="field-row-full field-group">
+              <div class="field{% if form.postal_code.errors %} has-error{% endif %}">
+                <label for="{{ form.postal_code.id_for_label }}">Postal code</label>
+                {{ form.postal_code }}{{ form.postal_code.errors }}
+              </div>
+              <div class="field{% if form.country.errors %} has-error{% endif %}">
+                <label for="{{ form.country.id_for_label }}">Country</label>
+                {{ form.country }}{{ form.country.errors }}
+              </div>
+              <div class="field full">
+                <label for="{{ form.notes.id_for_label }}">Delivery notes <span class="opt">(optional)</span></label>
                 {{ form.notes }}
               </div>
             </div>
           </div>
-
         </div>
 
-        <!-- RIGHT: Summary -->
-        <div>
-          <div class="summary-card">
-            <div class="on-dark summary-top">
-              <p class="summary-title">Order Summary</p>
-              <p class="summary-count">{{ cart|length }} item{{ cart|length|pluralize }}</p>
+        <aside class="sum-card" aria-label="Order summary">
+          <h2>Order summary <span>{{ cart|length }} item{{ cart|length|pluralize }}</span></h2>
+          <div class="sum-items">
+            {% for item in cart %}
+            <div class="sum-item">
+              <div class="sum-thumb">
+                {% if item.product.get_main_image %}<img src="{{ item.product.get_main_image.image.url }}" alt="">{% endif %}
+                <span class="qty">{{ item.quantity }}</span>
+              </div>
+              <div>
+                <div class="sum-name">{{ item.product.name }}</div>
+                {% if item.variant %}<div class="sum-sub">{{ item.variant.name }}</div>{% endif %}
+              </div>
+              <span class="sum-price">NPR {{ item.total_price|npr }}</span>
             </div>
-
-            <div class="summary-body">
-              {% for item in cart %}
-              <div class="summary-item">
-                <div>
-                  <p class="summary-item-name">{{ item.product.name }}</p>
-                  <p class="summary-item-qty">Qty: {{ item.quantity }}</p>
-                </div>
-                <span class="summary-item-price">NPR {{ item.total_price }}</span>
-              </div>
-              {% endfor %}
-
-              <hr class="summary-divider">
-
-              <div class="summary-row">
-                <span>Subtotal</span>
-                <span>NPR {{ cart.get_total_price }}</span>
-              </div>
-              <div class="summary-row">
-                <span>Shipping</span>
-                <span class="summary-free">Free</span>
-              </div>
-              <div class="summary-row">
-                <span>Tax</span>
-                <span>NPR 0.00</span>
-              </div>
-
-              <div class="summary-total">
-                <span>Total</span>
-                <span>NPR {{ cart.get_total_price }}</span>
-              </div>
-            </div>
-
-            <div class="summary-footer">
-              <button type="submit" class="btn-checkout">
-                Continue to Payment
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M5 12h14M12 5l7 7-7 7"/>
-                </svg>
-              </button>
-              <p class="secure-note">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
-                Secure & Encrypted Checkout
-              </p>
-            </div>
+            {% endfor %}
           </div>
-        </div>
+          <div class="sum-line"><span>Subtotal</span><span>NPR {{ cart.get_total_price|npr }}</span></div>
+          <div class="sum-line"><span>Delivery</span><span class="free">Free</span></div>
+          <div class="sum-grand"><span>Total</span><strong>NPR {{ cart.get_total_price|npr }}</strong></div>
+          <button type="submit" class="btn btn-primary btn-block sum-cta">
+            Continue to payment <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </button>
+          <p class="sum-secure"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Secure, encrypted checkout</p>
+        </aside>
 
       </div>
     </form>
-
   </div>
 </section>
 {% endblock %}

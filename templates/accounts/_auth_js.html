@@ -1,0 +1,61 @@
+<script>
+(function () {
+    // Show / hide password
+    document.querySelectorAll('.pw-toggle').forEach(btn => {
+        const input = btn.parentElement.querySelector('input');
+        btn.addEventListener('click', () => {
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.classList.toggle('shown', show);
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        });
+    });
+
+    // Strength meter + rules
+    const levels = [
+        { label: 'Too short', color: 'var(--color-danger)' },
+        { label: 'Weak',      color: 'var(--color-danger)' },
+        { label: 'Fair',      color: 'var(--color-warning)' },
+        { label: 'Good',      color: '#65A30D' },
+        { label: 'Strong',    color: 'var(--color-success)' },
+    ];
+    document.querySelectorAll('[data-strength]').forEach(meter => {
+        const input = document.querySelector(`input[name="${meter.dataset.strength}"]`);
+        if (!input) return;
+        const bars = meter.querySelectorAll('.pw-meter-track span');
+        const label = meter.querySelector('.pw-meter-label');
+        const rules = document.querySelectorAll(`[data-rules="${meter.dataset.strength}"] [data-rule]`);
+        const tests = {
+            len: v => v.length >= 8,
+            upper: v => /[A-Z]/.test(v),
+            num: v => /[0-9]/.test(v),
+            special: v => /[^A-Za-z0-9]/.test(v),
+        };
+        input.addEventListener('input', () => {
+            const v = input.value;
+            meter.classList.toggle('on', !!v);
+            let score = v.length < 8 ? 0 : 1;
+            if (v.length >= 12) score++;
+            if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+            if (/[0-9]/.test(v)) score++;
+            if (/[^A-Za-z0-9]/.test(v)) score++;
+            score = Math.min(score, 4);
+            bars.forEach((b, i) => b.style.background = i < Math.max(score, 1) ? levels[score].color : '');
+            label.textContent = levels[score].label;
+            label.style.color = levels[score].color;
+            rules.forEach(r => r.classList.toggle('pass', tests[r.dataset.rule](v)));
+        });
+    });
+
+    // Prevent double submit
+    document.querySelectorAll('form[data-once]').forEach(form => {
+        form.addEventListener('submit', () => {
+            const btn = form.querySelector('[type="submit"]');
+            if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.textContent = btn.dataset.busy || 'Please wait…'; }
+        });
+    });
+    window.addEventListener('pageshow', () => {
+        document.querySelectorAll('form[data-once] [type="submit"]:disabled').forEach(b => { b.disabled = false; if (b.dataset.label) b.innerHTML = b.dataset.label; });
+    });
+})();
+</script>

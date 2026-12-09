@@ -2,284 +2,85 @@
 {% load npr %}
 {% load static %}
 
-{% block title %}Registration Received — {{ tournament.name }}{% endblock %}
+{% block title %}You're registered — {{ tournament.name }}{% endblock %}
 
 {% block extra_css %}
 <style>
-    .ts-wrap {
-        min-height: calc(100vh - var(--nav-h) - 40px);
-        display: flex; align-items: center; justify-content: center;
-        padding: 48px 16px;
-    }
-    .ts-card {
-        width: 100%; max-width: 540px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        box-shadow: var(--shadow-lg);
-        text-align: center;
-    }
-    .ts-accent {
-        height: 3px;
-        background: var(--color-brand-red);
-    }
-    .ts-body { padding: 40px 36px 36px; }
-
-    /* Status icon */
-    .ts-icon {
-        width: 68px; height: 68px;
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
-        border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 30px; margin: 0 auto 20px;
-        box-shadow: 0 0 24px color-mix(in srgb, var(--color-primary) 12%, transparent);
-    }
-
-    .ts-title {
-        font-family: var(--font-display);
-        font-size: 24px; font-weight: 600; color: var(--color-text);
-        margin-bottom: 8px; line-height: 1.2;
-    }
-    .ts-title em { font-style: normal; color: var(--color-accent-hover); }
-
-    /* Status pill */
-    .ts-status-pill {
-        display: inline-flex; align-items: center; gap: 6px;
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
-        border-radius: var(--radius-pill);
-        padding: 5px 14px;
-        font-size: 12px; font-weight: 600;
-        letter-spacing: 0.08em; text-transform: uppercase;
-        color: var(--color-accent-hover);
-        margin-bottom: 20px;
-    }
-    .ts-status-dot {
-        width: 7px; height: 7px; border-radius: 50%;
-        background: var(--color-primary);
-        animation: pulse 1.5s infinite;
-    }
-    @keyframes pulse {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.5; transform: scale(0.8); }
-    }
-
-    .ts-sub {
-        font-size: 14px; color: var(--color-text-muted);
-        line-height: 1.7; margin-bottom: 24px;
-    }
-
-    /* Steps */
-    .ts-steps {
-        background: var(--color-bg-alt);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        padding: 20px;
-        text-align: left;
-        margin-bottom: 24px;
-    }
-    .ts-steps-title {
-        font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
-        text-transform: uppercase; color: var(--color-accent);
-        margin-bottom: 16px;
-    }
-    .ts-step {
-        display: flex; align-items: flex-start; gap: 12px;
-        margin-bottom: 14px;
-    }
-    .ts-step:last-child { margin-bottom: 0; }
-    .ts-step-num {
-        width: 24px; height: 24px; border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 11px; font-weight: 700;
-        flex-shrink: 0; margin-top: 1px;
-    }
-    .ts-step-num.done {
-        background: color-mix(in srgb, var(--color-success) 30%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-success) 40%, transparent);
-        color: var(--color-success-text);
-    }
-    .ts-step-num.pending {
-        background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
-        color: var(--color-accent-hover);
-    }
-    .ts-step-num.waiting {
-        background: color-mix(in srgb, var(--color-text) 5%, transparent);
-        border: 1px solid var(--color-border);
-        color: var(--color-text-muted);
-    }
-    .ts-step-text { font-size: 13px; color: var(--color-text-muted); line-height: 1.5; }
-    .ts-step-text strong { color: var(--color-text); display: block; margin-bottom: 2px; }
-
-    /* Summary box */
-    .ts-summary {
-        background: var(--color-bg-alt);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        padding: 16px 18px;
-        text-align: left;
-        margin-bottom: 24px;
-    }
-    .ts-summary-row {
-        display: flex; justify-content: space-between; align-items: baseline;
-        padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--color-text) 4%, transparent);
-    }
-    .ts-summary-row:last-child { border-bottom: none; }
-    .ts-summary-key { font-size: 12px; color: var(--color-text-muted); }
-    .ts-summary-val {
-        font-size: 13px; color: var(--color-text); font-weight: 500;
-        text-align: right; max-width: 60%;
-    }
-
-    /* WhatsApp button */
-    .ts-wa-btn {
-        display: flex; align-items: center; justify-content: center; gap: 10px;
-        width: 100%; padding: 12px 20px;
-        background: #25D366; color: #fff;
-        border: none; border-radius: var(--radius);
-        font-family: var(--font-body); font-size: 14px; font-weight: 700;
-        text-decoration: none; margin-bottom: 10px;
-        transition: background var(--transition), transform var(--transition);
-    }
-    .ts-wa-btn:hover { background: #1fba57; transform: translateY(-2px); color: #fff; }
-
-    .ts-back {
-        display: inline-block; font-size: 13px; color: var(--color-text-muted);
-        text-decoration: underline; margin-top: 8px;
-        transition: color var(--transition);
-    }
-    .ts-back:hover { color: var(--color-accent); }
-
-    .ts-note {
-        font-size: 11px; color: var(--color-text-muted);
-        margin-top: 20px; line-height: 1.7;
-        border-top: 1px solid var(--color-border);
-        padding-top: 16px;
-    }
-    .ts-photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px; display: block; border: 3px solid var(--color-success); }
-    .ts-icon.ok {
-        background: color-mix(in srgb, var(--color-success) 14%, transparent);
-        border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
-        color: var(--color-success-text); box-shadow: none;
-    }
-    .ts-title em.ok { color: var(--color-success-text); }
-    .ts-np { display: block; font-size: 15px; font-weight: 600; color: var(--color-text-muted); margin-top: 4px; }
-    @media (max-width: 480px) {
-        .ts-wrap { padding: 20px 12px 40px; align-items: flex-start; }
-        .ts-body { padding: 28px 18px 24px; }
-        .ts-title { font-size: 22px; }
-    }
+    .ts-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; margin-bottom: 24px; box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--color-success); }
+    .ts-np { display: block; margin-top: 8px; font-family: var(--font-np); font-size: 18px; font-weight: 500; color: var(--color-text-muted); letter-spacing: 0; }
+    .ts-fee { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px 12px; border-radius: 999px; background: var(--color-warning-soft); color: var(--color-warning-text, #92400E); font-size: 13.5px; font-weight: 600; }
+    .ts-fee::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--color-warning); }
+    .ts-pay { display: flex; gap: 14px; }
+    .ts-pay .icon { font-size: 22px; color: var(--ink-700); flex-shrink: 0; margin-top: 2px; }
+    .ts-pay p { font-size: 15px; line-height: 1.6; color: var(--color-text-2); }
+    .ts-pay strong { color: var(--color-text); }
+    .btn-wa { background: #1FA855; color: #fff; border-color: #1FA855; }
+    .btn-wa:hover { background: #178F47; border-color: #178F47; color: #fff; }
+    .ts-note { margin-top: 28px; font-size: 14px; line-height: 1.6; color: var(--color-text-subtle); }
+    .ts-note strong { color: var(--color-text-2); }
+    @media (max-width: 600px) { .result { padding-left: 4px; padding-right: 4px; } .result-actions .btn { width: 100%; } }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="ts-wrap">
-    <div class="ts-card">
-        <div class="ts-accent"></div>
-        <div class="ts-body">
+<div class="container">
+<section class="result">
+    {% if registration.photo %}
+        <img class="ts-photo" src="{{ registration.photo.url }}" alt="">
+    {% else %}
+        <div class="result-icon ok"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></div>
+    {% endif %}
 
-            {% if registration.photo %}
-                <img class="ts-photo" src="{{ registration.photo.url }}" alt="{{ registration.full_name }}">
-            {% else %}
-                <div class="ts-icon ok">✓</div>
-            {% endif %}
+    <h1>You're registered<span class="ts-np">तपाईंको दर्ता सफल भयो</span></h1>
+    <p class="result-lead">
+        Thanks, <strong style="color:var(--color-text)">{{ registration.full_name }}</strong>. You're in for
+        <strong style="color:var(--color-text)">{{ tournament.name }}</strong>. The organiser will confirm on WhatsApp at
+        <strong style="color:var(--color-text)">+977 {{ registration.phone }}</strong>.
+    </p>
 
-            <h1 class="ts-title">Registration <em class="ok">Successful!</em>
-                <span class="ts-np">तपाईंको दर्ता सफल भयो</span>
-            </h1>
+    {% if tournament.entry_fee > 0 and not registration.is_paid %}
+    <span class="ts-fee">Entry fee NPR {{ tournament.entry_fee|npr }} · {% if registration.payment_screenshot %}payment being checked{% else %}not paid yet{% endif %}</span>
+    {% endif %}
 
-            {% if tournament.entry_fee > 0 and not registration.is_paid %}
-            <div class="ts-status-pill">
-                <span class="ts-status-dot"></span>
-                Entry fee: NPR {{ tournament.entry_fee|npr }} {% if registration.payment_screenshot %}— checking payment{% else %}— not paid yet{% endif %}
-            </div>
-            {% endif %}
-
-            <p class="ts-sub">
-                Thank you <strong style="color:var(--color-text);">{{ registration.full_name }}</strong>!
-                You are registered for <strong style="color:var(--color-text);">{{ tournament.name }}</strong>.
-                The organiser will send your confirmation on WhatsApp
-                <strong style="color:var(--color-text);">+977 {{ registration.phone }}</strong>.
-            </p>
-
-            <!-- Summary -->
-            <div class="ts-summary">
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">Name</span>
-                    <span class="ts-summary-val">{{ registration.full_name }}</span>
-                </div>
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">WhatsApp</span>
-                    <span class="ts-summary-val">{{ registration.phone }}</span>
-                </div>
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">Club</span>
-                    <span class="ts-summary-val">{{ registration.club_or_hall }}</span>
-                </div>
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">Hometown</span>
-                    <span class="ts-summary-val">{{ registration.city }}</span>
-                </div>
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">Age</span>
-                    <span class="ts-summary-val">{{ registration.age }}</span>
-                </div>
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">Tournament</span>
-                    <span class="ts-summary-val">{{ tournament.name }}</span>
-                </div>
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">Venue</span>
-                    <span class="ts-summary-val">{{ tournament.venue_name }}, {{ tournament.city }}</span>
-                </div>
-                {% if tournament.start_date %}
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">Starts</span>
-                    <span class="ts-summary-val">{{ tournament.start_date|date:"M j, Y" }}</span>
-                </div>
-                {% endif %}
-                {% if tournament.entry_fee > 0 %}
-                <div class="ts-summary-row">
-                    <span class="ts-summary-key">Entry fee</span>
-                    <span class="ts-summary-val" style="color:var(--color-accent-hover);">
-                        NPR {{ tournament.entry_fee|npr }}{% if registration.is_paid %} · Paid ✓{% endif %}
-                    </span>
-                </div>
-                {% endif %}
-            </div>
-
-            {% if tournament.entry_fee > 0 and not registration.payment_screenshot %}
-            <div class="ts-steps">
-                <p class="ts-steps-title">Pay your entry fee</p>
-                <div class="ts-step">
-                    <div class="ts-step-num pending">💵</div>
-                    <div class="ts-step-text">
-                        <strong>NPR {{ tournament.entry_fee|npr }}</strong>
-                        Pay by eSewa / Khalti to <strong style="display:inline;">{{ tournament.contact_phone }}</strong> and send the screenshot on WhatsApp, or pay at the venue.
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-
-            <!-- WhatsApp organiser -->
-            <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="ts-wa-btn">
-                <svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-                    <path d="M16 2C8.28 2 2 8.28 2 16c0 2.44.65 4.73 1.78 6.72L2 30l7.46-1.75A13.93 13.93 0 0016 30c7.72 0 14-6.28 14-14S23.72 2 16 2zm7.14 19.56c-.3.84-1.76 1.6-2.42 1.7-.62.1-1.4.14-2.26-.14-.52-.17-1.18-.4-2.04-.78-3.58-1.56-5.92-5.16-6.1-5.4-.18-.24-1.44-1.92-1.44-3.66s.9-2.6 1.22-2.96c.3-.34.66-.42.88-.42s.44 0 .62.02c.2 0 .46-.08.72.54.28.64.94 2.3 1.02 2.48.08.18.14.38.02.6-.12.24-.18.38-.34.58-.18.2-.38.44-.54.6-.18.18-.36.38-.16.72.2.34.9 1.48 1.92 2.4 1.32 1.18 2.44 1.54 2.78 1.72.34.18.54.14.74-.08.2-.24.86-.98 1.08-1.32.22-.34.44-.28.74-.16.3.12 1.9.9 2.22 1.06.32.16.54.24.62.38.08.14.08.78-.22 1.62z"/>
-                </svg>
-                Message the organiser on WhatsApp
-            </a>
-
-            <a href="{% url 'tournaments:detail' tournament.pk %}" class="ts-back">← Back to tournament</a>
-
-            <p class="ts-note">
-                📸 Take a screenshot of this page as proof of registration.<br>
-                Questions? Call or WhatsApp <strong style="color:var(--color-text);">+977 {{ tournament.contact_phone }}</strong>
-            </p>
-
+    <div class="result-card">
+        <div class="result-card-sec">
+            <p class="result-card-title">Player</p>
+            <dl class="kv">
+                <div><dt>Name</dt><dd>{{ registration.full_name }}</dd></div>
+                <div><dt>WhatsApp</dt><dd>{{ registration.phone }}</dd></div>
+                <div><dt>Club</dt><dd>{{ registration.club_or_hall }}</dd></div>
+                <div><dt>Hometown</dt><dd>{{ registration.city }}</dd></div>
+                <div><dt>Age</dt><dd>{{ registration.age }}</dd></div>
+            </dl>
         </div>
+        <div class="result-card-sec">
+            <p class="result-card-title">Tournament</p>
+            <dl class="kv">
+                <div><dt>Event</dt><dd>{{ tournament.name }}</dd></div>
+                <div><dt>Venue</dt><dd>{{ tournament.venue_name }}, {{ tournament.city }}</dd></div>
+                {% if tournament.start_date and not tournament.is_coming_soon %}<div><dt>Starts</dt><dd>{{ tournament.start_date|date:"M j, Y" }}</dd></div>{% endif %}
+                {% if tournament.entry_fee > 0 %}<div><dt>Entry fee</dt><dd>NPR {{ tournament.entry_fee|npr }}{% if registration.is_paid %} · Paid{% endif %}</dd></div>{% endif %}
+            </dl>
+        </div>
+        {% if tournament.entry_fee > 0 and not registration.payment_screenshot %}
+        <div class="result-card-sec" style="background:var(--ink-50)">
+            <div class="ts-pay">
+                <svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg>
+                <p><strong>Pay your entry fee of NPR {{ tournament.entry_fee|npr }}</strong><br>
+                Send it by eSewa or Khalti to <strong>{{ tournament.contact_phone }}</strong> and share the screenshot on WhatsApp, or pay at the venue.</p>
+            </div>
+        </div>
+        {% endif %}
     </div>
+
+    <div class="result-actions">
+        <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-wa btn-lg">
+            <svg class="icon" aria-hidden="true"><use href="#i-whatsapp"/></svg> Message the organiser
+        </a>
+        <a href="{% url 'tournaments:detail' tournament.pk %}" class="btn btn-secondary btn-lg">Back to tournament</a>
+    </div>
+
+    <p class="ts-note">Take a screenshot of this page as proof of registration. Questions? Call or WhatsApp <strong>+977 {{ tournament.contact_phone }}</strong>.</p>
+</section>
 </div>
 {% endblock %}
