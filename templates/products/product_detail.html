@@ -1,850 +1,260 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static npr %}
 
 {% block title %}{{ product.name }} — Snooker Nepal{% endblock %}
 {% block meta_description %}{{ product.short_description|default:product.description|truncatewords:25 }}{% endblock %}
 
 {% block extra_css %}
 <style>
-    /* ══════════════════════════════════════════
-       PAGE LAYOUT
-    ══════════════════════════════════════════ */
-    .detail-page {
-        padding: 40px 0 100px;
-    }
+    .pd { padding-bottom: var(--space-8); }
+    .pd-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
 
-    .detail-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 64px;
-        align-items: start;
-    }
-
-    /* ══════════════════════════════════════════
-       BREADCRUMB
-    ══════════════════════════════════════════ */
-    .detail-breadcrumb {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        color: var(--color-text-muted);
-        letter-spacing: 0.04em;
-        margin-bottom: 32px;
-    }
-    .detail-breadcrumb a { transition: color var(--transition); }
-    .detail-breadcrumb a:hover { color: var(--color-accent); }
-    .detail-breadcrumb span { color: var(--color-text-muted); }
-
-    /* ══════════════════════════════════════════
-       GALLERY
-    ══════════════════════════════════════════ */
-    .gallery-wrap {
-        position: sticky;
-        top: calc(var(--nav-h) + 24px);
-    }
-
+    /* Gallery */
+    .gallery-wrap { position: sticky; top: calc(var(--header-h) + 24px); }
     .gallery-main {
-        position: relative;
-        aspect-ratio: 1 / 1;
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        margin-bottom: 12px;
-        cursor: zoom-in;
+        position: relative; aspect-ratio: 1 / 1; overflow: hidden;
+        border-radius: 20px; background: var(--ink-100);
     }
-    .gallery-main img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        display: block;
-    }
-    .gallery-main:hover img { transform: scale(1.04); }
-    .gallery-main-placeholder {
-        width: 100%; height: 100%;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 96px; color: color-mix(in srgb, var(--color-text) 6%, transparent);
-        background: linear-gradient(135deg, var(--color-surface-2), var(--color-surface));
-    }
-
-    .gallery-badges {
-        position: absolute;
-        top: 16px;
-        left: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        z-index: 2;
-    }
-
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(120% 90% at 50% 20%, #fff 0%, var(--ink-100) 70%); color: var(--ink-900); }
+    .gallery-ph svg { width: 28%; height: 28%; opacity: .12; }
+    .gallery-badges { position: absolute; top: 18px; left: 18px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .gallery-badges .badge:not(.badge-red):not(.badge-gold) { background: #fff; color: var(--ink-800); box-shadow: var(--shadow-xs); }
     .gallery-nav {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 38px;
-        height: 38px;
-        background: rgba(17,17,17,0.75);
-        border: 1px solid rgba(255,255,255,0.35);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #FFFFFF;
-        cursor: pointer;
-        z-index: 3;
-        transition: all var(--transition);
-        font-size: 14px;
+        position: absolute; top: 50%; transform: translateY(-50%);
+        width: 44px; height: 44px; border-radius: 50%; border: 0;
+        background: rgba(255,255,255,.92); color: var(--ink-900); box-shadow: var(--shadow);
+        display: flex; align-items: center; justify-content: center; font-size: 18px;
+        transition: background var(--transition);
     }
-    .gallery-nav:hover { background: var(--color-primary); border-color: var(--color-accent); color: var(--color-on-primary); }
-    .gallery-nav-prev { left: 12px; }
-    .gallery-nav-next { right: 12px; }
+    .gallery-nav:hover { background: #fff; }
+    .gallery-nav-prev { left: 16px; }
+    .gallery-nav-next { right: 16px; }
+    .gallery-counter { position: absolute; bottom: 16px; right: 16px; padding: 4px 10px; border-radius: 999px; background: rgba(10,12,16,.6); color: #fff; font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .gallery-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+    .gallery-thumb { aspect-ratio: 1; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--ink-100); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color var(--transition), opacity var(--transition); opacity: .7; }
+    .gallery-thumb:hover { opacity: 1; }
+    .gallery-thumb.active { outline-color: var(--ink-900); opacity: 1; }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
-    .gallery-thumbs {
-        display: flex;
-        gap: 8px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        scrollbar-width: none;
-    }
-    .gallery-thumbs::-webkit-scrollbar { display: none; }
-    .gallery-thumb {
-        flex-shrink: 0;
-        width: 72px;
-        height: 72px;
-        border-radius: var(--radius);
-        overflow: hidden;
-        border: 2px solid transparent;
-        cursor: pointer;
-        transition: border-color var(--transition);
-        background: var(--color-surface);
-    }
-    .gallery-thumb img {
-        width: 100%; height: 100%;
-        object-fit: cover;
-        transition: opacity var(--transition);
-    }
-    .gallery-thumb:not(.active) img { opacity: 0.55; }
-    .gallery-thumb.active { border-color: var(--color-accent); }
-    .gallery-thumb:hover { border-color: var(--color-border-strong); }
-    .gallery-thumb.active:hover { border-color: var(--color-accent); }
+    /* Info panel */
+    .pd-brand { display: inline-block; font-size: 14px; font-weight: 500; color: var(--color-text-muted); margin-bottom: 10px; }
+    .pd-brand:hover { color: var(--color-accent); }
+    .pd-title { font-size: clamp(30px, 3.4vw, 42px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; }
+    .rating-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; color: var(--color-text-muted); }
+    .rating-row a { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+    .stars { display: inline-flex; gap: 1px; }
+    .star { color: var(--ink-300); font-size: 15px; }
+    .star.filled { color: #F5A524; }
 
-    /* Counter dot */
-    .gallery-counter {
-        position: absolute;
-        bottom: 12px;
-        right: 16px;
-        font-size: 11px;
-        font-family: var(--font-mono);
-        color: #FFFFFF;
-        background: rgba(17,17,17,0.75);
-        padding: 4px 10px;
-        border-radius: var(--radius-pill);
-        z-index: 2;
-    }
+    .price-block { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .price-main { font-family: var(--font-display); font-size: 32px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .price-compare { font-size: 18px; color: var(--color-text-subtle); text-decoration: line-through; font-variant-numeric: tabular-nums; }
+    .price-save { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: var(--color-accent); background: var(--color-primary-soft); }
+    .price-note { margin-top: 6px; font-size: 13.5px; color: var(--color-text-subtle); }
 
-    /* ══════════════════════════════════════════
-       PRODUCT INFO PANEL
-    ══════════════════════════════════════════ */
-    .product-panel {}
-
-    .product-meta-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 12px;
-        flex-wrap: wrap;
-    }
-    .product-brand-link {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--color-accent);
-        border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-        padding-bottom: 1px;
-        transition: color var(--transition);
-    }
-    .product-brand-link:hover { color: var(--color-accent-hover); }
-
-    .product-title {
-        font-family: var(--font-display);
-        font-size: clamp(26px, 3.5vw, 38px);
-        font-weight: 700;
-        color: var(--color-text);
-        line-height: 1.1;
-        letter-spacing: -0.02em;
-        margin-bottom: 16px;
-    }
-
-    /* Rating row */
-    .rating-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-bottom: 24px;
-    }
-    .stars {
-        display: flex;
-        gap: 2px;
-    }
-    .star {
-        font-size: 14px;
-        color: var(--color-text-muted);
-    }
-    .star.filled { color: var(--color-accent); }
-    .rating-count {
-        font-size: 12px;
-        color: var(--color-text-muted);
-    }
-    .rating-count a {
-        color: var(--color-accent);
-        border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-    }
-
-    /* Price block */
-    .price-block {
-        display: flex;
-        align-items: baseline;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 24px;
-        padding: 20px 24px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-    }
-    .price-main {
-        font-family: var(--font-display);
-        font-size: 34px;
-        font-weight: 700;
-        color: var(--color-text);
-        line-height: 1;
-    }
-    .price-compare {
-        font-size: 18px;
-        color: var(--color-text-muted);
-        text-decoration: line-through;
-    }
-    .price-save {
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--color-danger-text);
-        background: color-mix(in srgb, var(--color-danger) 18%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
-        padding: 3px 10px;
-        border-radius: var(--radius-pill);
-    }
-
-    /* Stock indicator */
-    .stock-indicator {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 500;
-        margin-bottom: 24px;
-    }
-    .stock-dot {
-        width: 8px; height: 8px;
-        border-radius: 50%;
-        flex-shrink: 0;
-    }
-    .stock-in  .stock-dot { background: var(--color-success-text); box-shadow: 0 0 8px color-mix(in srgb, var(--color-success) 50%, transparent); }
-    .stock-low .stock-dot { background: var(--color-primary); box-shadow: 0 0 8px color-mix(in srgb, var(--color-primary) 50%, transparent); }
-    .stock-out .stock-dot { background: var(--color-danger-text); }
+    .stock-indicator { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 14px; font-weight: 500; }
+    .stock-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent); }
     .stock-in  { color: var(--color-success-text); }
-    .stock-low { color: var(--color-accent-hover); }
+    .stock-low { color: var(--color-warning-text); }
     .stock-out { color: var(--color-danger-text); }
 
-    /* Short description */
-    .product-short-desc {
-        font-size: 14.5px;
-        color: var(--color-text-muted);
-        line-height: 1.75;
-        margin-bottom: 24px;
-        padding-bottom: 24px;
-        border-bottom: 1px solid var(--color-border);
-    }
+    .pd-short { margin-top: 20px; font-size: 16.5px; line-height: 1.65; color: var(--color-text-2); }
 
-    /* Specs pills */
-    .spec-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 24px;
-    }
-    .spec-pill {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 14px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-pill);
-        font-size: 12px;
-        color: var(--color-text-muted);
-    }
-    .spec-pill strong { color: var(--color-text); font-weight: 600; }
+    .pd-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 24px; }
+    .pd-spec { padding: 12px 14px; border-radius: 12px; background: var(--ink-50); border: 1px solid var(--ink-150); }
+    .pd-spec dt { font-size: 12.5px; color: var(--color-text-subtle); }
+    .pd-spec dd { margin-top: 2px; font-size: 15px; font-weight: 600; color: var(--color-text); }
 
-    /* Variant selector */
-    .variant-section { margin-bottom: 24px; }
-    .variant-label {
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--color-text-muted);
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .variant-label span { color: var(--color-text); }
-    .variant-options {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
+    .pd-divider { height: 1px; background: var(--ink-150); margin: 28px 0; }
+
+    .variant-label { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+    .variant-label span { font-weight: 400; color: var(--color-text-muted); }
+    .variant-options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
     .variant-btn {
-        padding: 8px 18px;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--color-text-muted);
-        cursor: pointer;
-        transition: all var(--transition);
-        font-family: var(--font-body);
+        height: 42px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+        font: inherit; font-size: 14px; font-weight: 500; color: var(--color-text);
+        background: #fff; border: 1px solid var(--ink-200);
+        transition: border-color var(--transition), box-shadow var(--transition);
     }
-    .variant-btn:hover { border-color: var(--color-border-strong); color: var(--color-text); }
-    .variant-btn.selected {
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border-color: var(--color-accent);
-        color: var(--color-accent-hover);
-    }
-    .variant-btn:disabled {
-        opacity: 0.3;
-        cursor: not-allowed;
-        text-decoration: line-through;
-    }
+    .variant-btn:hover { border-color: var(--ink-400); }
+    .variant-btn.selected { border-color: var(--ink-900); box-shadow: inset 0 0 0 1px var(--ink-900); }
+    .variant-btn.disabled { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
 
-    /* Add to cart form */
-    .atc-form { margin-bottom: 16px; }
-    .qty-row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 16px;
-    }
-    .qty-label {
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--color-text-muted);
-        white-space: nowrap;
-    }
-    .qty-control {
-        display: flex;
-        align-items: center;
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        overflow: hidden;
-    }
-    .qty-btn {
-        width: 38px;
-        height: 38px;
-        background: none;
-        border: none;
-        color: var(--color-text-muted);
-        font-size: 18px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all var(--transition);
-        font-family: var(--font-body);
-    }
-    .qty-btn:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 6%, transparent); }
-    .qty-input {
-        width: 48px;
-        text-align: center;
-        background: none;
-        border: none;
-        border-left: 1px solid var(--color-border);
-        border-right: 1px solid var(--color-border);
-        color: var(--color-text);
-        font-size: 15px;
-        font-weight: 600;
-        font-family: var(--font-mono);
-        padding: 0;
-        height: 38px;
-        -moz-appearance: textfield;
-    }
-    .qty-input::-webkit-inner-spin-button,
-    .qty-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .atc-form { display: flex; gap: 12px; }
+    .qty-control { display: inline-flex; align-items: center; height: 54px; border: 1px solid var(--ink-200); border-radius: 12px; background: #fff; }
+    .qty-btn { width: 44px; height: 100%; border: 0; background: none; color: var(--ink-700); display: flex; align-items: center; justify-content: center; font-size: 18px; border-radius: 12px; }
+    .qty-btn:hover { background: var(--ink-50); color: var(--ink-900); }
+    .qty-input { width: 40px; height: 100% !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; text-align: center; font-size: 16px !important; font-weight: 600; -moz-appearance: textfield; background: transparent !important; }
+    .qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .atc-btn { flex: 1; height: 54px; font-size: 16px; border-radius: 12px; }
 
-    .atc-btn {
-        width: 100%;
-        padding: 16px 32px;
-        background: var(--color-primary);
-        color: var(--color-on-primary);
-        border: none;
-        border-radius: var(--radius);
-        font-size: 15px;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        cursor: pointer;
-        transition: all var(--transition);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        font-family: var(--font-body);
-    }
-    .atc-btn:hover:not(:disabled) {
-        background: var(--color-primary-hover);
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-hover);
-    }
-    .atc-btn:disabled {
-        background: var(--color-surface-2);
-        color: var(--color-text-muted);
-        cursor: not-allowed;
-        border: 1px solid var(--color-border);
-        transform: none;
-        box-shadow: none;
-    }
+    .trust-list { display: grid; gap: 14px; margin-top: 28px; padding: 20px; border-radius: 16px; background: var(--ink-50); }
+    .trust-item { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--color-text-2); }
+    .trust-item strong { display: block; color: var(--color-text); font-weight: 600; font-size: 14.5px; }
+    .trust-ico { width: 38px; height: 38px; border-radius: 10px; background: #fff; border: 1px solid var(--ink-150); display: flex; align-items: center; justify-content: center; color: var(--ink-800); flex-shrink: 0; }
+    .trust-ico .icon { font-size: 19px; }
+    .sku { margin-top: 18px; font-size: 13px; color: var(--color-text-subtle); }
 
-    /* Trust row */
-    .trust-row {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-        margin-top: 16px;
-    }
-    .trust-chip {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 11px;
-        background: color-mix(in srgb, var(--color-text) 6%, transparent);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-pill);
-        font-size: 11px;
-        color: var(--color-text-muted);
-    }
-
-    /* ══════════════════════════════════════════
-       PRODUCT TABS
-    ══════════════════════════════════════════ */
-    .tabs-section { margin-top: 60px; }
-    .tabs-nav {
-        display: flex;
-        gap: 0;
-        border-bottom: 1px solid var(--color-border);
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
-    .tabs-nav::-webkit-scrollbar { display: none; }
-    .tab-btn {
-        padding: 14px 24px;
-        background: none;
-        border: none;
-        border-bottom: 2px solid transparent;
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--color-text-muted);
-        cursor: pointer;
-        white-space: nowrap;
-        transition: all var(--transition);
-        font-family: var(--font-body);
-        letter-spacing: 0.04em;
-        margin-bottom: -1px;
-    }
+    /* Tabs */
+    .tabs-section { margin-top: var(--space-8); }
+    .tabs-nav { display: flex; gap: 28px; border-bottom: 1px solid var(--ink-200); }
+    .tab-btn { position: relative; padding: 14px 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--color-text-muted); cursor: pointer; }
     .tab-btn:hover { color: var(--color-text); }
-    .tab-btn.active {
-        color: var(--color-accent-hover);
-        border-bottom-color: var(--color-accent);
-    }
-    .tab-panel { display: none; padding: 36px 0; }
-    .tab-panel.active { display: block; }
-    .tab-content {
-        font-size: 14.5px;
-        color: var(--color-text-muted);
-        line-height: 1.8;
-        max-width: 720px;
-    }
-    .tab-content h4 {
-        font-family: var(--font-display);
-        font-size: 18px;
-        color: var(--color-text);
-        margin: 24px 0 10px;
-        font-weight: 600;
-    }
-    .tab-content h4:first-child { margin-top: 0; }
+    .tab-btn.active { color: var(--color-text); font-weight: 600; }
+    .tab-btn.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink-900); border-radius: 2px; }
+    .tab-panel { display: none; padding: 32px 0 0; }
+    .tab-panel.active { display: block; animation: fadeIn .2s ease; }
+    .tab-content { max-width: 760px; font-size: 16px; line-height: 1.75; color: var(--color-text-2); }
+    .tab-content p + p { margin-top: 1em; }
+    .specs-table td { padding: 14px 18px; font-size: 14.5px; }
+    .specs-table td:first-child { width: 220px; color: var(--color-text-muted); }
+    .specs-table td:last-child { font-weight: 500; }
 
-    /* Specs table */
-    .specs-wrap { max-width: 640px; }
-    .specs-table td { font-size: 14px; }
-    .specs-table td:first-child {
-        width: 42%;
-        font-weight: 700;
-        color: var(--color-text);
-        border-left: 4px solid var(--color-brand-red);
-    }
-    .specs-table td:last-child { color: var(--color-text); }
+    /* Reviews */
+    .reviews-header { display: grid; grid-template-columns: 200px 1fr; gap: 40px; align-items: center; padding: 28px; border-radius: 16px; background: var(--ink-50); margin-bottom: 24px; max-width: 760px; }
+    .reviews-summary { text-align: center; }
+    .reviews-big-num { font-family: var(--font-display); font-size: 52px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+    .reviews-total { margin-top: 6px; font-size: 13.5px; color: var(--color-text-muted); }
+    .breakdown-row { display: grid; grid-template-columns: 32px 1fr 28px; align-items: center; gap: 10px; font-size: 13px; color: var(--color-text-muted); margin: 6px 0; }
+    .breakdown-bar-wrap { height: 6px; border-radius: 3px; background: var(--ink-200); overflow: hidden; }
+    .breakdown-bar { height: 100%; background: #F5A524; border-radius: 3px; }
+    .review-card { max-width: 760px; padding: 22px 0; border-bottom: 1px solid var(--ink-150); }
+    .review-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .reviewer-info { display: flex; align-items: center; gap: 12px; }
+    .reviewer-avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--ink-900); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+    .reviewer-name { font-size: 14.5px; font-weight: 600; }
+    .reviewer-date { font-size: 13px; color: var(--color-text-subtle); }
+    .review-verified { font-size: 12.5px; font-weight: 500; color: var(--color-success-text); }
+    .review-title { font-size: 15.5px; font-weight: 600; margin-bottom: 4px; }
+    .review-body { font-size: 15px; line-height: 1.65; color: var(--color-text-2); }
 
-    /* ══════════════════════════════════════════
-       REVIEWS
-    ══════════════════════════════════════════ */
-    .reviews-header {
-        display: flex;
-        align-items: flex-start;
-        gap: 48px;
-        margin-bottom: 40px;
-        flex-wrap: wrap;
-    }
-    .reviews-summary {
-        text-align: center;
-        flex-shrink: 0;
-    }
-    .reviews-big-num {
-        font-family: var(--font-display);
-        font-size: 64px;
-        font-weight: 700;
-        color: var(--color-text);
-        line-height: 1;
-        margin-bottom: 8px;
-    }
-    .reviews-big-stars { margin-bottom: 6px; }
-    .reviews-total { font-size: 12px; color: var(--color-text-muted); }
+    /* Related */
+    .related-section { margin-top: var(--space-8); }
+    .related-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: var(--space-6); gap: 16px; }
 
-    .reviews-breakdown { flex: 1; min-width: 240px; }
-    .breakdown-row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 8px;
-        font-size: 12px;
-        color: var(--color-text-muted);
-    }
-    .breakdown-label { width: 32px; text-align: right; flex-shrink: 0; }
-    .breakdown-bar-wrap {
-        flex: 1;
-        height: 6px;
-        background: var(--color-surface-2);
-        border-radius: var(--radius-pill);
-        overflow: hidden;
-    }
-    .breakdown-bar {
-        height: 100%;
-        background: var(--color-primary);
-        border-radius: var(--radius-pill);
-        transition: width 0.6s ease;
-    }
-    .breakdown-count { width: 20px; flex-shrink: 0; }
-
-    .review-card {
-        padding: 24px 0;
-        border-bottom: 1px solid var(--color-border);
-    }
-    .review-card:last-child { border-bottom: none; }
-    .review-meta {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 8px;
-        flex-wrap: wrap;
-    }
-    .reviewer-info { display: flex; align-items: center; gap: 10px; }
-    .reviewer-avatar {
-        width: 36px; height: 36px;
-        background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
-        border-radius: 50%;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 14px; font-weight: 700; color: var(--color-accent);
-        flex-shrink: 0;
-    }
-    .reviewer-name { font-size: 14px; font-weight: 600; color: var(--color-text); }
-    .reviewer-date { font-size: 11px; color: var(--color-text-muted); margin-top: 1px; }
-    .review-stars { display: flex; gap: 2px; }
-    .review-verified {
-        font-size: 11px;
-        color: var(--color-success-text);
-        background: color-mix(in srgb, var(--color-success) 20%, transparent);
-        border: 1px solid color-mix(in srgb, var(--color-success) 30%, transparent);
-        padding: 2px 9px;
-        border-radius: var(--radius-pill);
-    }
-    .review-title {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--color-text);
-        margin-bottom: 6px;
-    }
-    .review-body {
-        font-size: 13.5px;
-        color: var(--color-text-muted);
-        line-height: 1.7;
-    }
-
-    .no-reviews-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.3; }
-
-    /* ══════════════════════════════════════════
-       RELATED PRODUCTS
-    ══════════════════════════════════════════ */
-    .related-section {
-        margin-top: 80px;
-        padding-top: 60px;
-        border-top: 1px solid var(--color-border);
-    }
-    .related-head {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 32px;
-    }
-
-    .related-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-    }
-
-    .related-card {
-        background: var(--color-surface);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius-lg);
-        overflow: hidden;
-        text-decoration: none;
-        transition: all var(--transition);
-    }
-    .related-card:hover {
-        border-color: var(--color-border-strong);
-        transform: translateY(-3px);
-        box-shadow: var(--shadow);
-    }
-    .related-img {
-        aspect-ratio: 4/3;
-        overflow: hidden;
-        background: var(--color-surface-2);
-    }
-    .related-img img {
-        width: 100%; height: 100%;
-        object-fit: cover;
-        transition: transform 0.4s ease;
-    }
-    .related-card:hover .related-img img { transform: scale(1.05); }
-    .related-img-ph {
-        width: 100%; height: 100%;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 40px; color: color-mix(in srgb, var(--color-text) 6%, transparent);
-    }
-    .related-info { padding: 14px 16px; }
-    .related-name {
-        font-family: var(--font-display);
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--color-text);
-        margin-bottom: 6px;
-        line-height: 1.3;
-    }
-    .related-price {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--color-accent-hover);
-    }
-
-    /* ══════════════════════════════════════════
-       RESPONSIVE
-    ══════════════════════════════════════════ */
-    @media (max-width: 1024px) {
-        .detail-grid { grid-template-columns: 1fr; gap: 40px; }
+    @media (max-width: 960px) {
+        .pd-grid { grid-template-columns: 1fr; gap: 32px; }
         .gallery-wrap { position: static; }
-        .related-grid { grid-template-columns: repeat(2, 1fr); }
     }
     @media (max-width: 640px) {
-        .related-grid { grid-template-columns: repeat(2, 1fr); }
-        .reviews-header { gap: 24px; }
-        .reviews-big-num { font-size: 48px; }
-        .trust-row { gap: 6px; }
+        .gallery-main { border-radius: 16px; }
+        .atc-form { flex-wrap: wrap; }
+        .qty-control { height: 52px; }
+        .atc-btn { height: 52px; }
+        .reviews-header { grid-template-columns: 1fr; gap: 20px; padding: 22px; }
+        .specs-table td:first-child { width: 42%; }
+        .tabs-nav { gap: 22px; overflow-x: auto; }
+        .tab-btn { white-space: nowrap; }
     }
 </style>
 {% endblock %}
 
-
 {% block content %}
-<div class="detail-page">
+<div class="pd">
 <div class="container">
 
-    <!-- Breadcrumb -->
-    <nav class="detail-breadcrumb" aria-label="Breadcrumb">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="{% url 'products:home' %}">Home</a>
-        <span>›</span>
-        <a href="{% url 'products:list' %}">Products</a>
+        <span class="breadcrumb-sep">/</span>
+        <a href="{% url 'products:list' %}">Shop</a>
         {% if product.category %}
-            <span>›</span>
-            <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="{% url 'products:list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
         {% endif %}
-        <span>›</span>
-        <span style="color: var(--color-text-muted);">{{ product.name }}</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-current">{{ product.name }}</span>
     </nav>
 
-    <!-- Main Detail Grid -->
-    <div class="detail-grid">
+    <div class="pd-grid">
 
-        <!-- ══ GALLERY ══ -->
+        <!-- Gallery -->
         <div class="gallery-wrap">
             <div class="gallery-main" id="galleryMain">
                 {% if product.get_main_image %}
-                    <img src="{{ product.get_main_image.image.url }}"
-                         alt="{{ product.name }}"
-                         id="mainImage">
+                    <img src="{{ product.get_main_image.image.url }}" alt="{{ product.name }}" id="mainImage">
                 {% else %}
-                    <div class="gallery-main-placeholder">🎱</div>
+                    <div class="gallery-ph" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="9.2" r="3.6" fill="#fff"/><text x="12" y="10.9" text-anchor="middle" font-size="4.6" font-weight="700" font-family="Inter, sans-serif" fill="currentColor">8</text></svg></div>
                 {% endif %}
 
-                <!-- Badges -->
                 <div class="gallery-badges">
-                    {% if product.is_on_sale %}
-                        <span class="badge badge-red">−{{ product.discount_percentage }}%</span>
-                    {% endif %}
-                    {% if product.is_new_arrival %}
-                        <span class="badge badge-green">New Arrival</span>
-                    {% endif %}
-                    {% if product.is_limited_edition %}
-                        <span class="badge badge-gold">Limited Edition</span>
-                    {% endif %}
-                    {% if product.is_bestseller %}
-                        <span class="badge badge-gold">Bestseller</span>
-                    {% endif %}
+                    {% if product.is_on_sale %}<span class="badge badge-red">−{{ product.discount_percentage }}%</span>{% endif %}
+                    {% if product.is_new_arrival %}<span class="badge">New arrival</span>{% endif %}
+                    {% if product.is_bestseller %}<span class="badge">Bestseller</span>{% endif %}
+                    {% if product.is_limited_edition %}<span class="badge badge-gold">Limited edition</span>{% endif %}
                 </div>
 
                 {% if product.images.count > 1 %}
-                    <button class="gallery-nav gallery-nav-prev" onclick="changeSlide(-1)" aria-label="Previous image">‹</button>
-                    <button class="gallery-nav gallery-nav-next" onclick="changeSlide(1)" aria-label="Next image">›</button>
+                    <button class="gallery-nav gallery-nav-prev" onclick="changeSlide(-1)" aria-label="Previous image"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+                    <button class="gallery-nav gallery-nav-next" onclick="changeSlide(1)" aria-label="Next image"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
                     <span class="gallery-counter" id="galleryCounter">1 / {{ product.images.count }}</span>
                 {% endif %}
             </div>
 
-            <!-- Thumbnails -->
             {% if product.images.count > 1 %}
             <div class="gallery-thumbs" id="galleryThumbs">
                 {% for image in product.get_all_images %}
-                <div class="gallery-thumb {% if forloop.first %}active{% endif %}"
-                     onclick="goToSlide({{ forloop.counter0 }})">
-                    <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}">
-                </div>
+                <button type="button" class="gallery-thumb {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.counter0 }})" aria-label="Show image {{ forloop.counter }}" style="border:0;padding:0;">
+                    <img src="{{ image.image.url }}" alt="">
+                </button>
                 {% endfor %}
             </div>
             {% endif %}
         </div>
 
-
-        <!-- ══ PRODUCT PANEL ══ -->
+        <!-- Info -->
         <div class="product-panel">
+            {% if product.brand %}
+                <a href="{% url 'products:brand' product.brand.slug %}" class="pd-brand">{{ product.brand.name }}</a>
+            {% endif %}
+            <h1 class="pd-title">{{ product.name }}</h1>
 
-            <!-- Brand + badges row -->
-            <div class="product-meta-row">
-                {% if product.brand %}
-                    <a href="{% url 'products:brand' product.brand.slug %}" class="product-brand-link">
-                        {{ product.brand.name }}
-                    </a>
-                {% endif %}
-                {% if product.sku %}
-                    <span class="spec-pill" style="font-family: var(--font-mono); font-size: 11px;">
-                        SKU: {{ product.sku }}
-                    </span>
-                {% endif %}
-            </div>
-
-            <!-- Title -->
-            <h1 class="product-title">{{ product.name }}</h1>
-
-            <!-- Rating row -->
             {% if product.average_rating %}
             <div class="rating-row">
-                <div class="stars">
-                    {% for i in "12345" %}
-                        <span class="star {% if product.average_rating >= forloop.counter %}filled{% endif %}">★</span>
-                    {% endfor %}
-                </div>
-                <span class="rating-count">
-                    {{ product.average_rating }}/5 &nbsp;·&nbsp;
-                    <a href="#reviews">{{ product.review_count }} review{{ product.review_count|pluralize }}</a>
+                <span class="stars" aria-label="Rated {{ product.average_rating }} out of 5">
+                    {% for i in "12345" %}<span class="star {% if product.average_rating >= forloop.counter %}filled{% endif %}">★</span>{% endfor %}
                 </span>
+                <span>{{ product.average_rating }} · <a href="#reviews">{{ product.review_count }} review{{ product.review_count|pluralize }}</a></span>
             </div>
             {% endif %}
 
-            <!-- Price block -->
             <div class="price-block">
-                <span class="price-main">NPR {{ product.price|floatformat:0 }}</span>
+                <span class="price-main">NPR {{ product.price|npr }}</span>
                 {% if product.is_on_sale %}
-                    <span class="price-compare">NPR {{ product.compare_at_price|floatformat:0 }}</span>
+                    <span class="price-compare">NPR {{ product.compare_at_price|npr }}</span>
                     <span class="price-save">Save {{ product.discount_percentage }}%</span>
                 {% endif %}
             </div>
 
-            <!-- Stock status -->
             {% if product.is_in_stock %}
                 {% if product.is_low_stock %}
-                    <div class="stock-indicator stock-low">
-                        <span class="stock-dot"></span>
-                        Only {{ product.stock_quantity }} left — order soon
-                    </div>
+                    <div class="stock-indicator stock-low"><span class="stock-dot"></span>Only {{ product.stock_quantity }} left — order soon</div>
                 {% else %}
-                    <div class="stock-indicator stock-in">
-                        <span class="stock-dot"></span>
-                        In Stock
-                    </div>
+                    <div class="stock-indicator stock-in"><span class="stock-dot"></span>In stock, ready to ship</div>
                 {% endif %}
             {% else %}
-                <div class="stock-indicator stock-out">
-                    <span class="stock-dot"></span>
-                    Out of Stock
-                </div>
+                <div class="stock-indicator stock-out"><span class="stock-dot"></span>Out of stock</div>
             {% endif %}
 
-            <!-- Short description -->
             {% if product.short_description %}
-            <p class="product-short-desc">{{ product.short_description }}</p>
+                <p class="pd-short">{{ product.short_description }}</p>
             {% endif %}
 
-            <!-- Spec pills -->
             {% if product.weight_grams or product.length_cm or product.tip_size_mm or product.material or product.joint_type %}
-            <div class="spec-pills">
-                {% if product.weight_grams %}
-                    <span class="spec-pill">⚖️ <strong>{{ product.weight_grams }}g</strong></span>
-                {% endif %}
-                {% if product.length_cm %}
-                    <span class="spec-pill">📏 <strong>{{ product.length_cm }}cm</strong></span>
-                {% endif %}
-                {% if product.tip_size_mm %}
-                    <span class="spec-pill">🎯 Tip: <strong>{{ product.tip_size_mm }}mm</strong></span>
-                {% endif %}
-                {% if product.material %}
-                    <span class="spec-pill">🪵 <strong>{{ product.material }}</strong></span>
-                {% endif %}
-                {% if product.joint_type %}
-                    <span class="spec-pill">🔩 <strong>{{ product.joint_type }}</strong></span>
-                {% endif %}
-            </div>
+            <dl class="pd-specs">
+                {% if product.weight_grams %}<div class="pd-spec"><dt>Weight</dt><dd>{{ product.weight_grams }} g</dd></div>{% endif %}
+                {% if product.length_cm %}<div class="pd-spec"><dt>Length</dt><dd>{{ product.length_cm }} cm</dd></div>{% endif %}
+                {% if product.tip_size_mm %}<div class="pd-spec"><dt>Tip</dt><dd>{{ product.tip_size_mm }} mm</dd></div>{% endif %}
+                {% if product.material %}<div class="pd-spec"><dt>Material</dt><dd>{{ product.material }}</dd></div>{% endif %}
+                {% if product.joint_type %}<div class="pd-spec"><dt>Joint</dt><dd>{{ product.joint_type }}</dd></div>{% endif %}
+            </dl>
             {% endif %}
 
-            <!-- Variants -->
+            <div class="pd-divider"></div>
+
             {% if variants %}
             <div class="variant-section">
-                <p class="variant-label">
-                    Select Option: <span id="selectedVariantName">—</span>
-                </p>
+                <p class="variant-label">Option: <span id="selectedVariantName">choose one</span></p>
                 <div class="variant-options" id="variantOptions">
                     {% for variant in variants %}
                     <button type="button"
@@ -856,7 +266,6 @@
                             onclick="selectVariant(this)"
                             {% if not variant.is_in_stock %}disabled{% endif %}>
                         {{ variant.name }}
-                        {% if not variant.is_in_stock %} — Sold Out{% endif %}
                     </button>
                     {% endfor %}
                 </div>
@@ -864,182 +273,125 @@
             </div>
             {% endif %}
 
-            <!-- Add to cart form -->
-            <form method="post"
-                  action="{% url 'cart:add' product.id %}"
-                  class="atc-form"
-                  id="atcForm">
+            <form method="post" action="{% url 'cart:add' product.id %}" class="atc-form" id="atcForm">
                 {% csrf_token %}
                 <input type="hidden" name="variant_id" id="formVariantId" value="">
-
                 {% if product.is_in_stock %}
-                <div class="qty-row">
-                    <span class="qty-label">Qty</span>
                     <div class="qty-control">
-                        <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
-                        <input type="number"
-                               name="quantity"
-                               id="qtyInput"
-                               class="qty-input"
-                               value="1"
-                               min="1"
-                               max="{{ product.stock_quantity }}">
-                        <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+                        <button type="button" class="qty-btn" onclick="changeQty(-1)" aria-label="Decrease quantity"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button>
+                        <label for="qtyInput" class="sr-only">Quantity</label>
+                        <input type="number" name="quantity" id="qtyInput" class="qty-input" value="1" min="1" max="{{ product.stock_quantity }}">
+                        <button type="button" class="qty-btn" onclick="changeQty(1)" aria-label="Increase quantity"><svg class="icon" aria-hidden="true"><use href="#i-plus-l"/></svg></button>
                     </div>
-                </div>
-                <button type="submit" class="atc-btn" id="atcBtn">
-                    🛒 Add to Cart
-                </button>
+                    <button type="submit" class="btn btn-primary atc-btn" id="atcBtn">
+                        <svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg> Add to cart
+                    </button>
                 {% else %}
-                <button type="button" class="atc-btn" disabled>
-                    Out of Stock
-                </button>
+                    <button type="button" class="btn btn-secondary atc-btn" disabled>Out of stock</button>
                 {% endif %}
             </form>
 
-            <!-- Trust chips -->
-            <div class="trust-row">
-                <span class="trust-chip">🚚 Free delivery over NPR 5,000</span>
-                <span class="trust-chip">🔒 Secure checkout</span>
-                <span class="trust-chip">↩️ Easy returns</span>
+            <div class="trust-list">
+                <div class="trust-item"><span class="trust-ico"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></span><div><strong>Free delivery over NPR 5,000</strong>Delivered across Nepal</div></div>
+                <div class="trust-item"><span class="trust-ico"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><div><strong>Secure checkout</strong>eSewa, card or cash on delivery</div></div>
+                <div class="trust-item"><span class="trust-ico"><svg class="icon" aria-hidden="true"><use href="#i-return"/></svg></span><div><strong>Easy returns</strong>Hassle-free if something's not right</div></div>
             </div>
 
+            {% if product.sku %}<p class="sku">SKU {{ product.sku }}</p>{% endif %}
         </div>
     </div>
 
-
-    <!-- ══ TABS ══ -->
+    <!-- Tabs -->
     <div class="tabs-section">
         <div class="tabs-nav" role="tablist">
             <button class="tab-btn active" onclick="openTab('description', this)" role="tab">Description</button>
             <button class="tab-btn" onclick="openTab('specs', this)" role="tab">Specifications</button>
             {% if reviews %}
-            <button class="tab-btn" onclick="openTab('reviews', this)" role="tab" id="reviewsTabBtn">
-                Reviews ({{ review_count }})
-            </button>
+            <button class="tab-btn" onclick="openTab('reviews', this)" role="tab" id="reviewsTabBtn">Reviews ({{ review_count }})</button>
             {% endif %}
         </div>
 
-        <!-- Description -->
         <div class="tab-panel active" id="tab-description">
-            <div class="tab-content">
-                {{ product.description|linebreaks }}
-            </div>
+            <div class="tab-content">{{ product.description|linebreaks }}</div>
         </div>
 
-        <!-- Specifications -->
         <div class="tab-panel" id="tab-specs">
             <div class="tab-content">
-                <div class="table-wrap specs-wrap"><table class="table specs-table">
+                <div class="table-wrap"><table class="table specs-table">
                     {% if product.brand %}<tr><td>Brand</td><td>{{ product.brand.name }}</td></tr>{% endif %}
-                    {% if product.sku %}<tr><td>SKU</td><td style="font-family: var(--font-mono); font-size: 12px;">{{ product.sku }}</td></tr>{% endif %}
+                    {% if product.sku %}<tr><td>SKU</td><td>{{ product.sku }}</td></tr>{% endif %}
                     {% if product.material %}<tr><td>Material</td><td>{{ product.material }}</td></tr>{% endif %}
                     {% if product.weight_grams %}<tr><td>Weight</td><td>{{ product.weight_grams }} g</td></tr>{% endif %}
                     {% if product.length_cm %}<tr><td>Length</td><td>{{ product.length_cm }} cm</td></tr>{% endif %}
-                    {% if product.tip_size_mm %}<tr><td>Tip Size</td><td>{{ product.tip_size_mm }} mm</td></tr>{% endif %}
-                    {% if product.joint_type %}<tr><td>Joint Type</td><td>{{ product.joint_type }}</td></tr>{% endif %}
+                    {% if product.tip_size_mm %}<tr><td>Tip size</td><td>{{ product.tip_size_mm }} mm</td></tr>{% endif %}
+                    {% if product.joint_type %}<tr><td>Joint type</td><td>{{ product.joint_type }}</td></tr>{% endif %}
                     {% if product.color %}<tr><td>Colour</td><td>{{ product.color }}</td></tr>{% endif %}
-                    {% if product.country_of_origin %}<tr><td>Country of Origin</td><td>{{ product.country_of_origin }}</td></tr>{% endif %}
+                    {% if product.country_of_origin %}<tr><td>Country of origin</td><td>{{ product.country_of_origin }}</td></tr>{% endif %}
                     {% if product.category %}<tr><td>Category</td><td>{{ product.category.name }}</td></tr>{% endif %}
                 </table></div>
             </div>
         </div>
 
-        <!-- Reviews -->
         {% if reviews %}
         <div class="tab-panel" id="tab-reviews">
             <div class="reviews-header">
                 <div class="reviews-summary">
                     <div class="reviews-big-num">{{ average_rating }}</div>
-                    <div class="reviews-big-stars">
-                        <div class="stars" style="justify-content: center;">
-                            {% for i in "12345" %}
-                                <span class="star {% if average_rating >= forloop.counter %}filled{% endif %}">★</span>
-                            {% endfor %}
-                        </div>
+                    <div class="stars" style="justify-content:center;margin-top:6px;">
+                        {% for i in "12345" %}<span class="star {% if average_rating >= forloop.counter %}filled{% endif %}">★</span>{% endfor %}
                     </div>
                     <p class="reviews-total">{{ review_count }} review{{ review_count|pluralize }}</p>
                 </div>
                 <div class="reviews-breakdown">
                     {% for star, count in rating_breakdown.items %}
                     <div class="breakdown-row">
-                        <span class="breakdown-label">{{ star }}★</span>
-                        <div class="breakdown-bar-wrap">
-                            <div class="breakdown-bar"
-                                 style="width: {% if review_count > 0 %}{% widthratio count review_count 100 %}{% else %}0{% endif %}%">
-                            </div>
-                        </div>
-                        <span class="breakdown-count">{{ count }}</span>
+                        <span>{{ star }} ★</span>
+                        <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width: {% if review_count > 0 %}{% widthratio count review_count 100 %}{% else %}0{% endif %}%"></div></div>
+                        <span>{{ count }}</span>
                     </div>
                     {% endfor %}
                 </div>
             </div>
-
+            <div id="reviews">
             {% for review in reviews %}
-            <div class="review-card" id="reviews">
+            <div class="review-card">
                 <div class="review-meta">
                     <div class="reviewer-info">
                         <div class="reviewer-avatar">{{ review.user.get_full_name|first|upper|default:review.user.username|first|upper }}</div>
                         <div>
                             <div class="reviewer-name">{{ review.user.get_full_name|default:review.user.username }}</div>
-                            <div class="reviewer-date">{{ review.created_at|date:"M d, Y" }}</div>
+                            <div class="reviewer-date">{{ review.created_at|date:"M j, Y" }}</div>
                         </div>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <div class="review-stars">
-                            {% for i in "12345" %}
-                                <span class="star {% if review.rating >= forloop.counter %}filled{% endif %}" style="font-size: 13px;">★</span>
-                            {% endfor %}
-                        </div>
-                        {% if review.is_verified_purchase %}
-                            <span class="review-verified">✓ Verified Purchase</span>
-                        {% endif %}
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span class="stars">{% for i in "12345" %}<span class="star {% if review.rating >= forloop.counter %}filled{% endif %}" style="font-size:13px;">★</span>{% endfor %}</span>
+                        {% if review.is_verified_purchase %}<span class="review-verified">Verified purchase</span>{% endif %}
                     </div>
                 </div>
-                {% if review.title %}
-                    <div class="review-title">{{ review.title }}</div>
-                {% endif %}
+                {% if review.title %}<div class="review-title">{{ review.title }}</div>{% endif %}
                 <p class="review-body">{{ review.body }}</p>
             </div>
             {% endfor %}
+            </div>
         </div>
         {% endif %}
     </div>
 
-
-    <!-- ══ RELATED PRODUCTS ══ -->
     {% if related_products %}
-    <div class="related-section">
+    <section class="related-section">
         <div class="related-head">
             <div>
-                <p class="section-label">{{ related_label }}</p>
-                <h2 class="section-title" style="font-size: 28px;">You May Also <em>Like</em></h2>
+                <p class="section-label">{{ related_label|default:"More to explore" }}</p>
+                <h2 class="section-title">You may also like</h2>
             </div>
-            <a href="{% url 'products:list' %}" class="view-all-link" style="font-size: 12px; color: var(--color-accent);">View All →</a>
+            <a href="{% url 'products:list' %}" class="link-arrow">View all <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
         </div>
-        <div class="related-grid">
-            {% for related in related_products %}
-            <a href="{% url 'products:detail' related.slug %}" class="related-card">
-                <div class="related-img">
-                    {% if related.get_main_image %}
-                        <img src="{{ related.get_main_image.image.url }}"
-                             alt="{{ related.name }}"
-                             loading="lazy">
-                    {% else %}
-                        <div class="related-img-ph">🎱</div>
-                    {% endif %}
-                </div>
-                <div class="related-info">
-                    {% if related.brand %}
-                        <div style="font-size: 10px; color: var(--color-accent); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;">{{ related.brand.name }}</div>
-                    {% endif %}
-                    <div class="related-name">{{ related.name }}</div>
-                    <div class="related-price">NPR {{ related.price|floatformat:0 }}</div>
-                </div>
-            </a>
+        <div class="p-grid">
+            {% for product in related_products|slice:":4" %}
+                {% include 'products/_product_card.html' %}
             {% endfor %}
         </div>
-    </div>
+    </section>
     {% endif %}
 
 </div>
@@ -1126,7 +478,7 @@
 
         // Update displayed price if variant has its own price
         if (price) {
-            document.querySelector('.price-main').textContent = 'NPR ' + parseInt(price).toLocaleString();
+            document.querySelector('.price-main').textContent = 'NPR ' + parseInt(price).toLocaleString('en-IN');
         }
     }
 </script>

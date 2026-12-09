@@ -58,7 +58,7 @@ class RegistrationFlowTests(TestCase):
         reg = Registration.objects.get()
         self.assertEqual((reg.full_name, reg.phone, reg.club_or_hall), ('Ram Thapa', '9841234567', 'Self'))
         page = self.client.get(reverse('tournaments:success', args=[self.t.pk]))
-        self.assertContains(page, 'Registration <em class="ok">Successful!</em>', html=False)
+        self.assertContains(page, "<h1>You're registered", html=False)
         self.assertContains(page, 'Self')
 
     def test_club_kept_when_given(self):

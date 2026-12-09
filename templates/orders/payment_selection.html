@@ -1,457 +1,112 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static npr %}
 
-{% block title %}Choose Payment — Snooker Nepal{% endblock %}
+{% block title %}Payment — Snooker Nepal{% endblock %}
 
 {% block extra_css %}
 <style>
-  .payment-page {
-    background: var(--color-bg-alt);
-    min-height: 100vh;
-    padding: 40px 0 60px;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
+  .pay-methods { display: flex; flex-direction: column; gap: 12px; }
+  .pay-method {
+    width: 100%; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 16px;
+    padding: 18px 20px; border-radius: 16px; background: #fff; border: 1px solid var(--ink-200);
+    font: inherit; text-align: left; color: var(--color-text); cursor: pointer;
+    transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
   }
-
-  .payment-container {
-    width: 100%;
-    max-width: 640px;
-    padding: 0 20px;
-    margin: 0 auto;
-  }
-
-  /* Steps */
-  .checkout-steps {
-    display: flex;
-    align-items: center;
-    margin-bottom: 36px;
-  }
-
-  .step {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    font-weight: 600;
-  }
-
-  .step-num {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.72rem;
-    font-weight: 700;
-  }
-
-  .step.done .step-num { background: var(--color-primary); color: var(--color-on-primary); }
-  .step.done .step-label { color: var(--color-text-muted); }
-  .step.active .step-num { background: var(--color-primary); color: var(--color-on-primary); }
-  .step.active .step-label { color: var(--color-text); }
-  .step.inactive .step-num { background: var(--color-border); color: var(--color-text-muted); }
-  .step.inactive .step-label { color: var(--color-text-muted); }
-
-  .step-connector {
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-    margin: 0 12px;
-    max-width: 60px;
-  }
-
-  /* Hero Card */
-  .payment-hero {
-    background: var(--color-panel-dark);
-    border-radius: var(--radius) var(--radius) 0 0;
-    padding: 28px 28px 24px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .payment-hero::before {
-    content: '';
-    position: absolute;
-    top: -40px; right: -40px;
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-success) 12%, transparent);
-    pointer-events: none;
-  }
-
-  .payment-eyebrow {
-    font-size: 0.68rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--color-accent-hover);
-    margin-bottom: 8px;
-    font-weight: 600;
-  }
-
-  .payment-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 4vw, 2.1rem);
-    font-weight: 700;
-    color: #fff;
-    margin-bottom: 20px;
-    letter-spacing: 0.02em;
-  }
-
-  .order-mini {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    padding-top: 16px;
-    border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
-  }
-
-  .order-mini-label {
-    font-size: 0.68rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 4px;
-  }
-
-  .order-mini-value {
-    font-size: 0.875rem;
-    color: color-mix(in srgb, var(--color-text) 85%, transparent);
-    font-weight: 500;
-  }
-
-  .order-mini-total {
-    font-family: var(--font-display);
-    font-size: 1.8rem;
-    color: #fff;
-    font-weight: 600;
-    line-height: 1;
-  }
-
-  .order-mini-currency {
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    font-weight: 400;
-    margin-right: 4px;
-  }
-
-  /* Body */
-  .payment-body {
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-top: none;
-    border-radius: 0 0 var(--radius) var(--radius);
-    box-shadow: var(--shadow);
-  }
-
-  /* Items preview */
-  .items-preview {
-    padding: 20px 28px;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-bg-alt);
-  }
-
-  .items-preview-label {
-    font-size: 0.68rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 12px;
-    font-weight: 600;
-  }
-
-  .item-line {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.82rem;
-    color: var(--color-text);
-    padding: 4px 0;
-  }
-
-  .item-line-qty { color: var(--color-text-muted); margin-left: 4px; }
-  .item-line-price { font-weight: 600; }
-
-  /* Methods */
-  .methods-section {
-    padding: 24px 28px;
-  }
-
-  .methods-label {
-    font-size: 0.68rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: 16px;
-    font-weight: 600;
-  }
-
-  .payment-method-btn {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 16px 20px;
-    border: 1.5px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-surface);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-decoration: none;
-    font-family: var(--font-body);
-    width: 100%;
-    text-align: left;
-    margin-bottom: 10px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .payment-method-btn::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 3px;
-    background: transparent;
-    transition: background 0.2s;
-  }
-
-  .payment-method-btn:hover {
-    border-color: var(--color-primary);
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--color-success) 12%, transparent);
-    transform: translateY(-1px);
-  }
-
-  .payment-method-btn:hover::before { background: var(--color-primary); }
-
-  .payment-method-btn.cod-btn:hover { border-color: var(--color-text); }
-  .payment-method-btn.cod-btn:hover::before { background: var(--color-primary); }
-
-  .method-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    flex-shrink: 0;
-  }
-
-  .icon-stripe { background: color-mix(in srgb, var(--color-stripe) 14%, transparent); }
-  .icon-esewa  { background: color-mix(in srgb, var(--color-success) 14%, transparent); }
-  .icon-cod    { background: var(--color-bg-alt); }
-
-  .method-text { flex: 1; }
-
-  .method-name {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--color-text);
-    margin-bottom: 3px;
-  }
-
-  .method-desc {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    line-height: 1.4;
-  }
-
-  .method-arrow {
-    color: var(--color-text-muted);
-    font-size: 1.1rem;
-    transition: transform 0.2s, color 0.2s;
-  }
-
-  .payment-method-btn:hover .method-arrow {
-    transform: translateX(4px);
-    color: var(--color-accent);
-  }
-
-  .method-divider {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--color-text-muted);
-    font-size: 0.68rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin: 4px 0 10px;
-  }
-
-  .method-divider::before,
-  .method-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--color-border);
-  }
-
-  /* Footer */
-  .payment-footer {
-    padding: 16px 28px 24px;
-    border-top: 1px solid var(--color-border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .back-link {
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: color 0.2s;
-  }
-
-  .back-link:hover { color: var(--color-text); }
-
-  .secure-badge {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.65rem;
-    color: var(--color-text-muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .secure-badge svg { width: 11px; height: 11px; color: var(--color-accent); }
-
-  @media (max-width: 600px) {
-    .payment-hero, .methods-section, .items-preview { padding: 20px 16px; }
-    .payment-footer { padding: 14px 16px 20px; }
-    .order-mini { flex-direction: column; align-items: flex-start; gap: 8px; }
-  }
-  @media (max-width: 480px) {
-    .step { letter-spacing: 0.04em; }
-    .step:not(.active) .step-label { display: none; }
-  }
+  .pay-method:hover { border-color: var(--ink-900); box-shadow: var(--shadow); }
+  .pay-method:active { transform: translateY(1px); }
+  .pm-logo { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; letter-spacing: -0.02em; }
+  .pm-logo .icon { font-size: 22px; }
+  .pm-card { background: #EEF0FF; color: var(--color-stripe); }
+  .pm-esewa { background: var(--color-esewa); color: #fff; font-size: 11.5px !important; }
+  .pm-cod { background: var(--ink-100); color: var(--ink-800); }
+  .pm-name { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+  .pm-desc { margin-top: 2px; font-size: 14px; color: var(--color-text-muted); }
+  .pm-arrow { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ink-100); color: var(--ink-700); transition: background var(--transition), color var(--transition); }
+  .pay-method:hover .pm-arrow { background: var(--ink-900); color: #fff; }
+  .pay-back { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; font-size: 14.5px; font-weight: 500; color: var(--color-text-2); }
+  .pay-back:hover { color: var(--color-text); }
+  .deliver-to { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--ink-200); font-size: 14px; color: var(--color-text-2); line-height: 1.55; }
+  .deliver-to strong { display: block; font-size: 13px; font-weight: 600; color: var(--color-text-subtle); margin-bottom: 4px; }
 </style>
 {% endblock %}
 
 {% block content %}
-<section class="payment-page">
-  <div class="payment-container">
+<section class="flow">
+  <div class="container">
 
-    <!-- Steps -->
-    <div class="checkout-steps">
-      <div class="step done">
-        <div class="step-num">✓</div>
-        <span class="step-label">Details</span>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'products:home' %}">Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <a href="{% url 'cart:detail' %}">Cart</a>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-current">Payment</span>
+    </nav>
+
+    <div class="flow-head">
+      <div>
+        <h1>How would you like to pay?</h1>
+        <p>Your order is saved. Choose a payment method to complete it.</p>
       </div>
-      <div class="step-connector"></div>
-      <div class="step active">
-        <div class="step-num">2</div>
-        <span class="step-label">Payment</span>
-      </div>
-      <div class="step-connector"></div>
-      <div class="step inactive">
-        <div class="step-num">3</div>
-        <span class="step-label">Confirmation</span>
-      </div>
+      <ol class="steps" aria-label="Checkout progress">
+        <li class="step is-done"><span class="step-num"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span><span class="step-label">Details</span></li>
+        <li class="step-line" aria-hidden="true"></li>
+        <li class="step is-current"><span class="step-num">2</span><span class="step-label">Payment</span></li>
+        <li class="step-line" aria-hidden="true"></li>
+        <li class="step"><span class="step-num">3</span><span class="step-label">Confirmation</span></li>
+      </ol>
     </div>
 
-    <!-- Hero -->
-    <div class="on-dark payment-hero">
-      <p class="payment-eyebrow">Step 2 of 2</p>
-      <h1 class="payment-title">Choose Payment Method</h1>
-      <div class="order-mini">
-        <div>
-          <p class="order-mini-label">Order for</p>
-          <p class="order-mini-value">{{ order.full_name }}</p>
-        </div>
-        <div style="text-align:right;">
-          <p class="order-mini-label">Total</p>
-          <p class="order-mini-total">
-            <span class="order-mini-currency">NPR</span>{{ order.total }}
-          </p>
-        </div>
-      </div>
-    </div>
+    <div class="flow-grid">
+      <div>
+        <div class="pay-methods">
+          <a href="{% url 'orders:esewa_checkout' order_number=order.order_number %}" class="pay-method">
+            <span class="pm-logo pm-esewa">eSewa</span>
+            <span><span class="pm-name" style="display:block">eSewa</span><span class="pm-desc" style="display:block">Pay instantly from your eSewa wallet</span></span>
+            <span class="pm-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+          </a>
 
-    <!-- Body -->
-    <div class="payment-body">
+          <a href="{% url 'orders:stripe_checkout' order_number=order.order_number %}" class="pay-method">
+            <span class="pm-logo pm-card"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg></span>
+            <span><span class="pm-name" style="display:block">Credit or debit card</span><span class="pm-desc" style="display:block">Visa, Mastercard, Amex — processed by Stripe</span></span>
+            <span class="pm-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+          </a>
 
-      <!-- Items -->
-      <div class="items-preview">
-        <p class="items-preview-label">{{ order.items.count }} item{{ order.items.count|pluralize }} in order</p>
-        {% for item in order.items.all %}
-        <div class="item-line">
-          <span>{{ item.product_name }}<span class="item-line-qty">× {{ item.quantity }}</span></span>
-          <span class="item-line-price">NPR {{ item.total_price }}</span>
+          <form method="POST" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" name="payment_method" value="cod" class="pay-method">
+              <span class="pm-logo pm-cod"><svg class="icon" aria-hidden="true"><use href="#i-cash"/></svg></span>
+              <span><span class="pm-name" style="display:block">Cash on delivery</span><span class="pm-desc" style="display:block">Pay NPR {{ order.total|npr }} when your order arrives</span></span>
+              <span class="pm-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+            </button>
+          </form>
         </div>
-        {% endfor %}
+
+        <a href="{% url 'cart:detail' %}" class="pay-back"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg> Back to cart</a>
       </div>
 
-      <!-- Methods -->
-      <div class="methods-section">
-        <p class="methods-label">Select a payment method</p>
-
-        <!-- Stripe -->
-        <a href="{% url 'orders:stripe_checkout' order_number=order.order_number %}"
-           class="payment-method-btn">
-          <div class="method-icon icon-stripe">💳</div>
-          <div class="method-text">
-            <p class="method-name">Pay with Stripe</p>
-            <p class="method-desc">Credit / Debit card — Visa, Mastercard, Amex</p>
-          </div>
-          <span class="method-arrow">→</span>
-        </a>
-
-        <div class="method-divider">or</div>
-
-        <!-- eSewa -->
-        <a href="{% url 'orders:esewa_checkout' order_number=order.order_number %}"
-           class="payment-method-btn">
-          <div class="method-icon icon-esewa">⊕</div>
-          <div class="method-text">
-            <p class="method-name">Pay with eSewa</p>
-            <p class="method-desc">Nepal's most popular digital wallet</p>
-          </div>
-          <span class="method-arrow">→</span>
-        </a>
-
-        <div class="method-divider">or</div>
-
-        <!-- COD -->
-        <form method="POST" style="margin:0;">
-          {% csrf_token %}
-          <button type="submit" name="payment_method" value="cod"
-                  class="payment-method-btn cod-btn">
-            <div class="method-icon icon-cod">◎</div>
-            <div class="method-text">
-              <p class="method-name">Cash on Delivery</p>
-              <p class="method-desc">Pay NPR {{ order.total }} when your order arrives</p>
+      <aside class="sum-card" aria-label="Order summary">
+        <h2>Order summary <span>{{ order.items.count }} item{{ order.items.count|pluralize }}</span></h2>
+        <div class="sum-items">
+          {% for item in order.items.all %}
+          <div class="sum-item" style="grid-template-columns: minmax(0,1fr) auto;">
+            <div>
+              <div class="sum-name">{{ item.product_name }}</div>
+              <div class="sum-sub">Qty {{ item.quantity }}</div>
             </div>
-            <span class="method-arrow">→</span>
-          </button>
-        </form>
-
-      </div>
-
-      <!-- Footer -->
-      <div class="payment-footer">
-        <a href="{% url 'cart:detail' %}" class="back-link">
-          ← Back to Cart
-        </a>
-        <span class="secure-badge">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
-          All payments secure & encrypted
-        </span>
-      </div>
-
+            <span class="sum-price">NPR {{ item.total_price|npr }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="sum-grand" style="margin-top:0;padding-top:4px;border-top:0;"><span>Total</span><strong>NPR {{ order.total|npr }}</strong></div>
+        <div class="deliver-to">
+          <strong>Delivering to</strong>
+          {{ order.full_name }}<br>
+          {{ order.address_line1 }}{% if order.address_line2 %}, {{ order.address_line2 }}{% endif %}<br>
+          {{ order.city }}{% if order.state_province %}, {{ order.state_province }}{% endif %}
+        </div>
+        <p class="sum-secure"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> All payments are secure and encrypted</p>
+      </aside>
     </div>
-
   </div>
 </section>
 {% endblock %}
