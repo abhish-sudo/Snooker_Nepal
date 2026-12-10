@@ -53,6 +53,7 @@ class RegisterViewTests(TestCase):
         self.assertEqual(r.status_code, 302)
         self.assertEqual(Registration.objects.get().messages.get().status, WhatsAppMessage.STATUS_FAILED)
 
+    @override_settings(WHATSAPP_BUSINESS_NUMBER="")
     def test_thanks_page(self):
         self.client.post(reverse("registrations:register"), {"name": "Hari", "whatsapp_number": "9801234567"})
         r = self.client.get(reverse("registrations:thanks"))

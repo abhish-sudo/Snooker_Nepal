@@ -2,6 +2,8 @@ from django.views.generic import ListView, DetailView
 from django.db.models import Q, Prefetch, Avg, Count
 from django.shortcuts import get_object_or_404
 
+from tournaments.models import Tournament
+
 from .models import (
     Product, Category, Brand,
     ProductImage, ProductVariant,
@@ -81,6 +83,17 @@ class HomeView(ListView):
 
         # Brand showcase (logos displayed on homepage)
         context['brands'] = Brand.objects.filter(is_active=True).order_by('name')
+
+        # Hero carousel: the next approved tournament, preferring one that is
+        # open for registration right now.
+        upcoming = list(
+            Tournament.objects.filter(is_approved=True, status='upcoming')
+            .order_by('registration_deadline', 'start_date')[:6]
+        )
+        context['hero_tournament'] = next(
+            (t for t in upcoming if t.is_registration_open()),
+            upcoming[0] if upcoming else None,
+        )
 
         # Top-level categories for navigation/hero tiles
         context['categories'] = Category.objects.filter(

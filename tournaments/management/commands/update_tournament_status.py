@@ -7,7 +7,7 @@ class Command(BaseCommand):
     help = 'Auto-update tournament statuses based on today\'s date'
 
     def handle(self, *args, **kwargs):
-        today = timezone.now().date()
+        today = timezone.localdate()  # Nepal date (TIME_ZONE), not UTC
 
         ongoing = Tournament.objects.filter(
             start_date__lte=today,

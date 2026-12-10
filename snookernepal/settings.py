@@ -209,8 +209,8 @@ WHATSAPP_WELCOME_TEMPLATE = 'registration_welcome'
 WHATSAPP_PAYMENT_TEMPLATE = 'payment_request'
 
 # "Message us on WhatsApp" button on the thank-you page.
-# PLACEHOLDER: your WhatsApp business number with 977, e.g. '9779812345678'. Empty hides the button.
-WHATSAPP_BUSINESS_NUMBER = ''
+# WhatsApp business number with 977. Empty hides the button.
+WHATSAPP_BUSINESS_NUMBER = '9779740881222'
 WHATSAPP_PREFILL_TEXT = "Hi Snooker Nepal, I'm {name}. I just registered on your website."
 
 # Payment

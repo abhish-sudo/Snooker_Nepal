@@ -13,18 +13,165 @@
         margin-bottom: var(--space-6);
     }
 
-    /* ── Hero ─────────────────────────────── */
+    /* ── Hero carousel ────────────────────── */
     .home-hero { padding: 16px 0 0; }
-    /* Full-width hero: spans the screen edge to edge */
-    .hero-grid {
-        display: grid; gap: 16px; padding: 0 32px; max-width: none;
-        grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-    }
+    .hero-grid { display: grid; gap: 16px; padding: 0 32px; max-width: none; grid-template-columns: minmax(0, 1fr); }
     .hero-panel { display: none; }
-    @media (min-width: 1400px) {
-        .hero-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(300px, 0.85fr); }
+    @media (min-width: 1200px) {
+        .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); }
         .hero-panel { display: flex; }
     }
+
+    .hero-carousel {
+        position: relative; overflow: hidden; isolation: isolate;
+        border-radius: 24px; background: #0b2a1b; color: #fff;
+        box-shadow: 0 2px 4px rgba(16,19,24,.06), 0 18px 40px -12px rgba(16,19,24,.35);
+    }
+    /* All slides share one grid cell, so the carousel is as tall as its tallest slide */
+    .hero-carousel { display: flex; flex-direction: column; }
+    .hc-track { display: grid; flex: 1; }
+    .hc-slide {
+        grid-area: 1 / 1; position: relative; overflow: hidden;
+        display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 24px;
+        min-height: 620px; padding: 64px 64px 112px;
+        opacity: 0; visibility: hidden;
+        transition: opacity .7s var(--ease-out), visibility 0s linear .7s;
+    }
+    .hc-slide.is-active { opacity: 1; visibility: visible; transition: opacity .7s var(--ease-out), visibility 0s; z-index: 1; }
+    .hc-bg { position: absolute; inset: 0; z-index: -2; transform: scale(1.06); transition: transform 7s linear; }
+    .hc-slide.is-active .hc-bg { transform: scale(1); }
+    .hc-bg-ink {
+        background:
+            radial-gradient(55% 75% at 78% 50%, rgba(193,39,45,.38) 0%, rgba(193,39,45,0) 70%),
+            radial-gradient(80% 120% at 0% 100%, #22262d 0%, #121418 60%),
+            #121418;
+    }
+    .hc-brand::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(5,30,18,.7) 0%, rgba(5,30,18,.25) 55%, rgba(5,30,18,0) 100%); }
+    .hc-event::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(40,4,7,.55) 0%, rgba(40,4,7,.1) 60%); }
+
+    /* Text column: animates in when its slide becomes active */
+    .hc-body { position: relative; z-index: 2; max-width: 600px; }
+    .hc-body > * { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
+    .hc-slide.is-active .hc-body > * { opacity: 1; transform: none; }
+    .hc-slide.is-active .hc-body > :nth-child(2) { transition-delay: .08s; }
+    .hc-slide.is-active .hc-body > :nth-child(3) { transition-delay: .16s; }
+    .hc-slide.is-active .hc-body > :nth-child(4) { transition-delay: .24s; }
+    .hc-slide.is-active .hc-body > :nth-child(n+5) { transition-delay: .32s; }
+
+    .hc-kicker {
+        display: inline-flex; align-items: center; gap: 8px; margin-bottom: 22px;
+        padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: .01em;
+        color: rgba(255,255,255,.92); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
+        backdrop-filter: blur(6px);
+    }
+    .hc-kicker .flag { width: 12px; height: 15px; }
+    .hc-live { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 0 rgba(74,222,128,.7); animation: hcPulse 2s infinite; }
+    @keyframes hcPulse { 70% { box-shadow: 0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+    .hc-title { color: #fff; font-size: clamp(40px, 5.2vw, 72px); font-weight: 700; line-height: 1.0; letter-spacing: -0.04em; }
+    .hc-title-sm { font-size: clamp(30px, 2.9vw, 46px); line-height: 1.06; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .hc-text { margin-top: 18px; max-width: 480px; font-size: 17.5px; line-height: 1.6; color: rgba(255,255,255,.78); }
+    .hc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .hc-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 24px; font-variant-numeric: tabular-nums; }
+    .hc-price strong { font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+    .hc-price s { font-size: 17px; color: rgba(255,255,255,.55); }
+    .hc-save { padding: 4px 10px; border-radius: 999px; background: var(--color-brand-red); font-size: 13px; font-weight: 700; }
+    .hc-meta { display: grid; gap: 10px; margin-top: 20px; }
+    .hc-meta li { display: flex; align-items: center; gap: 10px; font-size: 16px; color: rgba(255,255,255,.85); }
+    .hc-meta .icon { font-size: 17px; opacity: .8; }
+    .hc-facts { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.18); }
+    .hc-facts span { display: block; font-size: 13px; color: rgba(255,255,255,.65); }
+    .hc-facts strong { display: block; margin-top: 2px; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* Product / poster stage on the right */
+    .hc-stage {
+        position: relative; z-index: 1; justify-self: center; align-self: center;
+        width: min(100%, 440px); aspect-ratio: 1; border-radius: 28px; overflow: hidden;
+        background: #fff; box-shadow: 0 40px 80px -24px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08);
+        opacity: 0; transform: translateY(24px) scale(.96) rotate(-2deg);
+        transition: opacity .8s var(--ease-out) .1s, transform .8s var(--ease-out) .1s;
+    }
+    .hc-slide.is-active .hc-stage { opacity: 1; transform: rotate(-2deg); }
+    .hc-stage:hover { transform: rotate(0deg) scale(1.02) !important; transition-duration: .4s; transition-delay: 0s; }
+    .hc-stage img { width: 100%; height: 100%; object-fit: cover; }
+    .hc-stage-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-300); background: radial-gradient(120% 90% at 50% 20%, #fff 0%, var(--ink-150) 75%); }
+    .hc-stage-ph svg { width: 34%; height: 34%; }
+    .hc-stage-event { aspect-ratio: 4 / 5; width: min(100%, 360px); background: rgba(255,255,255,.08); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,.18); }
+    .hc-stage-event img { object-fit: cover; }
+    .hc-ticket {
+        aspect-ratio: auto; width: min(100%, 400px); padding: 36px; display: flex; flex-direction: column;
+        background: linear-gradient(160deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.06) 100%);
+        border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(10px); color: #fff;
+    }
+    .hc-ticket-ico { width: 60px; height: 60px; border-radius: 16px; background: #fff; color: var(--color-brand-red); display: flex; align-items: center; justify-content: center; margin-bottom: 26px; box-shadow: 0 12px 24px -8px rgba(0,0,0,.4); }
+    .hc-ticket-ico .icon { font-size: 30px; }
+    .hc-ticket-k { font-size: 14px; color: rgba(255,255,255,.72); }
+    .hc-ticket-v { margin-top: 4px; font-family: var(--font-display); font-size: clamp(30px, 2.6vw, 40px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .hc-ticket-sep { height: 0; margin: 26px 0 20px; border-top: 1.5px dashed rgba(255,255,255,.3); }
+    .hc-ticket-row { display: flex; justify-content: space-between; font-size: 14px; color: rgba(255,255,255,.8); }
+    .hc-ticket-row b { color: #fff; font-variant-numeric: tabular-nums; }
+    .hc-ticket-bar { height: 6px; margin-top: 10px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; }
+    .hc-ticket-bar i { display: block; height: 100%; min-width: 6px; border-radius: 3px; background: #fff; }
+    .hc-fact-m { display: none; }
+    .hc-ticket-note { margin-top: 10px; font-size: 13px; color: rgba(255,255,255,.7); }
+
+    /* Brand slide: keep the two balls */
+    .hc-brand { grid-template-columns: minmax(0, 1fr); }
+    .hero-stats { display: flex; gap: 40px; margin-top: 44px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.14); }
+    .hero-stat-num { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: #fff; line-height: 1.1; }
+    .hero-stat-label { font-size: 13px; color: rgba(255,255,255,.6); margin-top: 4px; }
+    .hero-ball {
+        position: absolute; z-index: 0; border-radius: 50%; pointer-events: none;
+        width: 320px; height: 320px; right: 9%; top: 15%;
+        background: radial-gradient(circle at 34% 30%, #ff8a8f 0%, #e1343c 22%, #b3161e 55%, #5e070b 100%);
+        box-shadow: 0 50px 80px -20px rgba(0,0,0,.6), inset -20px -30px 60px rgba(0,0,0,.35);
+        animation: hcFloat 7s ease-in-out infinite;
+    }
+    .hero-ball::after { content: ""; position: absolute; left: 22%; top: 16%; width: 26%; height: 18%; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(10px); }
+    .hero-ball-sm {
+        width: 96px; height: 96px; right: 36%; top: 12%;
+        background: radial-gradient(circle at 34% 30%, #fff 0%, #f2f2ee 35%, #c9c8bf 75%, #8e8d84 100%);
+        box-shadow: 0 30px 40px -12px rgba(0,0,0,.55); animation-delay: -2.5s; animation-duration: 6s;
+    }
+    .hero-ball-sm::after { background: rgba(255,255,255,.9); filter: blur(4px); }
+    @keyframes hcFloat { 50% { transform: translateY(-12px); } }
+
+    /* Controls */
+    .hc-controls {
+        position: absolute; z-index: 5; left: 64px; right: 40px; bottom: 36px;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .hc-dots { display: flex; gap: 8px; margin-right: auto; }
+    .hc-dot {
+        position: relative; width: 44px; height: 4px; padding: 10px 0; border: 0; background: none; cursor: pointer;
+    }
+    .hc-dot::before, .hc-dot span { content: ""; position: absolute; left: 0; top: 10px; height: 4px; border-radius: 2px; }
+    .hc-dot::before { right: 0; background: rgba(255,255,255,.28); }
+    .hc-dot span { width: 0; background: #fff; }
+    .hc-dot.is-done span { width: 100%; }
+    .hc-dot.is-active span { animation: hcFill var(--hc-delay, 6.5s) linear forwards; }
+    .hero-carousel.is-paused .hc-dot.is-active span { animation-play-state: paused; }
+    .hero-carousel.is-stopped .hc-dot.is-active span { animation: none; width: 100%; }
+    @keyframes hcFill { from { width: 0; } to { width: 100%; } }
+    .hc-dot:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+    .hc-count { margin-right: 6px; font-size: 13px; color: rgba(255,255,255,.65); font-variant-numeric: tabular-nums; }
+    .hc-count b { color: #fff; font-weight: 600; }
+    .hc-btn {
+        width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22);
+        background: rgba(255,255,255,.08); color: #fff; display: inline-flex; align-items: center; justify-content: center;
+        backdrop-filter: blur(8px); cursor: pointer; transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+    .hc-btn:hover { background: #fff; color: var(--ink-900); border-color: #fff; }
+    .hc-btn:active { transform: scale(.94); }
+    .hc-btn .icon { font-size: 18px; }
+    .hc-btn svg:not(.icon) { width: 16px; height: 16px; fill: currentColor; }
+    .hc-toggle .hc-ico-play { display: none; }
+    .hero-carousel.is-stopped .hc-toggle .hc-ico-play { display: block; }
+    .hero-carousel.is-stopped .hc-toggle .hc-ico-pause { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hc-slide, .hc-bg, .hc-body > *, .hc-stage { transition: none !important; }
+    }
+
     .hero-panel {
         flex-direction: column; border-radius: 24px; padding: 28px;
         background: #fff; border: 1px solid var(--ink-300);
@@ -62,59 +209,6 @@
     .hero-promo strong { display: block; font-size: 17px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.3; max-width: 220px; }
     .hero-promo .link-arrow { margin-top: 12px; color: #fff; font-size: 14px; }
     .hero-promo:hover .link-arrow { gap: 9px; }
-    .hero-main {
-        min-height: 560px; display: flex; align-items: flex-end;
-        border-radius: 24px;
-    }
-    .hero-main::after { background: linear-gradient(90deg, rgba(5,30,18,.78) 0%, rgba(5,30,18,.35) 55%, rgba(5,30,18,0) 100%); }
-    .hero-main .overlay-card-body { position: relative; padding: 56px; max-width: 640px; }
-    .hero-eyebrow {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 6px 12px 6px 8px; margin-bottom: 22px;
-        font-size: 13px; font-weight: 500; color: rgba(255,255,255,.9);
-        background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14);
-        border-radius: 999px; backdrop-filter: blur(6px);
-    }
-    .hero-eyebrow .flag { width: 12px; height: 15px; }
-    .hero-title {
-        color: #fff; font-size: clamp(42px, 5.6vw, 72px); font-weight: 700;
-        line-height: 1.0; letter-spacing: -0.04em;
-    }
-    .hero-text { margin-top: 20px; font-size: 17.5px; line-height: 1.6; color: rgba(255,255,255,.78); max-width: 480px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-    .hero-stats {
-        display: flex; gap: 40px; margin-top: 44px; padding-top: 24px;
-        border-top: 1px solid rgba(255,255,255,.14);
-    }
-    .hero-stat-num { font-family: var(--font-display); font-size: 26px; font-weight: 700; letter-spacing: -0.02em; color: #fff; line-height: 1.1; }
-    .hero-stat-label { font-size: 13px; color: rgba(255,255,255,.6); margin-top: 4px; }
-
-    .hero-ball {
-        position: absolute; z-index: 1; border-radius: 50%; pointer-events: none;
-        width: 300px; height: 300px; right: 7%; top: 16%;
-        background: radial-gradient(circle at 34% 30%, #ff8a8f 0%, #e1343c 22%, #b3161e 55%, #5e070b 100%);
-        box-shadow: 0 50px 80px -20px rgba(0,0,0,.6), inset -20px -30px 60px rgba(0,0,0,.35);
-    }
-    .hero-ball::after {
-        content: ""; position: absolute; left: 22%; top: 16%; width: 26%; height: 18%;
-        border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(10px);
-    }
-    .hero-ball-sm {
-        width: 92px; height: 92px; right: 37%; top: 11%;
-        background: radial-gradient(circle at 34% 30%, #fff 0%, #f2f2ee 35%, #c9c8bf 75%, #8e8d84 100%);
-        box-shadow: 0 30px 40px -12px rgba(0,0,0,.55);
-    }
-    .hero-ball-sm::after { background: rgba(255,255,255,.9); filter: blur(4px); }
-
-    .hero-side-stack { display: grid; grid-template-rows: 1fr 1fr; gap: 16px; }
-    .hero-side { min-height: 0; border-radius: 24px; }
-    .hero-side .overlay-card-body { padding: 28px; }
-    .hero-side-kicker {
-        display: block; margin-bottom: 8px;
-        font-size: 13px; font-weight: 500; color: rgba(255,255,255,.72);
-    }
-    .hero-side .link-arrow { margin-top: 14px; color: #fff; }
-    .hero-side:hover .link-arrow { gap: 9px; }
 
     /* ── Categories ───────────────────────── */
     .cat-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
@@ -205,31 +299,50 @@
     @media (max-width: 1100px) {
         .cat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .hero-ball { width: 220px; height: 220px; right: 4%; }
+    }
+    @media (max-width: 1100px) {
+        .hc-slide { padding: 48px 44px 104px; gap: 16px; min-height: 560px; }
+        .hc-controls { left: 44px; right: 28px; bottom: 30px; }
+        .hero-ball { width: 240px; height: 240px; right: 5%; }
         .hero-ball-sm { right: 30%; }
     }
     @media (max-width: 900px) {
         .hero-grid { grid-template-columns: 1fr; }
-        .hero-side-stack { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
-        .hero-side { min-height: 220px; }
+        .hc-slide { grid-template-columns: 1fr; align-content: start; }
+        .hc-stage { order: -1; justify-self: start; width: 220px; border-radius: 20px; }
+        .hc-stage-event { width: 170px; }
+        .hc-ticket { order: 0; width: 100%; max-width: 420px; padding: 26px; }
         .t-band { grid-template-columns: 1fr; padding: 40px; gap: var(--space-6); }
     }
     @media (max-width: 640px) {
         .home-section { padding: var(--space-7) 0; }
-        .home-hero { padding-top: var(--space-3); }
         .hero-grid { padding: 0 16px; }
-        .hero-main { min-height: 0; border-radius: 20px; }
-        .hero-main::after { background: linear-gradient(180deg, rgba(5,30,18,.1) 0%, rgba(5,30,18,.85) 60%); }
-        .hero-main .overlay-card-body { padding: 180px 22px 26px; }
-        .hero-text { font-size: 16px; }
-        .hero-actions .btn { flex: 1; }
-        .hero-stats { gap: 24px; margin-top: 32px; }
+        .hero-carousel { border-radius: 20px; }
+        .hc-slide { min-height: 0; padding: 28px 22px 92px; gap: 22px; }
+        .hc-brand { padding-top: 190px; }
+        .hc-title { font-size: 40px; }
+        .hc-title-sm { font-size: 30px; }
+        .hc-text { font-size: 16px; margin-top: 14px; }
+        .hc-kicker { margin-bottom: 16px; }
+        .hc-actions { margin-top: 24px; }
+        .hc-actions .btn { flex: 1; padding-left: 14px; padding-right: 14px; }
+        .hc-stage { width: 100%; aspect-ratio: 16 / 11; transform: none !important; }
+        .hc-slide.is-active .hc-stage { transform: none; }
+        .hc-stage-event { width: 100%; aspect-ratio: 16 / 9; }
+        .hc-ticket { display: none; }
+        .hc-fact-m { display: block; }
+        .hc-ticket-ico { width: 48px; height: 48px; margin-bottom: 18px; }
+        .hc-ticket-sep { margin: 18px 0 14px; }
+        .hc-price strong { font-size: 28px; }
+        .hc-facts { gap: 12px 24px; }
+        .hero-stats { gap: 24px; margin-top: 30px; }
         .hero-stat-num { font-size: 22px; }
         .hero-ball { width: 150px; height: 150px; right: 8%; top: 28px; }
         .hero-ball-sm { width: 56px; height: 56px; right: 52%; top: 40px; }
-        .hero-side-stack { grid-template-columns: 1fr; }
-        .hero-side { min-height: 180px; border-radius: 20px; }
-        .hero-side .overlay-card-body { padding: 22px; }
+        .hc-controls { left: 22px; right: 16px; bottom: 22px; gap: 6px; }
+        .hc-dot { width: 26px; }
+        .hc-count { display: none; }
+        .hc-btn { width: 40px; height: 40px; }
         .cat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         .cat-tile { padding: 16px; gap: 14px; }
         .section-head { margin-bottom: var(--space-5); }
@@ -251,66 +364,131 @@
 <section class="home-hero">
     <div class="container hero-grid">
 
-        <div class="overlay-card hero-main">
-            <div class="overlay-bg felt-bg" aria-hidden="true"></div>
-            <div class="hero-ball" aria-hidden="true"></div>
-            <div class="hero-ball hero-ball-sm" aria-hidden="true"></div>
-            <div class="overlay-card-body">
-                <span class="hero-eyebrow"><svg class="flag" aria-hidden="true"><use href="#i-flag-np"/></svg> Nepal's snooker equipment store</span>
-                <h1 class="hero-title">Play like a champion.</h1>
-                <p class="hero-text">
-                    Professional cues, tips, chalk and cases from the world's finest brands —
-                    delivered anywhere in Nepal.
-                </p>
-                <div class="hero-actions">
-                    <a href="{% url 'products:list' %}" class="btn btn-primary btn-lg">
-                        Shop equipment <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+        <div class="hero-carousel" id="heroCarousel" role="region" aria-roledescription="carousel" aria-label="Highlights">
+            <div class="hc-track">
+
+                <!-- Slide: tournament -->
+                <article class="hc-slide hc-event is-active" role="group" aria-roledescription="slide">
+                    <div class="hc-bg felt-bg-red" aria-hidden="true"></div>
+                    {% if hero_tournament %}
+                    {% with t=hero_tournament %}
+                    <div class="hc-body">
+                        <span class="hc-kicker">{% if t.is_registration_open %}<span class="hc-live" aria-hidden="true"></span> Registration open{% else %}Coming up{% endif %}</span>
+                        <h2 class="hc-title hc-title-sm">{{ t.name }}</h2>
+                        <ul class="hc-meta">
+                            <li><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>{% if t.start_date and not t.is_coming_soon %}{{ t.start_date|date:"M j" }} – {{ t.end_date|date:"M j, Y" }}{% else %}Dates to be announced{% endif %}</li>
+                            <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ t.venue_name }}, {{ t.city }}</li>
+                        </ul>
+                        <div class="hc-facts">
+                            {% if t.prize_money > 0 %}<div{% if not t.poster %} class="hc-fact-m"{% endif %}><span>Prize pool</span><strong>NPR {{ t.prize_money|npr }}</strong></div>{% endif %}
+                            <div><span>Entry</span><strong>{% if t.entry_fee > 0 %}NPR {{ t.entry_fee|npr }}{% else %}Free{% endif %}</strong></div>
+                            {% if t.registration_deadline %}<div><span>Register by</span><strong>{{ t.registration_deadline|date:"M j" }}</strong></div>{% endif %}
+                        </div>
+                        <div class="hc-actions">
+                            <a href="{% url 'tournaments:detail' t.pk %}{% if t.is_registration_open %}#register{% endif %}" class="btn btn-light btn-lg">{% if t.is_registration_open %}Register now{% else %}View tournament{% endif %} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                            <a href="{% url 'tournaments:list' %}" class="btn btn-outline-light btn-lg">All tournaments</a>
+                        </div>
+                    </div>
+                    {% if t.poster %}
+                    <a href="{% url 'tournaments:detail' t.pk %}" class="hc-stage hc-stage-event" tabindex="-1" aria-hidden="true">
+                        <img src="{{ t.poster.url }}" alt="" loading="lazy">
                     </a>
-                    <a href="{% url 'tournaments:list' %}" class="btn btn-outline-light btn-lg">Tournaments</a>
-                </div>
-                <div class="hero-stats">
-                    <div><div class="hero-stat-num">500+</div><div class="hero-stat-label">Products</div></div>
-                    <div><div class="hero-stat-num">20+</div><div class="hero-stat-label">Top brands</div></div>
-                    <div><div class="hero-stat-num">5K+</div><div class="hero-stat-label">Players served</div></div>
-                </div>
+                    {% else %}
+                    <a href="{% url 'tournaments:detail' t.pk %}" class="hc-stage hc-ticket" tabindex="-1" aria-hidden="true">
+                        <span class="hc-ticket-ico"><svg class="icon"><use href="#i-trophy"/></svg></span>
+                        {% if t.prize_money > 0 %}
+                            <span class="hc-ticket-k">Total prize pool</span>
+                            <span class="hc-ticket-v">NPR {{ t.prize_money|npr }}</span>
+                        {% else %}
+                            <span class="hc-ticket-k">{{ t.get_format_display }} tournament</span>
+                            <span class="hc-ticket-v">{{ t.city }}</span>
+                        {% endif %}
+                        <span class="hc-ticket-sep"></span>
+                        <span class="hc-ticket-row"><span>Players registered</span><b>{{ t.registrations.count }} / {{ t.max_players }}</b></span>
+                        <span class="hc-ticket-bar"><i style="width: {{ t.registration_percentage }}%"></i></span>
+                        <span class="hc-ticket-note">{% if t.spots_left > 0 %}{{ t.spots_left }} spot{{ t.spots_left|pluralize }} left{% else %}Fully booked{% endif %}</span>
+                    </a>
+                    {% endif %}
+                    {% endwith %}
+                    {% else %}
+                    <div class="hc-body">
+                        <span class="hc-kicker">Tournaments</span>
+                        <h2 class="hc-title">Compete across Nepal.</h2>
+                        <p class="hc-text">Find club, city and national events, register in a minute and get your confirmation on WhatsApp.</p>
+                        <div class="hc-actions">
+                            <a href="{% url 'tournaments:list' %}" class="btn btn-light btn-lg">View calendar <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                            <a href="{% url 'tournaments:submit' %}" class="btn btn-outline-light btn-lg">Submit an event</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </article>
+
+                <!-- Slide: brand -->
+                <article class="hc-slide hc-brand" role="group" aria-roledescription="slide">
+                    <div class="hc-bg felt-bg" aria-hidden="true"></div>
+                    <div class="hero-ball" aria-hidden="true"></div>
+                    <div class="hero-ball hero-ball-sm" aria-hidden="true"></div>
+                    <div class="hc-body">
+                        <span class="hc-kicker"><svg class="flag" aria-hidden="true"><use href="#i-flag-np"/></svg> Nepal's snooker equipment store</span>
+                        <h1 class="hc-title">Play like a champion.</h1>
+                        <p class="hc-text">Professional cues, tips, chalk and cases from the world's finest brands — delivered anywhere in Nepal.</p>
+                        <div class="hc-actions">
+                            <a href="{% url 'products:list' %}" class="btn btn-primary btn-lg">Shop equipment <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                            <a href="{% url 'tournaments:list' %}" class="btn btn-outline-light btn-lg">Tournaments</a>
+                        </div>
+                        <div class="hero-stats">
+                            <div><div class="hero-stat-num">500+</div><div class="hero-stat-label">Products</div></div>
+                            <div><div class="hero-stat-num">20+</div><div class="hero-stat-label">Top brands</div></div>
+                            <div><div class="hero-stat-num">5K+</div><div class="hero-stat-label">Players served</div></div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Slides: featured products -->
+                {% for product in featured_products|slice:":3" %}
+                <article class="hc-slide hc-product" role="group" aria-roledescription="slide">
+                    <div class="hc-bg hc-bg-ink" aria-hidden="true"></div>
+                    <div class="hc-body">
+                        <span class="hc-kicker">{% if product.brand %}{{ product.brand.name }} · {% endif %}Featured</span>
+                        <h2 class="hc-title">{{ product.name }}</h2>
+                        {% if product.short_description %}<p class="hc-text">{{ product.short_description }}</p>{% endif %}
+                        <div class="hc-price">
+                            <strong>NPR {{ product.price|npr }}</strong>
+                            {% if product.is_on_sale %}
+                                <s>NPR {{ product.compare_at_price|npr }}</s>
+                                <span class="hc-save">−{{ product.discount_percentage }}%</span>
+                            {% endif %}
+                        </div>
+                        <div class="hc-actions">
+                            <a href="{% url 'products:detail' product.slug %}" class="btn btn-primary btn-lg">Shop now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                            <a href="{% url 'products:list' %}?filter=featured" class="btn btn-outline-light btn-lg">All featured</a>
+                        </div>
+                    </div>
+                    <a href="{% url 'products:detail' product.slug %}" class="hc-stage" tabindex="-1" aria-hidden="true">
+                        {% with img=product.get_main_image %}
+                            {% if img %}
+                                <img src="{{ img.image.url }}" alt="" loading="lazy">
+                            {% else %}
+                                <span class="hc-stage-ph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="9.2" r="3.6" fill="#fff"/><text x="12" y="10.9" text-anchor="middle" font-size="4.6" font-weight="700" font-family="Inter, sans-serif" fill="currentColor">8</text></svg></span>
+                            {% endif %}
+                        {% endwith %}
+                    </a>
+                </article>
+                {% endfor %}
+
             </div>
-        </div>
 
-        <div class="hero-side-stack">
-            {% with spotlight=featured_products|first %}
-            {% if spotlight %}
-            <a href="{% url 'products:detail' spotlight.slug %}" class="overlay-card hero-side">
-                {% if spotlight.get_main_image %}
-                    <img src="{{ spotlight.get_main_image.image.url }}" alt="">
-                {% else %}
-                    <div class="overlay-bg felt-bg-dark" aria-hidden="true"></div>
-                {% endif %}
-                <div class="overlay-card-body">
-                    <span class="hero-side-kicker">Featured{% if spotlight.brand %} · {{ spotlight.brand.name }}{% endif %}</span>
-                    <h2 class="overlay-card-title">{{ spotlight.name }}</h2>
-                    <span class="link-arrow">NPR {{ spotlight.price|npr }} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
-                </div>
-            </a>
-            {% else %}
-            <a href="{% url 'products:list' %}?filter=new_arrival" class="overlay-card hero-side">
-                <div class="overlay-bg felt-bg-dark" aria-hidden="true"></div>
-                <div class="overlay-card-body">
-                    <span class="hero-side-kicker">Just in</span>
-                    <h2 class="overlay-card-title">Browse new arrivals</h2>
-                    <span class="link-arrow">Shop now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
-                </div>
-            </a>
-            {% endif %}
-            {% endwith %}
-
-            <a href="{% url 'tournaments:list' %}" class="overlay-card hero-side">
-                <div class="overlay-bg felt-bg-red" aria-hidden="true"></div>
-                <div class="overlay-card-body">
-                    <span class="hero-side-kicker">Tournaments</span>
-                    <h2 class="overlay-card-title">Find and enter events across Nepal</h2>
-                    <span class="link-arrow">View calendar <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
-                </div>
-            </a>
+            <!-- Controls -->
+            <div class="hc-controls">
+                <div class="hc-dots" role="tablist" aria-label="Choose a slide"></div>
+                <span class="hc-count" aria-hidden="true"><b class="hc-cur">01</b> / <span class="hc-total">01</span></span>
+                <button type="button" class="hc-btn hc-toggle" aria-label="Pause slideshow">
+                    <svg class="hc-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></svg>
+                    <svg class="hc-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+                </button>
+                <button type="button" class="hc-btn hc-prev" aria-label="Previous slide"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+                <button type="button" class="hc-btn hc-next" aria-label="Next slide"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+            </div>
         </div>
 
         <aside class="hero-panel" aria-label="Shop by category">
@@ -538,4 +716,98 @@
         </div>
 </section>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const root = document.getElementById('heroCarousel');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll('.hc-slide'));
+    const dotsWrap = root.querySelector('.hc-dots');
+    const cur = root.querySelector('.hc-cur');
+    const DELAY = 6500;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pad = n => String(n).padStart(2, '0');
+    let index = 0, timer = null, stopped = reduceMotion, hovering = false;
+
+    root.querySelector('.hc-total').textContent = pad(slides.length);
+    root.style.setProperty('--hc-delay', DELAY + 'ms');
+    if (slides.length < 2) { root.querySelector('.hc-controls').hidden = true; return; }
+
+    const dots = slides.map((slide, i) => {
+        slide.setAttribute('aria-label', `${i + 1} of ${slides.length}`);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hc-dot';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-label', `Go to slide ${i + 1}`);
+        b.innerHTML = '<span></span>';
+        b.addEventListener('click', () => { go(i); });
+        dotsWrap.appendChild(b);
+        return b;
+    });
+
+    function show(i) {
+        index = (i + slides.length) % slides.length;
+        slides.forEach((s, n) => {
+            const on = n === index;
+            s.classList.toggle('is-active', on);
+            s.setAttribute('aria-hidden', on ? 'false' : 'true');
+            s.inert = !on;
+        });
+        dots.forEach((d, n) => {
+            d.classList.toggle('is-active', n === index);
+            d.classList.toggle('is-done', n < index);
+            d.setAttribute('aria-selected', n === index ? 'true' : 'false');
+            // restart the progress animation
+            const bar = d.firstChild; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+        });
+        cur.textContent = pad(index + 1);
+    }
+    function schedule() {
+        clearTimeout(timer);
+        if (!stopped && !hovering && !document.hidden) timer = setTimeout(() => go(index + 1), DELAY);
+    }
+    function go(i) { show(i); schedule(); }
+
+    // Pause while the visitor is reading or using it
+    root.addEventListener('mouseenter', () => { hovering = true; root.classList.add('is-paused'); clearTimeout(timer); });
+    root.addEventListener('mouseleave', () => { hovering = false; root.classList.remove('is-paused'); go(index); });
+    root.addEventListener('focusin', () => { hovering = true; root.classList.add('is-paused'); clearTimeout(timer); });
+    root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) { hovering = false; root.classList.remove('is-paused'); go(index); } });
+    document.addEventListener('visibilitychange', () => document.hidden ? clearTimeout(timer) : go(index));
+
+    // Buttons
+    root.querySelector('.hc-prev').addEventListener('click', () => go(index - 1));
+    root.querySelector('.hc-next').addEventListener('click', () => go(index + 1));
+    const toggle = root.querySelector('.hc-toggle');
+    function setStopped(v) {
+        stopped = v;
+        root.classList.toggle('is-stopped', v);
+        toggle.setAttribute('aria-label', v ? 'Play slideshow' : 'Pause slideshow');
+        go(index);
+    }
+    toggle.addEventListener('click', () => setStopped(!stopped));
+
+    // Keyboard
+    root.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+    });
+
+    // Swipe (touch / pen)
+    let x0 = null, y0 = null;
+    root.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; } });
+    root.addEventListener('pointerup', e => {
+        if (x0 === null) return;
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) go(index + (dx < 0 ? 1 : -1));
+        x0 = null;
+    });
+    root.addEventListener('pointercancel', () => { x0 = null; });
+
+    setStopped(stopped);
+})();
+</script>
 {% endblock %}

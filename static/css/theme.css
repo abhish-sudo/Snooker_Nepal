@@ -1042,6 +1042,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
     flex-shrink: 0;
 }
 .footer-contact-text { font-size: var(--fs-sm); color: var(--color-footer-muted); line-height: 1.45; }
+.footer-contact-text a { color: inherit; overflow-wrap: anywhere; transition: color var(--transition); }
+.footer-contact-text a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .footer-contact-text strong { color: #FFFFFF; font-weight: 500; display: block; font-size: 13px; margin-bottom: 1px; }
 .footer-badge {
     display: inline-flex;
