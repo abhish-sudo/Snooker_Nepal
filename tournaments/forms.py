@@ -1,37 +1,8 @@
-import io
-import os
 import re
 
 from django import forms
-from django.core.files.base import ContentFile
-from PIL import Image, ImageOps
 from .models import Registration
 from .models import Tournament
-
-
-MAX_UPLOAD_MB = 15
-MAX_IMAGE_SIDE = 1200
-
-
-def shrink_image(upload):
-    """Resize a phone photo to max 1200px and re-encode as JPEG.
-
-    Phone cameras produce 5-10 MB images; this keeps uploads small for storage
-    and for the admin page. Returns the original file if Pillow can't read it.
-    """
-    try:
-        img = Image.open(upload)
-        img = ImageOps.exif_transpose(img)
-        img.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
-        if img.mode not in ('RGB', 'L'):
-            img = img.convert('RGB')
-        buf = io.BytesIO()
-        img.save(buf, format='JPEG', quality=82, optimize=True)
-    except Exception:
-        upload.seek(0)
-        return upload
-    name = os.path.splitext(os.path.basename(upload.name))[0][:60] or 'photo'
-    return ContentFile(buf.getvalue(), name=f'{name}.jpg')
 
 
 def normalize_nepal_mobile(raw):
@@ -99,22 +70,6 @@ class RegistrationForm(forms.ModelForm):
         if age is not None and (age < 8 or age > 90):
             raise forms.ValidationError('Please write a correct age.')
         return age
-
-    def _clean_image(self, field):
-        f = self.cleaned_data.get(field)
-        if not f or not hasattr(f, 'size'):
-            return f
-        if f.size > MAX_UPLOAD_MB * 1024 * 1024:
-            raise forms.ValidationError(
-                f'This photo is too big. Please choose one under {MAX_UPLOAD_MB} MB.'
-            )
-        return shrink_image(f)
-
-    def clean_photo(self):
-        return self._clean_image('photo')
-
-    def clean_payment_screenshot(self):
-        return self._clean_image('payment_screenshot')
 
 
 class TournamentSubmitForm(forms.ModelForm):

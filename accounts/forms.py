@@ -114,12 +114,9 @@ class ProfileUpdateForm(forms.ModelForm):
         max_length=100, required=False,
         widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'City'})
     )
-    avatar = forms.ImageField(
-        required=False,
-        widget=forms.FileInput(attrs={'class': 'avatar-input', 'accept': 'image/*'})
-    )
-
     class Meta:
         from .models import UserProfile
         model = UserProfile
         fields = ['phone', 'address', 'city', 'avatar']
+        # avatar: validated and compressed by the model's VisitorUploadField (utils/uploads.py)
+        widgets = {'avatar': forms.FileInput(attrs={'class': 'avatar-input'})}

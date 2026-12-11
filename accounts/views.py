@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from .forms import UserRegistrationForm, UserLoginForm, UserUpdateForm, ProfileUpdateForm
 
 
@@ -71,7 +72,14 @@ def profile(request):
         user.email      = request.POST.get('email', user.email)
         user.save()
         if request.FILES.get('avatar'):
-            profile.avatar = request.FILES['avatar']
+            # Same checks as every visitor upload: size, real image content, then compressed
+            # and stripped of metadata before it is stored privately.
+            avatar_field = UserProfile._meta.get_field('avatar').formfield()
+            try:
+                profile.avatar = avatar_field.clean(request.FILES['avatar'])
+            except ValidationError as e:
+                messages.error(request, ' '.join(e.messages))
+                return redirect('accounts:profile')
             profile.save()
         messages.success(request, 'Profile updated successfully.')
         return redirect('accounts:profile')

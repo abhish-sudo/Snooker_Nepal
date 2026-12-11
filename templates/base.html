@@ -392,18 +392,28 @@
                     const title = box.querySelector('.reg-file-title');
                     const sub   = box.querySelector('.reg-file-sub');
                     const act   = box.querySelector('.reg-file-action');
-                    const file  = input.files && input.files[0];
+                    let file    = input.files && input.files[0];
                     if (!box.dataset.title) {
                         box.dataset.title = title.textContent;
                         box.dataset.sub = sub.textContent;
                     }
+                    // Same 15 MB limit the server enforces; caught here so nobody waits for a long upload.
+                    const tooBig = file && file.size > 15 * 1024 * 1024;
+                    if (tooBig) { input.value = ''; file = null; }
                     box.classList.toggle('has-file', !!file);
                     if (file) {
                         title.textContent = file.name;
                         sub.textContent = 'Added · tap to change';
                         act.textContent = 'Change';
-                        img.src = URL.createObjectURL(file);
-                        img.hidden = false;
+                        // Browsers can't draw PDF or HEIC in an <img>; keep the icon for those.
+                        const previewable = /^image\/(jpeg|png|webp)$/.test(file.type);
+                        if (previewable) img.src = URL.createObjectURL(file);
+                        img.hidden = !previewable;
+                    } else if (tooBig) {
+                        title.textContent = 'File is too large';
+                        sub.textContent = 'Please choose one under 15 MB';
+                        act.textContent = 'Browse';
+                        img.hidden = true;
                     } else {
                         title.textContent = box.dataset.title;
                         sub.textContent = box.dataset.sub;

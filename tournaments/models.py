@@ -1,6 +1,9 @@
 from django.db import models
 from django.utils import timezone
 
+from utils.storage import get_private_storage
+from utils.uploads import UUIDUploadTo, VisitorUploadField, register_upload_cleanup
+
 
 class Tournament(models.Model):
     STATUS_CHOICES = [
@@ -34,7 +37,8 @@ class Tournament(models.Model):
     entry_fee             = models.DecimalField(max_digits=8, decimal_places=2, default=0)
     prize_money           = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     description           = models.TextField(blank=True)
-    poster                = models.ImageField(upload_to='tournaments/posters/', null=True, blank=True)
+    # Shown publicly, so it stays on the default (Cloudinary) storage; still validated and compressed.
+    poster                = VisitorUploadField(upload_to=UUIDUploadTo('tournaments/posters'), null=True, blank=True)
     contact_phone         = models.CharField(max_length=20, help_text='WhatsApp number (without +977)')
     max_players           = models.PositiveIntegerField(default=32)
     is_approved           = models.BooleanField(default=False)
@@ -92,15 +96,16 @@ class Registration(models.Model):
     age                = models.PositiveIntegerField()
     club_or_hall       = models.CharField('Club', max_length=100, blank=True, default=DEFAULT_CLUB,
                                           help_text='Club the player represents. "Self" if none.')
-    photo              = models.ImageField(
-        upload_to='tournaments/players/',
+    # Private: stored in the R2 bucket, only reachable through signed links (staff + the player).
+    photo              = VisitorUploadField(
+        storage=get_private_storage, upload_to=UUIDUploadTo('tournaments/players'),
         null=True, blank=True,
         help_text='Optional player photo'
     )
-    payment_screenshot = models.ImageField(
-        upload_to='tournaments/payments/',
+    payment_screenshot = VisitorUploadField(
+        storage=get_private_storage, upload_to=UUIDUploadTo('tournaments/payments'), allow_pdf=True,
         null=True, blank=True,
-        help_text='Upload eSewa / Khalti screenshot if entry fee applies'
+        help_text='eSewa / Khalti screenshot or PDF receipt if entry fee applies'
     )
     registered_at      = models.DateTimeField(auto_now_add=True)
     is_paid            = models.BooleanField(default=False)
@@ -115,3 +120,7 @@ class Registration(models.Model):
     def save(self, *args, **kwargs):
         self.club_or_hall = (self.club_or_hall or '').strip() or self.DEFAULT_CLUB
         super().save(*args, **kwargs)
+
+
+# Remove the stored file from R2 when a registration is deleted or its file replaced.
+register_upload_cleanup(Registration, 'photo', 'payment_screenshot')

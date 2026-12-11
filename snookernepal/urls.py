@@ -3,6 +3,8 @@ from django.urls import path, include
 from django.templatetags.static import static as static_url
 from django.views.generic import RedirectView
 
+from utils.views import private_media
+
 
 class FaviconRedirect(RedirectView):
     permanent = True
@@ -16,6 +18,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     # Browsers and search engines look for /favicon.ico at the site root
     path('favicon.ico', FaviconRedirect.as_view()),
+    # Private visitor uploads in local development only (signed, expiring links). In production they're on R2.
+    path('private-media/<str:token>/', private_media, name='private_media'),
     path('admin/', admin.site.urls),
     path('', include('products.urls', namespace='products')),
     path('cart/', include('cart.urls', namespace='cart')),

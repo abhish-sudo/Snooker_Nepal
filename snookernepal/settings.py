@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'tournaments.apps.TournamentsConfig',
     'registrations',
+    'utils',
 
 ]
 
@@ -167,6 +168,25 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
+# Private Cloudflare R2 bucket for files uploaded by website visitors (registration photos,
+# payment screenshots, profile photos). Read from the environment only: never put the values
+# here. If any is empty, those uploads fall back to local disk (fine for development).
+# See utils/storage.py. The default storage above (Cloudinary) is not affected.
+R2_ACCOUNT_ID = env('R2_ACCOUNT_ID', default='')
+R2_ACCESS_KEY_ID = env('R2_ACCESS_KEY_ID', default='')
+R2_SECRET_ACCESS_KEY = env('R2_SECRET_ACCESS_KEY', default='')
+R2_PRIVATE_BUCKET = env('R2_PRIVATE_BUCKET', default='')
+
+# Show "Upload compressed: 2.4 MB -> 180 KB" lines in the console while developing.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {
+        'utils': {'handlers': ['console'], 'level': 'INFO' if DEBUG else 'WARNING', 'propagate': False},
+    },
+}
 
 
 
