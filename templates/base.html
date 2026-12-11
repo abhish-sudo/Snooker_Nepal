@@ -11,7 +11,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Mukta:wght@400;500;600&display=swap" rel="stylesheet">
 
     {% load static npr %}
-    <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
+    <link rel="icon" href="{% static 'favicons/favicon.ico' %}" sizes="48x48">
+    <link rel="icon" type="image/png" href="{% static 'favicons/favicon-96x96.png' %}" sizes="96x96">
+    <link rel="icon" type="image/png" href="{% static 'favicons/favicon-192x192.png' %}" sizes="192x192">
+    <link rel="apple-touch-icon" href="{% static 'favicons/apple-touch-icon.png' %}">
     <meta name="theme-color" content="#ffffff">
     <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 
@@ -88,7 +91,7 @@
     <header class="site-header" id="mainNav">
         <div class="header-row">
             <a href="{% url 'products:home' %}" class="brand-block" aria-label="Snooker Nepal — home">
-                <img src="{% static 'images/logo.png' %}" alt="Snooker Nepal" width="43" height="48">
+                <img src="{% static 'images/logo.png' %}" alt="Snooker Nepal" width="50" height="56">
             </a>
 
             <nav class="nav-bar" aria-label="Main">
@@ -193,7 +196,7 @@
                 <div class="footer-grid">
                     <div class="footer-brand">
                         <a href="{% url 'products:home' %}" class="footer-logo">
-                            <img src="{% static 'images/logo.png' %}" alt="Snooker Nepal" width="40" height="44">
+                            <img src="{% static 'images/logo-light.png' %}" alt="Snooker Nepal" width="50" height="56">
                         </a>
                         <p>Nepal's premier destination for professional snooker equipment. From beginner kits to tournament-grade cues — we have everything the game demands.</p>
                         <div class="social-icons">

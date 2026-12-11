@@ -1,9 +1,21 @@
 from django.contrib import admin
 from django.urls import path, include
+from django.templatetags.static import static as static_url
+from django.views.generic import RedirectView
+
+
+class FaviconRedirect(RedirectView):
+    permanent = True
+
+    def get_redirect_url(self, *args, **kwargs):
+        # resolved per request, so the hashed static name exists by then
+        return static_url('favicons/favicon.ico')
 from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    # Browsers and search engines look for /favicon.ico at the site root
+    path('favicon.ico', FaviconRedirect.as_view()),
     path('admin/', admin.site.urls),
     path('', include('products.urls', namespace='products')),
     path('cart/', include('cart.urls', namespace='cart')),

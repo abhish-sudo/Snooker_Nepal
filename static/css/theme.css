@@ -63,7 +63,6 @@
     --color-nav-bg:           var(--color-brand-red);
     --color-nav-text:         #FFFFFF;
     --color-nav-hover:        rgba(0, 0, 0, 0.18);
-    --color-search-btn:       #1A1A1A;
     --color-footer-bg:        #2B3035;
     --color-footer-text:      #E9ECEF;
     --color-footer-muted:     #ADB5BD;
@@ -381,9 +380,8 @@ main { flex: 1; position: relative; }
     font-size: 20px;
     transition: background var(--transition), transform var(--transition);
 }
-.nav-icon-btn:hover { background: var(--color-nav-hover); color: #fff; }
-.search-btn { background: var(--color-search-btn); font-size: 17px; }
-.search-btn:hover { background: #000; transform: scale(1.05); color: #fff; }
+.nav-icon-btn:hover,
+.search-btn:hover { background: var(--color-nav-hover); color: #fff; }
 
 .nav-signin {
     display: inline-flex;
@@ -1003,13 +1001,9 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary)
 .footer-brand .footer-logo {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    background: #fff;
-    padding: 8px 12px;
-    border-radius: 12px;
     margin-bottom: var(--space-5);
 }
-.footer-brand .footer-logo img { height: 44px; width: auto; }
+.footer-brand .footer-logo img { height: 56px; width: auto; }
 .footer-brand p { font-size: var(--fs-sm); color: var(--color-footer-muted); line-height: 1.7; max-width: 320px; }
 .footer .social-icons { margin-top: var(--space-5); gap: 8px; }
 .footer .social-icons a { width: 38px; height: 38px; background: #495057; font-size: 15px; color: #fff; }
