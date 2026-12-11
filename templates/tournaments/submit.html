@@ -163,9 +163,9 @@
           <div class="co-card">
             <h2 class="co-card-title"><span class="n">5</span> Poster <span class="opt" style="font-size:14px;font-weight:400;color:var(--color-text-subtle)">Optional</span></h2>
             <label class="sub-file" id="posterLabel">
-                <input type="file" name="poster" id="id_poster" accept="image/*" onchange="updatePosterName(this)">
+                <input type="file" name="poster" id="id_poster" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" onchange="updatePosterName(this)">
                 <span class="sub-file-ico"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg></span>
-                <span><strong id="posterName">Upload a poster image</strong><small>JPG or PNG — shown on the calendar and tournament page</small></span>
+                <span><strong id="posterName">Upload a poster image</strong><small>JPG, PNG or HEIC, up to 15 MB — shown on the calendar and tournament page</small></span>
             </label>
             {% if form.poster.errors %}<div class="field has-error" style="margin-top:8px">{{ form.poster.errors }}</div>{% endif %}
           </div>

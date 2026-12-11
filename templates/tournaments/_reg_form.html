@@ -63,12 +63,12 @@
         <div class="reg-field{% if form.photo.errors %} has-error{% endif %}">
             <span class="reg-label">Player photo <span class="reg-np">फोटो</span> <span class="reg-optional">Optional</span></span>
             <label class="reg-file" for="{{ p }}photo">
-                <input type="file" name="photo" id="{{ p }}photo" accept="image/*">
+                <input type="file" name="photo" id="{{ p }}photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
                 <span class="reg-file-icon" aria-hidden="true"><svg class="icon"><use href="#i-image"/></svg></span>
                 <img class="reg-file-preview" alt="" hidden>
                 <span class="reg-file-text">
                     <span class="reg-file-title">Upload a photo</span>
-                    <span class="reg-file-sub">JPG or PNG, up to 15 MB</span>
+                    <span class="reg-file-sub">JPG, PNG or HEIC, up to 15 MB</span>
                 </span>
                 <span class="reg-file-action" aria-hidden="true">Browse</span>
             </label>
@@ -100,12 +100,12 @@
         <div class="reg-field{% if form.payment_screenshot.errors %} has-error{% endif %}">
             <span class="reg-label">Payment screenshot <span class="reg-optional">Optional</span></span>
             <label class="reg-file" for="{{ p }}payment_screenshot">
-                <input type="file" name="payment_screenshot" id="{{ p }}payment_screenshot" accept="image/*">
+                <input type="file" name="payment_screenshot" id="{{ p }}payment_screenshot" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/pdf">
                 <span class="reg-file-icon" aria-hidden="true"><svg class="icon"><use href="#i-receipt"/></svg></span>
                 <img class="reg-file-preview" alt="" hidden>
                 <span class="reg-file-text">
                     <span class="reg-file-title">Upload screenshot</span>
-                    <span class="reg-file-sub">eSewa or Khalti receipt</span>
+                    <span class="reg-file-sub">eSewa or Khalti receipt · photo or PDF, up to 15 MB</span>
                 </span>
                 <span class="reg-file-action" aria-hidden="true">Browse</span>
             </label>

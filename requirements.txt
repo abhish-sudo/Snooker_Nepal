@@ -25,3 +25,12 @@ urllib3==2.6.3
 whitenoise==6.12.0
 cloudinary==1.36.0
 django-cloudinary-storage==0.3.0
+# Private visitor uploads (Cloudflare R2) and phone photo support
+django-storages[s3]==1.14.6
+boto3==1.44.23
+botocore==1.44.23
+s3transfer==0.19.3
+jmespath==1.1.0
+python-dateutil==2.9.0.post0
+six==1.17.0
+pillow-heif==1.8.1

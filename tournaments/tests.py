@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
+from utils.testing import InMemoryPrivateStorageMixin
+
 from .forms import normalize_nepal_mobile
 from .models import Registration, Tournament
 
@@ -47,8 +49,9 @@ class PhoneTests(TestCase):
 
 
 @override_settings(STORAGES=IN_MEMORY_STORAGE)
-class RegistrationFlowTests(TestCase):
+class RegistrationFlowTests(InMemoryPrivateStorageMixin, TestCase):
     def setUp(self):
+        super().setUp()
         self.t = make_tournament()
         self.url = reverse('tournaments:detail', args=[self.t.pk])
 
@@ -68,9 +71,11 @@ class RegistrationFlowTests(TestCase):
     def test_photo_optional_and_shrunk(self):
         self.client.post(self.url, {**VALID, 'photo': photo_file()})
         reg = Registration.objects.get()
-        self.assertTrue(reg.photo.name.endswith('.jpg'))
+        self.assertRegex(reg.photo.name, r'^tournaments/players/\d{4}/\d{2}/[0-9a-f]{32}\.webp$')
+        self.assertTrue(self.private_storage.exists(reg.photo.name))
         with Image.open(reg.photo) as img:
-            self.assertLessEqual(max(img.size), 1200)
+            self.assertEqual(img.format, 'WEBP')
+            self.assertLessEqual(max(img.size), 1920)
 
     def test_duplicate_phone_rejected(self):
         self.client.post(self.url, VALID)

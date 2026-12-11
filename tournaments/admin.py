@@ -2,9 +2,12 @@ import csv
 import urllib.parse
 
 from django.contrib import admin
+from django.db import models
 from django.http import HttpResponse
 from django.urls import reverse
 from django.utils.html import format_html
+
+from utils.admin import upload_preview, upload_thumb
 
 from .forms import normalize_nepal_mobile
 from .models import Tournament, Registration
@@ -79,12 +82,34 @@ class TournamentAdmin(admin.ModelAdmin):
         self.message_user(request, f'Popup turned off for {updated} tournament(s).')
 
 
+class HasUploadFilter(admin.SimpleListFilter):
+    title = 'uploads'
+    parameter_name = 'uploads'
+
+    def lookups(self, request, model_admin):
+        return [('photo', 'Has player photo'), ('payment', 'Has payment proof'), ('none', 'No uploads')]
+
+    def queryset(self, request, queryset):
+        no_photo = models.Q(photo='') | models.Q(photo__isnull=True)
+        no_payment = models.Q(payment_screenshot='') | models.Q(payment_screenshot__isnull=True)
+        if self.value() == 'photo':
+            return queryset.exclude(no_photo)
+        if self.value() == 'payment':
+            return queryset.exclude(no_payment)
+        if self.value() == 'none':
+            return queryset.filter(no_photo & no_payment)
+        return queryset
+
+
 @admin.register(Registration)
 class RegistrationAdmin(admin.ModelAdmin):
+    # Photos and payment proofs are private (R2). Previews here use signed links that expire
+    # after an hour, and the admin is staff-only, so they never reach a public page.
     list_display        = ['photo_thumb', 'full_name', 'phone', 'club_or_hall', 'city', 'age',
-                           'tournament', 'is_paid', 'whatsapp_confirm_btn', 'registered_at']
+                           'tournament', 'payment_thumb', 'is_paid', 'whatsapp_confirm_btn', 'registered_at']
     list_display_links  = ['photo_thumb', 'full_name']
-    list_filter         = ['tournament', 'is_paid', 'registered_at']
+    list_filter         = ['tournament', 'is_paid', HasUploadFilter, 'registered_at']
+    date_hierarchy      = 'registered_at'
     list_editable       = ['is_paid']
     search_fields       = ['full_name', 'phone', 'club_or_hall', 'city']
     search_help_text    = 'Search by player name, phone number, club or hometown'
@@ -113,30 +138,21 @@ class RegistrationAdmin(admin.ModelAdmin):
 
     @admin.display(description='Photo')
     def photo_thumb(self, obj):
-        if obj.photo:
-            return format_html(
-                '<img src="{}" style="width:40px;height:40px;object-fit:cover;border-radius:50%;">',
-                obj.photo.url
-            )
-        return format_html(
-            '<span style="display:inline-flex;width:40px;height:40px;border-radius:50%;'
-            'background:#ddd;color:#666;align-items:center;justify-content:center;'
-            'font-weight:700;">{}</span>', (obj.full_name[:1] or '?').upper()
-        )
+        return upload_thumb(obj.photo, fallback_text=obj.full_name or '?')
+
+    @admin.display(description='Payment')
+    def payment_thumb(self, obj):
+        if not obj.payment_screenshot:
+            return '—'
+        return upload_thumb(obj.payment_screenshot, size=34, round_=False)
 
     @admin.display(description='Photo')
     def photo_preview(self, obj):
-        if obj and obj.photo:
-            return format_html('<a href="{0}" target="_blank"><img src="{0}" style="max-width:220px;'
-                               'max-height:220px;border-radius:8px;"></a>', obj.photo.url)
-        return 'No photo'
+        return upload_preview(obj.photo if obj else None, empty_text='No photo', max_height=260)
 
-    @admin.display(description='Payment screenshot')
+    @admin.display(description='Payment proof')
     def payment_preview(self, obj):
-        if obj and obj.payment_screenshot:
-            return format_html('<a href="{0}" target="_blank"><img src="{0}" style="max-width:220px;'
-                               'max-height:320px;border-radius:8px;"></a>', obj.payment_screenshot.url)
-        return 'No screenshot'
+        return upload_preview(obj.payment_screenshot if obj else None, empty_text='No payment proof', max_height=420)
 
     @admin.display(description='Notify Player')
     def whatsapp_confirm_btn(self, obj):
@@ -185,13 +201,15 @@ class RegistrationAdmin(admin.ModelAdmin):
         response.write('﻿')  # BOM so Excel shows Nepali text correctly
         writer = csv.writer(response)
         writer.writerow(['Name', 'WhatsApp', 'Club', 'Hometown', 'Age', 'Tournament',
-                         'Paid', 'Photo', 'Registered At'])
+                         'Paid', 'Photo', 'Admin link (staff only)', 'Registered At'])
         for r in queryset.select_related('tournament'):
             writer.writerow([
                 r.full_name, r.phone, r.club_or_hall, r.city, r.age,
                 r.tournament.name,
                 'Yes' if r.is_paid else 'No',
-                request.build_absolute_uri(r.photo.url) if r.photo else '',
+                # Photos are private; signed links would expire, so link to the admin page instead.
+                'Yes' if r.photo else 'No',
+                request.build_absolute_uri(reverse('admin:tournaments_registration_change', args=[r.pk])),
                 r.registered_at.strftime('%Y-%m-%d %H:%M'),
             ])
         return response
