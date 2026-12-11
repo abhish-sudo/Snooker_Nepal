@@ -15,12 +15,7 @@
 
     /* ── Hero carousel ────────────────────── */
     .home-hero { padding: 16px 0 0; }
-    .hero-grid { display: grid; gap: 16px; padding: 0 32px; max-width: none; grid-template-columns: minmax(0, 1fr); }
-    .hero-panel { display: none; }
-    @media (min-width: 1200px) {
-        .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); }
-        .hero-panel { display: flex; }
-    }
+    .hero-grid { display: grid; padding: 0 32px; max-width: none; grid-template-columns: minmax(0, 1fr); }
 
     .hero-carousel {
         position: relative; overflow: hidden; isolation: isolate;
@@ -28,12 +23,17 @@
         box-shadow: 0 2px 4px rgba(16,19,24,.06), 0 18px 40px -12px rgba(16,19,24,.35);
     }
     /* All slides share one grid cell, so the carousel is as tall as its tallest slide */
-    .hero-carousel { display: flex; flex-direction: column; }
+    .hero-carousel {
+        display: flex; flex-direction: column;
+        height: calc(100vh - var(--hc-top, 150px) - 16px);
+        height: calc(100svh - var(--hc-top, 150px) - 16px);
+        min-height: 440px; max-height: 920px;
+    }
     .hc-track { display: grid; flex: 1; }
     .hc-slide {
         grid-area: 1 / 1; position: relative; overflow: hidden;
         display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 24px;
-        min-height: 620px; padding: 64px 64px 112px;
+        min-height: 0; height: 100%; padding: clamp(32px, 6vh, 64px) 64px clamp(88px, 12vh, 112px);
         opacity: 0; visibility: hidden;
         transition: opacity .7s var(--ease-out), visibility 0s linear .7s;
     }
@@ -85,7 +85,7 @@
     /* Product / poster stage on the right */
     .hc-stage {
         position: relative; z-index: 1; justify-self: center; align-self: center;
-        width: min(100%, 440px); aspect-ratio: 1; border-radius: 28px; overflow: hidden;
+        width: min(100%, 440px, calc(100svh - var(--hc-top, 150px) - 200px)); aspect-ratio: 1; border-radius: 28px; overflow: hidden;
         background: #fff; box-shadow: 0 40px 80px -24px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08);
         opacity: 0; transform: translateY(24px) scale(.96) rotate(-2deg);
         transition: opacity .8s var(--ease-out) .1s, transform .8s var(--ease-out) .1s;
@@ -168,47 +168,51 @@
     .hero-carousel.is-stopped .hc-toggle .hc-ico-play { display: block; }
     .hero-carousel.is-stopped .hc-toggle .hc-ico-pause { display: none; }
 
+    /* ── Fit the screen height: on shorter screens everything scales with the viewport height ── */
+    @media (min-width: 641px) and (max-height: 900px) {
+        .hc-slide { padding-top: clamp(24px, 4.5vh, 56px); padding-bottom: clamp(76px, 11vh, 104px); }
+        .hc-title { font-size: clamp(34px, 7.4vh, 66px); }
+        .hc-title-sm { font-size: clamp(24px, 4.9vh, 44px); }
+        .hc-kicker { margin-bottom: clamp(10px, 2.2vh, 22px); }
+        .hc-text { margin-top: clamp(8px, 1.8vh, 18px); font-size: clamp(15px, 2.3vh, 17.5px); }
+        .hc-price { margin-top: clamp(10px, 2.4vh, 24px); }
+        .hc-price strong { font-size: clamp(26px, 4.4vh, 34px); }
+        .hc-actions { margin-top: clamp(14px, 3.4vh, 32px); }
+        .hc-meta { margin-top: clamp(10px, 2.2vh, 20px); gap: clamp(4px, 1vh, 10px); }
+        .hc-meta li { font-size: clamp(14px, 2.1vh, 16px); }
+        .hc-facts { margin-top: clamp(12px, 2.6vh, 24px); padding-top: clamp(10px, 2.4vh, 22px); }
+        .hc-facts strong { font-size: clamp(16px, 2.5vh, 19px); }
+        .hero-stats { margin-top: clamp(16px, 4.4vh, 44px); padding-top: clamp(12px, 2.6vh, 24px); }
+        .hc-ticket { padding: clamp(20px, 4vh, 36px); }
+        .hc-ticket-ico { width: clamp(44px, 7vh, 60px); height: clamp(44px, 7vh, 60px); margin-bottom: clamp(12px, 3vh, 26px); }
+        .hc-ticket-sep { margin: clamp(14px, 3vh, 26px) 0 clamp(10px, 2.2vh, 20px); }
+    }
+    @media (max-width: 640px) {
+        .hc-slide { gap: clamp(12px, 2.4svh, 22px) !important; padding-bottom: 80px !important; }
+        .hc-brand { padding-top: clamp(110px, 24svh, 190px) !important; }
+        .hc-title { font-size: clamp(32px, 5.6svh, 40px) !important; }
+        .hc-title-sm { font-size: clamp(23px, 4svh, 30px) !important; }
+        .hc-kicker { margin-bottom: clamp(10px, 2svh, 16px) !important; }
+        .hc-text { margin-top: clamp(8px, 1.6svh, 14px) !important; }
+        .hc-price { margin-top: clamp(10px, 2svh, 24px); }
+        .hc-actions { margin-top: clamp(14px, 2.8svh, 24px) !important; }
+        .hc-meta { margin-top: clamp(10px, 2svh, 20px); gap: 6px; }
+        .hc-facts { margin-top: clamp(12px, 2.4svh, 24px); padding-top: clamp(10px, 2svh, 22px); }
+        .hero-stats { margin-top: clamp(14px, 3svh, 30px) !important; padding-top: clamp(12px, 2svh, 24px); }
+        .hc-stage { aspect-ratio: auto !important; height: clamp(120px, 24svh, 240px); }
+        .hero-ball { width: clamp(100px, 18svh, 150px) !important; height: clamp(100px, 18svh, 150px) !important; top: clamp(16px, 3svh, 28px) !important; }
+    }
+    /* Last resort on very short screens: JS drops secondary parts one at a time until the slide fits.
+       Price, entry fee, deadline and the buttons are never dropped. */
+    .hc-drop-ticket .hc-ticket { display: none; }
+    .hc-drop-ticket .hc-fact-m { display: block; }
+    .hc-drop-stats .hero-stats,
+    .hc-drop-text .hc-text,
+    .hc-drop-meta .hc-meta { display: none; }
+
     @media (prefers-reduced-motion: reduce) {
         .hc-slide, .hc-bg, .hc-body > *, .hc-stage { transition: none !important; }
     }
-
-    .hero-panel {
-        flex-direction: column; border-radius: 24px; padding: 28px;
-        background: #fff; border: 1px solid var(--ink-300);
-        box-shadow: 0 1px 2px rgba(16,19,24,0.06), 0 4px 14px rgba(16,19,24,0.07);
-    }
-    .hero-panel-title { font-size: 18px; letter-spacing: -0.015em; margin-bottom: 14px; }
-    .hero-cats { display: flex; flex-direction: column; }
-    .hero-cat {
-        display: flex; align-items: center; gap: 14px; padding: 12px 10px; margin: 0 -10px;
-        border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--ink-900);
-        transition: background var(--transition);
-    }
-    .hero-cat:hover { background: var(--ink-100); }
-    .hero-cat-ico {
-        width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
-        display: flex; align-items: center; justify-content: center;
-        background: var(--color-primary-soft); color: var(--color-brand-red);
-    }
-    .hero-cat-ico .icon { font-size: 19px; }
-    .hero-cat > .icon { margin-left: auto; font-size: 15px; color: var(--ink-400); transition: transform var(--transition), color var(--transition); }
-    .hero-cat:hover > .icon { transform: translateX(3px); color: var(--ink-900); }
-    .hero-perks { margin: 18px 0 22px; padding-top: 20px; border-top: 1px solid var(--ink-200); display: grid; gap: 12px; }
-    .hero-perk { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--ink-700); }
-    .hero-perk .icon { font-size: 18px; color: var(--ink-900); flex-shrink: 0; }
-    .hero-promo {
-        margin-top: auto; position: relative; overflow: hidden; isolation: isolate;
-        display: block; padding: 22px; border-radius: 16px; color: #fff;
-        background: linear-gradient(135deg, #2B3035 0%, #111318 100%);
-    }
-    .hero-promo::after {
-        content: ""; position: absolute; z-index: -1; right: -30px; bottom: -40px; width: 130px; height: 130px; border-radius: 50%;
-        background: radial-gradient(circle at 34% 30%, #ff8a8f 0%, #e1343c 22%, #b3161e 55%, #5e070b 100%); opacity: .9;
-    }
-    .hero-promo small { display: block; font-size: 12.5px; color: rgba(255,255,255,.65); margin-bottom: 6px; }
-    .hero-promo strong { display: block; font-size: 17px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.3; max-width: 220px; }
-    .hero-promo .link-arrow { margin-top: 12px; color: #fff; font-size: 14px; }
-    .hero-promo:hover .link-arrow { gap: 9px; }
 
     /* ── Categories ───────────────────────── */
     .cat-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
@@ -301,13 +305,12 @@
         .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 1100px) {
-        .hc-slide { padding: 48px 44px 104px; gap: 16px; min-height: 560px; }
+        .hc-slide { padding: 48px 44px 104px; gap: 16px; }
         .hc-controls { left: 44px; right: 28px; bottom: 30px; }
         .hero-ball { width: 240px; height: 240px; right: 5%; }
         .hero-ball-sm { right: 30%; }
     }
     @media (max-width: 900px) {
-        .hero-grid { grid-template-columns: 1fr; }
         .hc-slide { grid-template-columns: 1fr; align-content: start; }
         .hc-stage { order: -1; justify-self: start; width: 220px; border-radius: 20px; }
         .hc-stage-event { width: 170px; }
@@ -491,43 +494,6 @@
             </div>
         </div>
 
-        <aside class="hero-panel" aria-label="Shop by category">
-            <h2 class="hero-panel-title">Shop by category</h2>
-            <nav class="hero-cats">
-                {% for cat in categories|slice:":5" %}
-                <a href="{% url 'products:category' cat.slug %}" class="hero-cat">
-                    <span class="hero-cat-ico"><svg class="icon" aria-hidden="true"><use href="#i-{% cycle 'cue' 'tip' 'chalk' 'balls' 'case' %}"/></svg></span>
-                    {{ cat.name }}
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                </a>
-                {% endfor %}
-                <a href="{% url 'products:list' %}?filter=new_arrival" class="hero-cat">
-                    <span class="hero-cat-ico"><svg class="icon" aria-hidden="true"><use href="#i-plus-l"/></svg></span>
-                    New arrivals
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                </a>
-                <a href="{% url 'products:list' %}?filter=bestseller" class="hero-cat">
-                    <span class="hero-cat-ico"><svg class="icon" aria-hidden="true"><use href="#i-award"/></svg></span>
-                    Best sellers
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                </a>
-                <a href="{% url 'products:list' %}" class="hero-cat">
-                    <span class="hero-cat-ico"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></span>
-                    All products
-                    <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-                </a>
-            </nav>
-            <div class="hero-perks">
-                <div class="hero-perk"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg> Free delivery on orders above NPR 5,000</div>
-                <div class="hero-perk"><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg> Pay with eSewa, card or cash on delivery</div>
-                <div class="hero-perk"><svg class="icon" aria-hidden="true"><use href="#i-return"/></svg> Easy returns</div>
-            </div>
-            <a href="{% url 'tournaments:submit' %}" class="hero-promo">
-                <small>For organisers</small>
-                <strong>Running a tournament? List it on our calendar for free.</strong>
-                <span class="link-arrow">Submit an event <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
-            </a>
-        </aside>
 
     </div>
 </section>
@@ -723,6 +689,31 @@
 (function () {
     const root = document.getElementById('heroCarousel');
     if (!root) return;
+
+    // Size the carousel to the screen: everything above it (top bar, header, gap) is measured, not guessed.
+    const fit = () => document.documentElement.style.setProperty('--hc-top', Math.round(root.getBoundingClientRect().top + window.scrollY) + 'px');
+    const controls = root.querySelector('.hc-controls');
+    const tighten = () => {
+        const limit = controls.getBoundingClientRect().top - 8;
+        const steps = [['hc-drop-ticket', '.hc-ticket'], ['hc-drop-stats', '.hero-stats'], ['hc-drop-text', '.hc-text'], ['hc-drop-meta', '.hc-meta']];
+        const overflows = sl => {
+            const parts = [...sl.querySelectorAll('.hc-body, .hc-stage')].filter(e => getComputedStyle(e).display !== 'none');
+            return Math.max(...parts.map(e => e.getBoundingClientRect().bottom)) > limit;
+        };
+        root.querySelectorAll('.hc-slide').forEach(sl => {
+            steps.forEach(([cls]) => sl.classList.remove(cls));
+            for (const [cls, sel] of steps) {
+                if (!overflows(sl)) break;
+                if (sl.querySelector(sel)) sl.classList.add(cls);
+            }
+        });
+    };
+    const fitAll = () => { fit(); tighten(); };
+    fitAll();
+    window.addEventListener('resize', fitAll, { passive: true });
+    window.addEventListener('load', fitAll);
+    if (document.fonts) document.fonts.ready.then(fitAll);
+
     const slides = Array.from(root.querySelectorAll('.hc-slide'));
     const dotsWrap = root.querySelector('.hc-dots');
     const cur = root.querySelector('.hc-cur');
